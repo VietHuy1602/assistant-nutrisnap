@@ -7,7 +7,7 @@ import json
 from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlmodel import Session, col, select
 
@@ -17,6 +17,14 @@ from src.backend.services.api_security import rate_limit_dependency
 from src.backend.services.auth_guard import AuthenticatedUser, get_current_user, verify_csrf_protection
 from src.backend.services.meal_plan_service import REPLACE_REASONS, generate_plan, regenerate_days, replace_item
 from src.backend.services.note_insights import note_feedback
+from src.backend.services.plan_reminder_service import (
+    ShoppingListOut,
+    TomorrowOut,
+    accept_tomorrow,
+    drop_covered_suggestions,
+    get_shopping_list,
+    get_tomorrow,
+)
 from src.backend.services.recipe_service import RecipeUnavailable, get_recipe
 
 router = APIRouter(prefix="/api/v1/meal-plan", tags=["Meal Plan"])
@@ -91,15 +99,55 @@ def accept(req: AcceptRequest, user: AuthenticatedUser = Depends(get_current_use
     session.add(row)
     session.commit()
     session.refresh(row)
+    drop_covered_suggestions(session, user.id)
     return {"id": row.id, "status": "accepted", "plan": req.plan}
 
 
-@router.get("/current", summary="Thực đơn đã đồng ý gần nhất")
+@router.get("/current", summary="Thực đơn đã đồng ý: gộp các ngày từ hôm nay trở đi (tối đa 7 ngày)")
 def current(user: AuthenticatedUser = Depends(get_current_user), session: Session = Depends(get_session)):
-    row = session.exec(select(MealPlan).where(MealPlan.user_id == user.id).order_by(col(MealPlan.id).desc())).first()
-    if not row:
+    rows = session.exec(
+        select(MealPlan).where(MealPlan.user_id == user.id, MealPlan.status == "accepted").order_by(col(MealPlan.id))
+    ).all()
+    if not rows:
         return {"plan": None}
-    return {"id": row.id, "status": row.status, "plan": json.loads(row.plan_json)}
+    # Thực đơn đồng ý sau ghi đè ngày trùng của thực đơn trước (vd: tuần + "ngày mai" đồng ý lúc 20h)
+    by_date: dict[str, dict[str, Any]] = {}
+    for row in rows:
+        try:
+            plan = json.loads(row.plan_json)
+        except (TypeError, ValueError):
+            continue
+        for d in plan.get("plan") or []:
+            if isinstance(d, dict) and isinstance(d.get("date"), str):
+                by_date[d["date"]] = d
+    upcoming = sorted(k for k in by_date if k >= _today().isoformat())[:7]
+    if not upcoming:
+        latest = json.loads(rows[-1].plan_json)
+        return {"id": rows[-1].id, "status": "accepted", "plan": latest}
+    base = json.loads(rows[-1].plan_json)
+    merged = {**base, "start_date": upcoming[0], "days": len(upcoming), "plan": [by_date[k] for k in upcoming]}
+    return {"id": rows[-1].id, "status": "accepted", "plan": merged}
+
+
+@router.get("/tomorrow", response_model=TomorrowOut, summary="Gợi ý thực đơn ngày mai (nếu chưa có thực đơn đồng ý)")
+def tomorrow(regenerate: bool = False, user: AuthenticatedUser = Depends(get_current_user), session: Session = Depends(get_session)):
+    return get_tomorrow(session, user.id, regenerate=regenerate)
+
+
+@router.post("/tomorrow/accept", response_model=TomorrowOut, summary="Đồng ý thực đơn gợi ý cho ngày mai",
+             dependencies=[Depends(verify_csrf_protection), Depends(rate_limit_dependency("meal_plan_tomorrow", max_requests=20, window_seconds=60))])
+def tomorrow_accept(user: AuthenticatedUser = Depends(get_current_user), session: Session = Depends(get_session)):
+    try:
+        return accept_tomorrow(session, user.id)
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.get("/shopping-list", response_model=ShoppingListOut, summary="Nguyên liệu cần mua cho các món chưa tick trong ngày",
+            dependencies=[Depends(rate_limit_dependency("shopping_list", max_requests=30, window_seconds=60))])
+def shopping_list(day: date | None = Query(default=None, alias="date"), generate: bool = False,
+                  user: AuthenticatedUser = Depends(get_current_user), session: Session = Depends(get_session)):
+    return get_shopping_list(session, user.id, day, generate_missing=generate)
 
 
 @router.get("/insights", summary="Điều chỉnh thực đơn rút ra từ ghi chú khi chụp món (30 ngày)")

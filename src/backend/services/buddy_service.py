@@ -14,10 +14,19 @@ from datetime import date, timedelta
 from pydantic import BaseModel
 from sqlmodel import Session, or_, select
 
-from src.backend.models.schema import BuddyCode, BuddyLink, MealChecklistEntry, User, get_vn_today
+from src.backend.models.schema import BuddyCheer, BuddyCode, BuddyLink, MealChecklistEntry, User, get_vn_today
 from src.backend.services.diary_service import get_day
 
 MAX_BUDDIES = 5
+
+# Lời cổ vũ có sẵn (không cho nhập tự do để tránh nội dung xấu)
+CHEERS: dict[str, str] = {
+    "keep_going": "Cố lên, bạn làm được mà!",
+    "great_job": "Hôm nay ăn chuẩn ghê!",
+    "proud": "Mình tự hào về bạn đó!",
+    "together": "Cùng nhau giữ thói quen nhé!",
+    "tasty": "Thực đơn nhìn ngon quá!",
+}
 CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # bỏ ký tự dễ nhầm (0/O, 1/I)
 CODE_LEN = 6
 
@@ -28,12 +37,24 @@ class BuddyOut(BaseModel):
     today_done: int
     today_total: int
     days_active_7: int  # số ngày có tick món trong 7 ngày gần nhất
+    cheered_today: bool = False  # mình đã cổ vũ người này hôm nay
+
+
+class CheerOut(BaseModel):
+    id: int
+    from_name: str
+    message: str
+    created_at: str
+    read: bool
 
 
 class BuddiesOut(BaseModel):
     my_code: str
     max_buddies: int = MAX_BUDDIES
     buddies: list[BuddyOut]
+    cheers: list[CheerOut] = []  # lời cổ vũ nhận được trong 7 ngày
+    unread_cheers: int = 0
+    cheer_options: dict[str, str] = CHEERS
 
 
 def _new_code(session: Session) -> str:
@@ -93,11 +114,66 @@ def list_buddies(session: Session, user_id: int) -> BuddiesOut:
         if other is None or not other.is_active:
             continue
         day = get_day(session, other_id, today)
+        cheered = session.exec(select(BuddyCheer).where(
+            BuddyCheer.from_user_id == user_id, BuddyCheer.to_user_id == other_id, BuddyCheer.cheer_date == today
+        )).first() is not None
         out.append(BuddyOut(
             link_id=link.id or 0, name=_display_name(other), today_done=day.done, today_total=day.total,
-            days_active_7=_active_days(session, other_id, today),
+            days_active_7=_active_days(session, other_id, today), cheered_today=cheered,
         ))
-    return BuddiesOut(my_code=get_or_create_code(session, user_id), buddies=out)
+    cheers = _received_cheers(session, user_id, today)
+    return BuddiesOut(my_code=get_or_create_code(session, user_id), buddies=out, cheers=cheers,
+                      unread_cheers=sum(1 for c in cheers if not c.read))
+
+
+def _other_in_link(session: Session, user_id: int, link_id: int) -> int | None:
+    link = session.get(BuddyLink, link_id)
+    if link is None or user_id not in (link.user_low_id, link.user_high_id):
+        return None
+    return link.user_high_id if link.user_low_id == user_id else link.user_low_id
+
+
+def _received_cheers(session: Session, user_id: int, today: date) -> list[CheerOut]:
+    rows = session.exec(
+        select(BuddyCheer).where(BuddyCheer.to_user_id == user_id, BuddyCheer.cheer_date > today - timedelta(days=7))
+        .order_by(BuddyCheer.created_at.desc())  # type: ignore[attr-defined]
+    ).all()
+    out: list[CheerOut] = []
+    for c in rows[:20]:
+        sender = session.get(User, c.from_user_id)
+        # Chỉ hiện lời cổ vũ của người vẫn còn là bạn đồng hành
+        low, high = sorted((user_id, c.from_user_id))
+        still = session.exec(select(BuddyLink).where(BuddyLink.user_low_id == low, BuddyLink.user_high_id == high)).first()
+        if sender is None or still is None:
+            continue
+        out.append(CheerOut(id=c.id or 0, from_name=_display_name(sender), message=CHEERS.get(c.kind, CHEERS["keep_going"]),
+                            created_at=c.created_at.isoformat(), read=c.read))
+    return out
+
+
+def send_cheer(session: Session, user_id: int, link_id: int, kind: str) -> BuddiesOut:
+    if kind not in CHEERS:
+        raise ValueError("Lời cổ vũ không hợp lệ.")
+    other_id = _other_in_link(session, user_id, link_id)
+    if other_id is None:
+        raise LookupError("Không tìm thấy bạn đồng hành này.")
+    today = get_vn_today()
+    exists = session.exec(select(BuddyCheer).where(
+        BuddyCheer.from_user_id == user_id, BuddyCheer.to_user_id == other_id, BuddyCheer.cheer_date == today
+    )).first()
+    if exists:
+        raise ValueError("Hôm nay bạn đã cổ vũ người này rồi.")
+    session.add(BuddyCheer(from_user_id=user_id, to_user_id=other_id, kind=kind, cheer_date=today))
+    session.commit()
+    return list_buddies(session, user_id)
+
+
+def mark_cheers_read(session: Session, user_id: int) -> BuddiesOut:
+    for c in session.exec(select(BuddyCheer).where(BuddyCheer.to_user_id == user_id, BuddyCheer.read == False)).all():  # noqa: E712
+        c.read = True
+        session.add(c)
+    session.commit()
+    return list_buddies(session, user_id)
 
 
 def join_by_code(session: Session, user_id: int, code: str) -> BuddiesOut:

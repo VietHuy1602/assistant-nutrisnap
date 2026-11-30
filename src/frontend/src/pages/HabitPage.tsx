@@ -6,13 +6,14 @@
 
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Camera, Calendar as CalendarIcon } from 'lucide-react';
+import { Camera, Calendar as CalendarIcon, ChevronRight, Flag } from 'lucide-react';
 import { useHabitMonth } from '../hooks/useHabitMonth';
 import { HabitCalendar } from '../components/HabitCalendar';
 import { HabitStreakBadge } from '../components/habit/HabitStreakBadge';
 import { BackOnTrackBanner } from '../components/habit/BackOnTrackBanner';
 import { ChallengesPanel } from '../components/challenge/ChallengesPanel';
 import { BuddyPanel } from '../components/buddy/BuddyPanel';
+import { GroupChallengesPanel } from '../components/buddy/GroupChallengesPanel';
 import { currentMonthKey, todayDateKey, parseMonthKey } from '../utils/month';
 import type { CalendarMonth } from '../types/habit';
 
@@ -35,18 +36,13 @@ export const HabitPage: React.FC = () => {
   return (
     <div className="space-y-6 max-w-6xl mx-auto px-4 sm:px-6 py-4">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200/80 pb-5">
+      <div className="flex items-start gap-3">
+        <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-nutri-selected text-nutri-primary">
+          <CalendarIcon className="h-5 w-5" />
+        </span>
         <div>
-          <div className="flex items-center gap-2 text-nutri-primary font-semibold text-xs">
-            <CalendarIcon className="w-4 h-4" aria-hidden="true" />
-            <span>Theo dõi thói quen</span>
-          </div>
-          <h1 className="mt-1 text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Thói quen & Chuỗi ngày
-          </h1>
-          <p className="mt-1 text-xs sm:text-sm text-slate-500">
-            Duy trì thói quen ghi nhật ký dinh dưỡng đều đặn mỗi ngày (Asia/Ho_Chi_Minh).
-          </p>
+          <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">Thói quen & Chuỗi ngày</h1>
+          <p className="mt-0.5 text-sm text-slate-500">Ghi nhật ký đều đặn mỗi ngày, theo nhịp của riêng bạn.</p>
         </div>
 
       </div>
@@ -61,7 +57,23 @@ export const HabitPage: React.FC = () => {
 
       <ChallengesPanel logChallenge={habitStatus?.sevenDayChallenge} />
 
+      <Link
+        to="/journey"
+        className="flex min-h-16 items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-colors hover:border-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus"
+      >
+        <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-nutri-selected text-nutri-primary">
+          <Flag className="h-5 w-5" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-base font-bold text-slate-900">Hành trình của tôi</span>
+          <span className="block text-sm text-slate-500">Các cột mốc và ảnh “Ngày này tháng trước”.</span>
+        </span>
+        <ChevronRight aria-hidden="true" className="h-5 w-5 text-slate-400" />
+      </Link>
+
       <BuddyPanel />
+
+      <GroupChallengesPanel />
 
       {/* Empty State Banner (nếu chưa có bất kỳ bữa ăn nào) */}
       {isCompletelyEmpty && (

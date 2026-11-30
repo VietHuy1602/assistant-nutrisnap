@@ -137,7 +137,7 @@ export const ManualMealPage: React.FC<ManualMealPageProps> = ({ onSaved, onClose
   return (
     <div className={styles.capture}>
       {mode !== 'saved' && (
-        <div className="mb-4">
+        <div className="mb-4 hidden lg:block">
           <button
             type="button"
             onClick={handleClose}

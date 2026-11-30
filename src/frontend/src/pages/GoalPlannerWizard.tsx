@@ -186,14 +186,10 @@ export const GoalPlannerWizard: React.FC = () => {
     <div className="max-w-2xl mx-auto py-6 px-4 sm:px-6 space-y-6">
       {/* Header Wizard */}
       <div ref={stepHeaderRef} tabIndex={-1} className="space-y-1 outline-none">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-nutri-primary text-xs font-bold mb-1">
-          <Sparkles className="w-3.5 h-3.5" />
-          Thiết lập lộ trình thông minh
-        </div>
         <h1 className="text-2xl font-black text-slate-900 tracking-tight">
           Kế hoạch Mục tiêu Dinh dưỡng
         </h1>
-        <p className="text-xs text-slate-500">
+        <p className="text-sm text-slate-500">
           Hệ thống sẽ tính toán BMR, TDEE và định lượng Đạm, Tinh bột, Chất béo tối ưu mỗi ngày.
         </p>
       </div>

@@ -93,7 +93,8 @@ def _clean_note(note: str | None) -> str | None:
 def _plan_days(session: Session, user_id: int) -> dict[str, tuple[int, dict[str, Any]]]:
     """Ngày (YYYY-MM-DD) -> (plan_id, ngày trong thực đơn). Thực đơn đồng ý sau ghi đè thực đơn trước."""
     rows = session.exec(
-        select(MealPlan).where(MealPlan.user_id == user_id).order_by(col(MealPlan.id))
+        # Chỉ thực đơn người dùng đã đồng ý (bỏ các gợi ý "suggested" chưa xác nhận)
+        select(MealPlan).where(MealPlan.user_id == user_id, MealPlan.status == "accepted").order_by(col(MealPlan.id))
     ).all()
     out: dict[str, tuple[int, dict[str, Any]]] = {}
     for row in rows:

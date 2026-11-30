@@ -322,3 +322,66 @@ class BuddyLink(SQLModel, table=True):
     user_low_id: int = Field(foreign_key="users.id", ondelete="CASCADE", index=True, nullable=False)
     user_high_id: int = Field(foreign_key="users.id", ondelete="CASCADE", index=True, nullable=False)
     created_at: datetime = Field(default_factory=utc_now, nullable=False)
+
+
+# Mục tiêu nhỏ mỗi tuần do Coach đề xuất và người dùng chọn (một mục tiêu / tuần)
+class WeeklyGoal(SQLModel, table=True):
+    __tablename__ = "weekly_goals"
+    __table_args__ = (UniqueConstraint("user_id", "week_start", name="uq_weekly_goal_user_week"),)
+
+    id: int | None = Field(default=None, primary_key=True)
+    user_id: int = Field(foreign_key="users.id", ondelete="CASCADE", index=True, nullable=False)
+    week_start: date = Field(nullable=False, index=True)  # thứ Hai của tuần áp dụng
+    goal_key: str = Field(nullable=False, max_length=40)
+    target: int = Field(nullable=False)
+    created_at: datetime = Field(default_factory=utc_now, nullable=False)
+
+
+# Bạn đồng hành: lời cổ vũ có sẵn (tối đa 1 lần / người / ngày)
+class BuddyCheer(SQLModel, table=True):
+    __tablename__ = "buddy_cheers"
+
+    id: int | None = Field(default=None, primary_key=True)
+    from_user_id: int = Field(foreign_key="users.id", ondelete="CASCADE", index=True, nullable=False)
+    to_user_id: int = Field(foreign_key="users.id", ondelete="CASCADE", index=True, nullable=False)
+    kind: str = Field(nullable=False, max_length=30)
+    cheer_date: date = Field(default_factory=get_vn_today, nullable=False, index=True)
+    read: bool = Field(default=False, nullable=False)
+    created_at: datetime = Field(default_factory=utc_now, nullable=False)
+
+
+# Thử thách nhóm 7 ngày giữa những người là bạn đồng hành
+class GroupChallenge(SQLModel, table=True):
+    __tablename__ = "group_challenges"
+
+    id: int | None = Field(default=None, primary_key=True)
+    creator_id: int = Field(foreign_key="users.id", ondelete="CASCADE", index=True, nullable=False)
+    kind: str = Field(nullable=False, max_length=30)  # active_days | team_dishes
+    target: int = Field(nullable=False)
+    start_date: date = Field(nullable=False)
+    end_date: date = Field(nullable=False, index=True)
+    created_at: datetime = Field(default_factory=utc_now, nullable=False)
+
+
+class GroupChallengeMember(SQLModel, table=True):
+    __tablename__ = "group_challenge_members"
+    __table_args__ = (UniqueConstraint("challenge_id", "user_id", name="uq_group_member"),)
+
+    id: int | None = Field(default=None, primary_key=True)
+    challenge_id: int = Field(foreign_key="group_challenges.id", ondelete="CASCADE", index=True, nullable=False)
+    user_id: int = Field(foreign_key="users.id", ondelete="CASCADE", index=True, nullable=False)
+    left: bool = Field(default=False, nullable=False)
+    joined_at: datetime = Field(default_factory=utc_now, nullable=False)
+
+
+# Số bước chân mỗi ngày đồng bộ từ Health Connect (chỉ đọc, do người dùng cho phép)
+class DailySteps(SQLModel, table=True):
+    __tablename__ = "daily_steps"
+    __table_args__ = (UniqueConstraint("user_id", "day", name="uq_daily_steps_user_day"),)
+
+    id: int | None = Field(default=None, primary_key=True)
+    user_id: int = Field(foreign_key="users.id", ondelete="CASCADE", index=True, nullable=False)
+    day: date = Field(nullable=False, index=True)
+    steps: int = Field(nullable=False)
+    source: str = Field(default="health_connect", nullable=False, max_length=30)
+    updated_at: datetime = Field(default_factory=utc_now, nullable=False)

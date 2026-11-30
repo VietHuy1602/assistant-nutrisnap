@@ -86,6 +86,29 @@ export interface NoteInsight {
   message: string;
 }
 
+export interface TomorrowSuggestion {
+  date: string;
+  covered: boolean;
+  suggestion_id: number | null;
+  plan: MealPlan | null;
+  covered_dates: string[];
+}
+
+export interface ShoppingIngredient {
+  key: string;
+  name: string;
+  amounts: string[];
+  dishes: string[];
+}
+
+export interface ShoppingList {
+  date: string;
+  has_plan: boolean;
+  dishes: Array<{ food_id: number; food_name: string; meal_type: MealType; meal_label: string; has_recipe: boolean }>;
+  ingredients: ShoppingIngredient[];
+  missing_recipes: number;
+}
+
 export const mealPlanApi = {
   async insights(): Promise<NoteInsight[]> {
     const res = await apiClient.get<{ insights: NoteInsight[] }>('/meal-plan/insights');
@@ -111,6 +134,23 @@ export const mealPlanApi = {
   },
   async accept(plan: MealPlan): Promise<void> {
     await apiClient.post('/meal-plan/accept', { plan });
+  },
+  /** Gợi ý thực đơn ngày mai (chỉ khi ngày mai chưa có thực đơn đã đồng ý). */
+  async tomorrow(regenerate = false): Promise<TomorrowSuggestion> {
+    const res = await apiClient.get<TomorrowSuggestion>('/meal-plan/tomorrow', { params: regenerate ? { regenerate: true } : undefined });
+    return { ...res.data, covered_dates: res.data.covered_dates ?? [] };
+  },
+  async acceptTomorrow(): Promise<TomorrowSuggestion> {
+    const res = await apiClient.post<TomorrowSuggestion>('/meal-plan/tomorrow/accept');
+    return res.data;
+  },
+  /** Nguyên liệu cần mua cho các món CHƯA tick trong ngày. generate=true: tạo công thức (AI) cho món còn thiếu. */
+  async shoppingList(date?: string, generate = false): Promise<ShoppingList> {
+    const params: Record<string, string | boolean> = {};
+    if (date) params.date = date;
+    if (generate) params.generate = true;
+    const res = await apiClient.get<ShoppingList>('/meal-plan/shopping-list', { params, timeout: generate ? 60_000 : undefined });
+    return { ...res.data, dishes: res.data.dishes ?? [], ingredients: res.data.ingredients ?? [] };
   },
   async current(): Promise<MealPlan | null> {
     const res = await apiClient.get<{ plan: MealPlan | null }>('/meal-plan/current');

@@ -9,6 +9,8 @@ import { useAuth } from '../context/AuthContext';
 import { ConnectivityProvider } from '../app/ConnectivityProvider';
 import { DraftBanner } from '../offline/DraftBanner';
 import { useMealReminders } from '../notifications/useMealReminders';
+import { usePlanReminders } from '../notifications/usePlanReminders';
+import { useHealthSync } from '../hooks/useHealthSync';
 import { AdminShell } from './AdminShell';
 
 export interface AppShellContext {
@@ -24,6 +26,8 @@ function AppShellInner() {
   const [mealRevision, setMealRevision] = useState(0);
   const pageRef = useRef<HTMLDivElement>(null);
   useMealReminders(Boolean(user));
+  usePlanReminders(Boolean(user));
+  useHealthSync(Boolean(user));
 
   return (
     <div className="min-h-screen bg-nutri-surface flex flex-col">

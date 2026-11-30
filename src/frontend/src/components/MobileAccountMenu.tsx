@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ChevronDown, FileText, LogOut, Moon, ShieldCheck, Sun } from 'lucide-react';
+import { ChevronDown, FileText, LogOut, Moon, ShieldCheck, Sun, Activity, Flag } from 'lucide-react';
 import { useTheme } from '../theme/theme';
 import { useBackClose } from '../app/backStack';
 
@@ -74,19 +74,27 @@ export function MobileAccountMenu({ username, isAdmin = false, onLogout }: Props
             </span>
             Chế độ tối
           </span>
-          <span aria-hidden="true" className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${isDark ? 'bg-indigo-500' : 'bg-slate-300'}`}>
+          <span aria-hidden="true" className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${isDark ? 'bg-nutri-primary' : 'bg-slate-300'}`}>
             <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${isDark ? 'left-[22px]' : 'left-0.5'}`} />
           </span>
         </button>
         {!isAdmin && <>
         <Link to="/monthly-report" className={itemClass} onClick={() => setOpen(false)}>
-          <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-sky-400 to-violet-500 text-white"><FileText className="h-5 w-5" /></span>
+          <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-nutri-selected text-nutri-primary"><FileText className="h-5 w-5" /></span>
           Báo cáo tháng
+        </Link>
+        <Link to="/journey" className={itemClass} onClick={() => setOpen(false)}>
+          <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-nutri-selected text-nutri-primary"><Flag className="h-5 w-5" /></span>
+          Hành trình của tôi
+        </Link>
+        <Link to="/health" className={itemClass} onClick={() => setOpen(false)}>
+          <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-nutri-selected text-nutri-primary"><Activity className="h-5 w-5" /></span>
+          Kết nối sức khỏe
         </Link>
         </>}
         {isAdmin && (
           <Link to="/admin" className={itemClass} onClick={() => setOpen(false)}>
-            <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 text-white"><ShieldCheck className="h-5 w-5" /></span>
+            <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-nutri-selected text-nutri-primary"><ShieldCheck className="h-5 w-5" /></span>
             Quản trị
           </Link>
         )}

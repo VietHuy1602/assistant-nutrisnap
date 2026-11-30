@@ -4,4 +4,5 @@
     <string name="title_activity_main">Nutrisnap</string>
     <string name="package_name">com.nutrisnap.app</string>
     <string name="custom_url_scheme">com.nutrisnap.app</string>
+    <string name="privacy_policy_url">file:///android_asset/public/health-privacy.html</string>
 </resources>

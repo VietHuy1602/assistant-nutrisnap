@@ -22,6 +22,7 @@
     "@capacitor/share": "^8.0.3",
     "@hookform/resolvers": "^5.9.2",
     "axios": "^1.6.8",
+    "capacitor-health": "^8.4.0",
     "clsx": "^2.1.0",
     "lucide-react": "^0.363.0",
     "react": "^18.2.0",

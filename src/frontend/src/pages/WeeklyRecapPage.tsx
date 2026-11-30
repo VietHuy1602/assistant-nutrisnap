@@ -149,15 +149,15 @@ export const WeeklyRecapPage: React.FC = () => {
 
   return (
     <div className="w-full max-w-lg mx-auto flex flex-col gap-4 pb-6">
-      <Link to="/capture" className={`inline-flex items-center gap-1.5 self-start text-xs font-semibold text-slate-500 ${focusRing} rounded-lg`}>
+      <Link to="/capture" className={`hidden min-h-12 items-center gap-1.5 self-start text-sm font-semibold text-slate-500 lg:inline-flex ${focusRing} rounded-lg`}>
         <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Quay lại
       </Link>
 
       <header className="flex items-center gap-3 rounded-3xl bg-nutri-selected p-4 ring-1 ring-nutri-border/60">
         <Mascot pose="celebrate" size={72} />
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-nutri-primary">Nhìn lại tuần</p>
-          <h1 className="text-xl font-bold text-slate-900">{recap ? `${ddmm(recap.start)} – ${ddmm(recap.end)}` : 'Tuần của bạn'}</h1>
+          <h1 className="text-xl font-bold text-slate-900">Nhìn lại tuần</h1>
+          <p className="text-sm text-slate-600">{recap ? `${ddmm(recap.start)} – ${ddmm(recap.end)}` : 'Đang tải…'}</p>
           <div className="mt-1 flex gap-1">
             <button type="button" onClick={() => setEnd(shiftDays(end, -7))} aria-label="Tuần trước" className={`grid h-12 w-12 place-items-center rounded-full bg-white ring-1 ring-slate-200 ${focusRing}`}>
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />

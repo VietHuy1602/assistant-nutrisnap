@@ -15,11 +15,17 @@ const SCREEN_TITLES: Record<string, string> = {
   '/log-meal': 'Ghi món thủ công',
   '/monthly-report': 'Báo cáo tháng',
   '/admin': 'Quản trị',
+  '/shopping': 'Đi chợ',
+  '/journey': 'Hành trình',
+  '/health': 'Kết nối sức khỏe',
 };
 const PARENT_PATH: Record<string, string> = {
   '/weekly-recap': '/capture',
   '/log-meal': '/capture',
   '/monthly-report': '/',
+  '/shopping': '/meal-plan',
+  '/journey': '/habits',
+  '/health': '/',
 };
 
 interface NavbarProps {

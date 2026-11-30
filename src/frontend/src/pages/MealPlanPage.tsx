@@ -5,14 +5,15 @@
  */
 
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { AlertTriangle, Ban, Beef, Camera, Check, ChefHat, ChevronDown, Clock, Droplets, Frown, Heart, Lightbulb, Minus, PenLine, RefreshCw, Repeat, Sparkles, ThumbsDown, Wallet, X, type LucideIcon } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { AlertTriangle, Ban, Beef, Camera, Check, ChefHat, ChevronDown, Clock, Droplets, Frown, Heart, Lightbulb, Minus, PenLine, RefreshCw, Repeat, Sparkles, ShoppingBasket, ThumbsDown, Wallet, X, type LucideIcon } from 'lucide-react';
 import { Mascot } from '../components/common/Mascot';
 import { diaryApi, type ChecklistDay } from '../api/diaryApi';
 import { TickMark } from '../components/checklist/ChecklistParts';
 import { mealPlanApi, REPLACE_REASONS, type MealPlan, type MealType, type NoteInsight, type PlanItem, type Recipe, type ReplaceReason } from '../api/mealPlanApi';
 import { useBackClose } from '../app/backStack';
 import { MealIcon } from '../components/common/MealIcon';
+import { emitPlanChanged } from '../notifications/usePlanReminders';
 
 const DAY_OPTIONS = [
   { days: 1, label: 'Hôm nay' },
@@ -79,8 +80,31 @@ export default function MealPlanPage() {
     mealPlanApi.insights().then(setInsights).catch(() => setInsights([]));
   }, []);
 
+  const [searchParams] = useSearchParams();
+  const editTomorrow = searchParams.get('tomorrow') === '1';
+
   useEffect(() => {
     let alive = true;
+    if (editTomorrow) {
+      // Mở từ thông báo 20h / thẻ "Thực đơn ngày mai": gợi ý ngày mai để đổi món rồi đồng ý
+      mealPlanApi
+        .tomorrow()
+        .then((t) => {
+          if (!alive) return;
+          if (!t.covered && t.plan) {
+            setPlan(t.plan);
+            setAccepted(false);
+            setDays(1);
+            setDayIndex(0);
+            setSwapped('Đây là gợi ý cho ngày mai. Đổi món nếu chưa ưng rồi bấm “Đồng ý tất cả”.');
+          }
+        })
+        .catch(() => undefined)
+        .finally(() => alive && setLoading(false));
+      return () => {
+        alive = false;
+      };
+    }
     mealPlanApi
       .current()
       .then((saved) => {
@@ -99,7 +123,7 @@ export default function MealPlanPage() {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [editTomorrow]);
 
   const generate = async (n = days) => {
     setLoading(true);
@@ -174,6 +198,7 @@ export default function MealPlanPage() {
     try {
       await mealPlanApi.accept(plan);
       setAccepted(true);
+      emitPlanChanged();
       setSwapped(null);
     } catch (err) {
       setError(errorText(err));
@@ -201,10 +226,9 @@ export default function MealPlanPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4 px-4 py-4 pb-28">
-      <header className="flex items-center gap-3 rounded-3xl bg-gradient-to-br from-emerald-50 via-lime-50 to-amber-50 p-4 ring-1 ring-emerald-100">
+      <header className="flex items-center gap-3 rounded-3xl bg-nutri-selected p-4 ring-1 ring-nutri-border/60">
         <Mascot pose={accepted ? 'celebrate' : 'eating'} size={76} />
         <div className="min-w-0">
-          <p className="text-xs font-bold text-emerald-700">Thực đơn gợi ý</p>
           <h1 className="text-xl font-bold text-slate-900">Hôm nay ăn gì?</h1>
           <p className="text-sm text-slate-600">Bữa ăn kiểu Việt, hợp mục tiêu và khẩu vị của bạn. Mỗi bữa, mỗi ngày một món khác nhau.</p>
         </div>
@@ -327,6 +351,11 @@ export default function MealPlanPage() {
                 <div className="h-full rounded-full bg-nutri-primary transition-all" style={{ width: `${checklist.total ? (checklist.done / checklist.total) * 100 : 0}%` }} />
               </div>
               <p className="mt-2 text-xs text-slate-500">{day.date === todayIso ? 'Chụp ảnh từng món sau khi ăn để tick vào checklist.' : day.date < todayIso ? 'Xem lại các món đã chụp trong ngày.' : 'Đến ngày này bạn có thể chụp ảnh để tick.'}</p>
+              {day.date >= todayIso && checklist.done < checklist.total && (
+                <Link to="/shopping" className="mt-2 inline-flex min-h-12 items-center gap-1.5 rounded-full px-3 -ml-3 text-sm font-semibold text-nutri-primary hover:bg-nutri-selected focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus">
+                  <ShoppingBasket aria-hidden="true" className="h-4 w-4" /> Danh sách đi chợ
+                </Link>
+              )}
             </div>
           )}
 
@@ -432,7 +461,6 @@ export default function MealPlanPage() {
           <div className="w-full max-w-md rounded-3xl bg-white p-5 shadow-xl">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-bold text-emerald-700">Đổi món</p>
                 <h2 className="text-lg font-bold text-slate-900">Vì sao bạn không chọn “{asking.item.food_name}”?</h2>
                 <p className="text-sm text-slate-500">NutriSnap sẽ đề xuất món mới dựa trên phản hồi của bạn.</p>
               </div>
