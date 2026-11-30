@@ -32,7 +32,7 @@ from sqlmodel import Session, select  # noqa: E402
 
 from src.backend.models.database import engine, init_db  # noqa: E402
 from src.backend.models.schema import (  # noqa: E402
-    BuddyCheer, BuddyLink, DailySteps, LeafTransaction, GroupChallenge, GroupChallengeMember, MealChecklistEntry, MealPlan, User,
+    BuddyCheer, BuddyLink, BuddyMessage, DailySteps, LeafTransaction, GroupChallenge, GroupChallengeMember, MealChecklistEntry, MealPlan, User,
     UserPreference, WeeklyGoal, WeightLog, get_vn_today, utc_now,
 )
 from src.backend.services.coach_service import goal_week_start  # noqa: E402
@@ -127,7 +127,18 @@ def seed_buddy(session: Session, tester_id: int, today) -> None:
                 session.add(MealChecklistEntry(user_id=bid, entry_date=d, meal_type=meal["meal_type"], food_id=item["food_id"],
                                                food_name=item["food_name"], photo=make_photo(item["food_name"], meal["meal_type"], d.strftime("%d/%m/%Y"), i)))
     low, high = sorted((tester_id, bid))
-    session.add(BuddyLink(user_low_id=low, user_high_id=high))
+    link = BuddyLink(user_low_id=low, user_high_id=high)
+    session.add(link)
+    session.flush()
+    # Vài tin nhắn mẫu (2 tin cuối của Lan chưa đọc)
+    now = datetime.now(UTC)
+    for minutes_ago, sender, body, read in [
+        (180, tester_id, "Chào Lan, mình mới tham gia NutriSnap nè!", True),
+        (170, bid, "Hay quá! Mình đang làm thử thách 5/7 ngày, làm chung nha.", True),
+        (35, bid, "Trưa nay mình ăn đúng thực đơn rồi đó 😄", False),
+        (30, bid, "Mai đi chợ chung không?", False),
+    ]:
+        session.add(BuddyMessage(link_id=link.id, from_user_id=sender, body=body, read=read, created_at=now - timedelta(minutes=minutes_ago)))
     # Lan cổ vũ tester hôm nay (chưa đọc) + thử thách nhóm 7 ngày đang chạy
     session.add(BuddyCheer(from_user_id=bid, to_user_id=tester_id, kind="keep_going", cheer_date=today))
     group = GroupChallenge(creator_id=bid, kind="active_days", target=5, start_date=today - timedelta(days=2), end_date=today + timedelta(days=4))
