@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ChevronDown, FileText, LogOut, Moon, ShieldCheck, Sun, Activity, Flag } from 'lucide-react';
+import { ChevronDown, FileText, LogOut, Moon, ShieldCheck, Sun, Activity, Flag, Gift } from 'lucide-react';
 import { useTheme } from '../theme/theme';
 import { useBackClose } from '../app/backStack';
 
@@ -82,6 +82,10 @@ export function MobileAccountMenu({ username, isAdmin = false, onLogout }: Props
         <Link to="/monthly-report" className={itemClass} onClick={() => setOpen(false)}>
           <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-nutri-selected text-nutri-primary"><FileText className="h-5 w-5" /></span>
           Báo cáo tháng
+        </Link>
+        <Link to="/gifts" className={itemClass} onClick={() => setOpen(false)}>
+          <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-nutri-selected text-nutri-primary"><Gift className="h-5 w-5" /></span>
+          Đổi quà
         </Link>
         <Link to="/journey" className={itemClass} onClick={() => setOpen(false)}>
           <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-nutri-selected text-nutri-primary"><Flag className="h-5 w-5" /></span>

@@ -18,6 +18,8 @@ const SCREEN_TITLES: Record<string, string> = {
   '/shopping': 'Đi chợ',
   '/journey': 'Hành trình',
   '/health': 'Sức khỏe',
+  '/rewards': 'Phần thưởng',
+  '/gifts': 'Đổi quà',
 };
 const PARENT_PATH: Record<string, string> = {
   '/weekly-recap': '/capture',
@@ -26,6 +28,8 @@ const PARENT_PATH: Record<string, string> = {
   '/shopping': '/meal-plan',
   '/journey': '/habits',
   '/health': '/',
+  '/rewards': '/',
+  '/gifts': '/rewards',
 };
 
 interface NavbarProps {

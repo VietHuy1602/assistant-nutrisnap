@@ -46,6 +46,7 @@ describe('Mobile account navigation', () => {
     // Công tắc giao diện → Báo cáo tháng → Đăng xuất
     await user.tab();
     await user.tab();
+    await user.tab(); // Đổi quà
     await user.tab(); // Hành trình của tôi
     await user.tab(); // Kết nối sức khỏe
     await user.tab();
