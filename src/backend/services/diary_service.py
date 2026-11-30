@@ -14,6 +14,7 @@ from datetime import date, datetime, timedelta
 from typing import Any
 
 from pydantic import BaseModel
+from sqlalchemy.orm import defer
 from sqlmodel import Session, col, select
 
 from src.backend.models.schema import MealChecklistEntry, MealPlan, get_vn_today, utc_now
@@ -120,7 +121,7 @@ def _planned_items(day: dict[str, Any] | None) -> dict[str, list[dict[str, Any]]
 
 def _entries_between(session: Session, user_id: int, start: date, end: date) -> list[MealChecklistEntry]:
     return list(session.exec(
-        select(MealChecklistEntry)
+        select(MealChecklistEntry).options(defer(MealChecklistEntry.photo))
         .where(
             MealChecklistEntry.user_id == user_id,
             MealChecklistEntry.entry_date >= start,
@@ -206,7 +207,7 @@ def save_today_photo(
         raise ValueError("Món này không có trong thực đơn hôm nay.")
 
     entry = session.exec(
-        select(MealChecklistEntry).where(
+        select(MealChecklistEntry).options(defer(MealChecklistEntry.photo)).where(
             MealChecklistEntry.user_id == user_id,
             MealChecklistEntry.entry_date == today,
             MealChecklistEntry.meal_type == meal_type,

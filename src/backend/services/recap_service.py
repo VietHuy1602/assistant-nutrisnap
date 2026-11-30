@@ -10,10 +10,11 @@ from collections import Counter
 from datetime import UTC, date, datetime, time, timedelta
 
 from pydantic import BaseModel
+from sqlalchemy.orm import defer
 from sqlmodel import Session, select
 
 from src.backend.models.schema import Meal, MealChecklistEntry, MealItem, WeightLog
-from src.backend.services.diary_service import get_month
+from src.backend.services.diary_service import _plan_days, _planned_items
 
 POSITIVE_WORDS = ("ngon", "thich", "vua mieng", "se an lai", "tuyet", "hop khau vi", "no lau")
 MAX_PHOTOS = 12
@@ -58,32 +59,33 @@ class WeeklyRecapOut(BaseModel):
 def weekly_recap(session: Session, user_id: int, end: date) -> WeeklyRecapOut:
     start = end - timedelta(days=6)
     entries = list(session.exec(
-        select(MealChecklistEntry)
+        select(MealChecklistEntry).options(defer(MealChecklistEntry.photo))
         .where(MealChecklistEntry.user_id == user_id, MealChecklistEntry.entry_date >= start, MealChecklistEntry.entry_date <= end)
         .order_by(MealChecklistEntry.entry_date, MealChecklistEntry.created_at)
     ).all())
 
+    # Tổng số món theo thực đơn trong 7 ngày (đọc danh sách thực đơn một lần)
+    plan_map = _plan_days(session, user_id)
     planned = 0
-    months = {(start.year, start.month), (end.year, end.month)}
-    for y, m in months:
-        for d in get_month(session, user_id, y, m).days:
-            if start <= d.date <= end:
-                planned += d.total
+    for i in range(7):
+        _, day = plan_map.get((start + timedelta(days=i)).isoformat(), (None, None))
+        planned += sum(len(v) for v in _planned_items(day).values())
 
-    # Calo trung bình trên các ngày có ghi bữa
-    meals = session.exec(
-        select(Meal).where(
+    # Calo trung bình trên các ngày có ghi bữa: một truy vấn gộp (tránh N+1 khi CSDL ở xa)
+    rows = session.exec(
+        select(Meal.logged_at, MealItem.estimated_calories)
+        .join(MealItem, MealItem.meal_id == Meal.id)
+        .where(
             Meal.user_id == user_id,
             Meal.logged_at >= datetime.combine(start - timedelta(days=1), time(17), tzinfo=UTC),
             Meal.logged_at < datetime.combine(end, time(17), tzinfo=UTC),
         )
     ).all()
     per_day: dict[date, float] = {}
-    for meal in meals:
-        kcal = sum(i.estimated_calories for i in session.exec(select(MealItem).where(MealItem.meal_id == meal.id)).all())
-        local_day = (meal.logged_at.replace(tzinfo=meal.logged_at.tzinfo or UTC) + timedelta(hours=7)).date()
+    for logged_at, kcal in rows:
+        local_day = (logged_at.replace(tzinfo=logged_at.tzinfo or UTC) + timedelta(hours=7)).date()
         if start <= local_day <= end:
-            per_day[local_day] = per_day.get(local_day, 0.0) + kcal
+            per_day[local_day] = per_day.get(local_day, 0.0) + (kcal or 0.0)
     avg = round(sum(per_day.values()) / len(per_day)) if per_day else None
 
     weights = session.exec(

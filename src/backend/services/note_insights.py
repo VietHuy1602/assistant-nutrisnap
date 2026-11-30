@@ -14,6 +14,7 @@ from datetime import timedelta
 from typing import Any
 
 from pydantic import BaseModel
+from sqlalchemy.orm import defer
 from sqlmodel import Session, select
 
 from src.backend.models.schema import MealChecklistEntry, get_vn_today
@@ -59,7 +60,7 @@ def note_feedback(session: Session, user_id: int) -> dict[str, Any]:
     """Tập món cần tránh / ưu tiên và hệ số khẩu phần cho bộ lập thực đơn."""
     since = get_vn_today() - timedelta(days=WINDOW_DAYS)
     rows = session.exec(
-        select(MealChecklistEntry).where(
+        select(MealChecklistEntry).options(defer(MealChecklistEntry.photo)).where(
             MealChecklistEntry.user_id == user_id,
             MealChecklistEntry.entry_date >= since,
             MealChecklistEntry.note.is_not(None),  # type: ignore[union-attr]

@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 
 from pydantic import BaseModel
+from sqlalchemy.orm import defer
 from sqlmodel import Session, select
 
 from src.backend.models.schema import MealChecklistEntry, get_vn_today
@@ -64,7 +65,7 @@ def _daily_stats(session: Session, user_id: int) -> dict[date, DayStat]:
                 s.planned.add((mt, it["food_id"]))
                 if it.get("role") == "veg":
                     s.veg_ids.add((mt, it["food_id"]))
-    for e in session.exec(select(MealChecklistEntry).where(MealChecklistEntry.user_id == user_id)).all():
+    for e in session.exec(select(MealChecklistEntry).options(defer(MealChecklistEntry.photo)).where(MealChecklistEntry.user_id == user_id)).all():
         s = stats.setdefault(e.entry_date, DayStat())
         s.ticked.add((e.meal_type, e.food_id))
         s.notes += 1 if e.note else 0
