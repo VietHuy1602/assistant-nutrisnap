@@ -52,7 +52,7 @@ export const MealTotalsBar: React.FC<MealTotalsBarProps> = ({
       <div className="grid grid-cols-3 gap-2 pt-3 border-t border-slate-800 text-center">
         {/* Đạm */}
         <div className="flex flex-col items-center p-2 rounded-xl bg-slate-800/50">
-          <span className="text-[11px] font-semibold text-blue-400 uppercase">Đạm (Protein)</span>
+          <span className="text-xs font-semibold text-blue-400 uppercase">Đạm (Protein)</span>
           {isCalculating ? (
             <div className="h-5 w-12 bg-slate-700 rounded mt-1 animate-pulse" />
           ) : (
@@ -64,7 +64,7 @@ export const MealTotalsBar: React.FC<MealTotalsBarProps> = ({
 
         {/* Tinh bột */}
         <div className="flex flex-col items-center p-2 rounded-xl bg-slate-800/50">
-          <span className="text-[11px] font-semibold text-amber-400 uppercase">Tinh bột (Carbs)</span>
+          <span className="text-xs font-semibold text-amber-400 uppercase">Tinh bột (Carbs)</span>
           {isCalculating ? (
             <div className="h-5 w-12 bg-slate-700 rounded mt-1 animate-pulse" />
           ) : (
@@ -76,7 +76,7 @@ export const MealTotalsBar: React.FC<MealTotalsBarProps> = ({
 
         {/* Chất béo */}
         <div className="flex flex-col items-center p-2 rounded-xl bg-slate-800/50">
-          <span className="text-[11px] font-semibold text-purple-400 uppercase">Béo (Fat)</span>
+          <span className="text-xs font-semibold text-purple-400 uppercase">Béo (Fat)</span>
           {isCalculating ? (
             <div className="h-5 w-12 bg-slate-700 rounded mt-1 animate-pulse" />
           ) : (
@@ -88,7 +88,7 @@ export const MealTotalsBar: React.FC<MealTotalsBarProps> = ({
       </div>
 
       {/* Tuyên bố miễn trừ trách nhiệm y khoa M4 */}
-      <p className="text-[11px] text-slate-400 italic text-center">
+      <p className="text-xs text-slate-400 italic text-center">
         {DISCLAIMER_TEXT}
       </p>
     </div>

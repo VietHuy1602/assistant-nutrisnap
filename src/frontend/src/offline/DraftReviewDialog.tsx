@@ -12,6 +12,7 @@ import { draftStore } from '../storage/draftStore';
 import type { DecryptedDraft } from '../storage/draftTypes';
 import { mealApi } from '../api/mealApi';
 import { appBus } from '../app/appBus';
+import { useBackClose } from '../app/backStack';
 
 export interface DraftReviewDialogProps {
   isOpen: boolean;
@@ -24,6 +25,7 @@ export const DraftReviewDialog: React.FC<DraftReviewDialogProps> = ({
   onClose,
   onCheckTodayMeals,
 }) => {
+  useBackClose(isOpen, onClose);
   const [drafts, setDrafts] = useState<DecryptedDraft[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [syncingId, setSyncingId] = useState<string | null>(null);
@@ -189,7 +191,7 @@ export const DraftReviewDialog: React.FC<DraftReviewDialogProps> = ({
                       <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
                         {formatMealTypeName(d.payload.mealType)}
                       </span>
-                      <span className="text-[11px] text-slate-400 ml-2">
+                      <span className="text-xs text-slate-400 ml-2">
                         <Calendar className="w-3 h-3 inline mr-1" />
                         {savedDate}
                       </span>
@@ -233,7 +235,7 @@ export const DraftReviewDialog: React.FC<DraftReviewDialogProps> = ({
                       type="button"
                       disabled={isSyncing}
                       onClick={() => handleSyncDraft(d)}
-                      className="inline-flex min-h-11 items-center gap-1.5 px-4 py-2 bg-nutri-primary hover:bg-nutri-dark text-white rounded-xl text-xs font-semibold shadow-xs disabled:opacity-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus"
+                      className="inline-flex min-h-12 items-center gap-1.5 px-4 py-2 bg-nutri-primary hover:bg-nutri-dark text-white rounded-xl text-xs font-semibold shadow-xs disabled:opacity-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus"
                     >
                       <Check className="w-3.5 h-3.5" />
                       <span>{isSyncing ? 'Đang gửi…' : 'Xác nhận lưu vào CSDL'}</span>
@@ -250,7 +252,7 @@ export const DraftReviewDialog: React.FC<DraftReviewDialogProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-11 px-4 py-2 border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus"
+            className="min-h-12 px-4 py-2 border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus"
           >
             Đóng
           </button>

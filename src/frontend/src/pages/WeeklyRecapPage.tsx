@@ -153,16 +153,16 @@ export const WeeklyRecapPage: React.FC = () => {
         <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Quay lại
       </Link>
 
-      <header className="flex items-center gap-3 rounded-3xl bg-gradient-to-br from-lime-50 via-emerald-50 to-teal-50 p-4 ring-1 ring-emerald-100">
+      <header className="flex items-center gap-3 rounded-3xl bg-nutri-selected p-4 ring-1 ring-nutri-border/60">
         <Mascot pose="celebrate" size={72} />
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-bold uppercase tracking-wide text-emerald-700">Nhìn lại tuần</p>
+          <p className="text-sm font-semibold text-nutri-primary">Nhìn lại tuần</p>
           <h1 className="text-xl font-bold text-slate-900">{recap ? `${ddmm(recap.start)} – ${ddmm(recap.end)}` : 'Tuần của bạn'}</h1>
           <div className="mt-1 flex gap-1">
-            <button type="button" onClick={() => setEnd(shiftDays(end, -7))} aria-label="Tuần trước" className={`grid h-9 w-9 place-items-center rounded-full bg-white ring-1 ring-slate-200 ${focusRing}`}>
+            <button type="button" onClick={() => setEnd(shiftDays(end, -7))} aria-label="Tuần trước" className={`grid h-12 w-12 place-items-center rounded-full bg-white ring-1 ring-slate-200 ${focusRing}`}>
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
-            <button type="button" onClick={() => setEnd(shiftDays(end, 7) > today ? today : shiftDays(end, 7))} disabled={end >= today} aria-label="Tuần sau" className={`grid h-9 w-9 place-items-center rounded-full bg-white ring-1 ring-slate-200 disabled:opacity-40 ${focusRing}`}>
+            <button type="button" onClick={() => setEnd(shiftDays(end, 7) > today ? today : shiftDays(end, 7))} disabled={end >= today} aria-label="Tuần sau" className={`grid h-12 w-12 place-items-center rounded-full bg-white ring-1 ring-slate-200 disabled:opacity-40 ${focusRing}`}>
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
@@ -189,8 +189,8 @@ export const WeeklyRecapPage: React.FC = () => {
           </section>
 
           {recap.favorite_dish && (
-            <section className="flex items-center gap-3 rounded-3xl border border-rose-200 bg-rose-50 p-4">
-              <Heart className="h-6 w-6 shrink-0 text-rose-500" aria-hidden="true" />
+            <section className="flex items-center gap-3 rounded-3xl border border-nutri-border bg-white p-4">
+              <Heart className="h-6 w-6 shrink-0 text-nutri-primary" aria-hidden="true" />
               <p className="text-sm text-slate-800">
                 Món bạn khen nhiều nhất: <strong>{recap.favorite_dish}</strong> ({recap.favorite_count} lần ghi chú tích cực)
               </p>
@@ -206,7 +206,7 @@ export const WeeklyRecapPage: React.FC = () => {
                 {recap.photos.map((p) => (
                   <figure key={p.entry_id} className="relative">
                     <DishPhoto entryId={p.entry_id} className="aspect-square w-full rounded-2xl" alt={p.food_name} />
-                    <figcaption className="absolute inset-x-1 bottom-1 truncate rounded-lg bg-slate-900/70 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                    <figcaption className="absolute inset-x-1 bottom-1 truncate rounded-lg bg-slate-900/70 px-1.5 py-0.5 text-xs font-semibold text-white">
                       {ddmm(p.entry_date)} · {p.food_name}
                     </figcaption>
                   </figure>
@@ -232,7 +232,7 @@ export const WeeklyRecapPage: React.FC = () => {
             type="button"
             onClick={() => void share()}
             disabled={sharing || recap.photos.length === 0}
-            className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-emerald-600 text-sm font-bold text-white disabled:opacity-50 ${focusRing}`}
+            className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-nutri-primary text-sm font-bold text-white disabled:opacity-50 ${focusRing}`}
           >
             <Share2 className="h-4 w-4" aria-hidden="true" />
             {sharing ? 'Đang tạo ảnh…' : 'Chia sẻ ảnh tổng kết tuần'}

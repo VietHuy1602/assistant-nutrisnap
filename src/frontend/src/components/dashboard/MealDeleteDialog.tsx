@@ -2,6 +2,7 @@ import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import type { DailyDashboardMeal } from '../../types/api';
 import { getMealTypeLabel } from '../../constants/copy';
+import { useBackClose } from '../../app/backStack';
 
 interface Props {
   meal: DailyDashboardMeal;
@@ -13,6 +14,7 @@ interface Props {
 }
 
 export function MealDeleteDialog({ meal, selectedDate, pending, error, onCancel, onConfirm }: Props) {
+  useBackClose(true, () => { if (!pending) onCancel(); });
   const dialogRef = useRef<HTMLDialogElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();

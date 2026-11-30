@@ -7,7 +7,7 @@ import { canvasToPdfBlob } from '../export/exportPdf';
 import { renderDailyReportCanvas } from '../export/renderDailyReportCanvas';
 import { isNativeApp, saveAndShareNativeFile } from '../export/saveNativeFile';
 
-const control = 'min-h-11 rounded-xl border border-nutri-border bg-nutri-panel px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus focus-visible:ring-offset-2 disabled:opacity-50';
+const control = 'min-h-12 rounded-xl border border-nutri-border bg-nutri-panel px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus focus-visible:ring-offset-2 disabled:opacity-50';
 const panel = 'min-w-0 rounded-2xl border border-nutri-border bg-nutri-panel p-4 sm:p-6';
 const formatNumber = (value: number | null) => value === null ? 'Chưa có dữ liệu' : new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 }).format(value);
 const dateLabel = (date: string) => date.split('-').reverse().join('/');

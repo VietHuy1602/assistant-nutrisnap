@@ -194,7 +194,7 @@ export const ManualMealPage: React.FC<ManualMealPageProps> = ({ onSaved, onClose
               <button
                 type="button"
                 onClick={handleResetFlow}
-                className="inline-flex min-h-11 items-center justify-center px-6 py-2.5 rounded-xl bg-nutri-primary hover:bg-nutri-dark text-white text-xs font-semibold shadow-xs transition-colors"
+                className="inline-flex min-h-12 items-center justify-center px-6 py-2.5 rounded-xl bg-nutri-primary hover:bg-nutri-dark text-white text-xs font-semibold shadow-xs transition-colors"
               >
                 Ghi nhận bữa ăn khác
               </button>

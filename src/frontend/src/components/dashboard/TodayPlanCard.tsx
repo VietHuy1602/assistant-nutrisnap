@@ -8,6 +8,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Camera, Check, ChevronRight, Sparkles } from 'lucide-react';
 import { mealPlanApi, type MealPlan, type PlanItem, type PlanMeal } from '../../api/mealPlanApi';
+import { diaryApi } from '../../api/diaryApi';
 import type { DailyDashboardMeal } from '../../types/api';
 import { Mascot } from '../common/Mascot';
 import { formatVNDate, toLocalISODate } from '../../utils/date';
@@ -23,16 +24,30 @@ export interface MealCheck {
   extras: string[];
 }
 
-/** Đối chiếu từng món của bữa trong thực đơn với các món đã chụp cùng bữa (theo food_id hoặc tên). */
-export function checkMeal(planned: PlanMeal, logged: DailyDashboardMeal[]): MealCheck {
-  const eaten = logged.filter((m) => m.meal_type === planned.meal_type).flatMap((m) => m.items);
+// Backend lưu loại bữa bằng tiếng Việt ("Sáng"...), thực đơn dùng mã tiếng Anh
+const MEAL_ALIASES: Record<string, string[]> = {
+  breakfast: ['breakfast', 'sáng', 'sang'],
+  lunch: ['lunch', 'trưa', 'trua'],
+  snack: ['snack', 'phụ', 'phu'],
+  dinner: ['dinner', 'tối', 'toi'],
+};
+const sameMeal = (stored: string, planned: string) => (MEAL_ALIASES[planned] ?? [planned]).includes(stored.trim().toLowerCase());
+
+/**
+ * Đối chiếu từng món của bữa trong thực đơn.
+ * `ticked` (khóa `${meal_type}-${food_id}` từ checklist ảnh) là nguồn chính, giống mục Chụp ảnh và Thực đơn;
+ * khi không tải được checklist thì mới so với các món đã ghi cùng bữa.
+ */
+export function checkMeal(planned: PlanMeal, logged: DailyDashboardMeal[], ticked?: Set<string>): MealCheck {
+  const eaten = logged.filter((m) => sameMeal(m.meal_type, planned.meal_type)).flatMap((m) => m.items);
   const used = new Set<number>();
   const dishes = planned.items.map((item) => {
+    if (ticked) return { item, done: ticked.has(`${planned.meal_type}-${item.food_id}`) };
     const idx = eaten.findIndex((it, i) => !used.has(i) && ((it.food_id != null && it.food_id === item.food_id) || norm(it.food_name) === norm(item.food_name)));
     if (idx >= 0) used.add(idx);
     return { item, done: idx >= 0 };
   });
-  const extras = eaten.filter((_, i) => !used.has(i)).map((it) => it.food_name);
+  const extras = ticked ? [] : eaten.filter((_, i) => !used.has(i)).map((it) => it.food_name);
   return { meal: planned, dishes, extras };
 }
 
@@ -51,19 +66,29 @@ export const TodayPlanCard: React.FC<Props> = ({ date, meals }) => {
     return () => { alive = false; };
   }, []);
 
+  const [ticked, setTicked] = useState<Set<string> | undefined>(undefined);
+  useEffect(() => {
+    const controller = new AbortController();
+    diaryApi
+      .getDay(date, controller.signal)
+      .then((d) => setTicked(new Set(d.meals.flatMap((m) => m.items.filter((i) => i.in_plan && i.entry).map((i) => `${m.meal_type}-${i.food_id}`)))))
+      .catch(() => setTicked(undefined));
+    return () => controller.abort();
+  }, [date, meals]);
+
   const day = plan?.plan.find((d) => d.date === date);
-  const checks = day ? day.meals.map((m) => checkMeal(m, meals)) : [];
+  const checks = day ? day.meals.map((m) => checkMeal(m, meals, ticked)) : [];
   const total = checks.reduce((s, c) => s + c.dishes.length, 0);
   const done = checks.reduce((s, c) => s + c.dishes.filter((d) => d.done).length, 0);
   const pct = total ? Math.round((done / total) * 100) : 0;
-  const nothingLogged = meals.length === 0;
+  const nothingLogged = meals.length === 0 && done === 0;
 
   const title = day
     ? done === total ? 'Tuyệt vời! Bạn đã ăn đúng thực đơn hôm nay' : nothingLogged ? (isToday ? 'Chưa ghi nhận bữa ăn nào hôm nay' : `Chưa ghi nhận bữa ăn ngày ${formatVNDate(date)}`) : `Đã chụp ${done}/${total} món theo thực đơn`
     : nothingLogged ? (isToday ? 'Chưa ghi nhận bữa ăn nào hôm nay' : `Chưa ghi nhận bữa ăn ngày ${formatVNDate(date)}`) : 'Bạn chưa có thực đơn cho ngày này';
   const subtitle = day
     ? 'Chụp từng món khi ăn, NutriSnap sẽ đánh dấu vào checklist.'
-    : nothingLogged ? 'Bắt đầu bằng một ảnh bữa ăn. Bạn sẽ kiểm tra kết quả trước khi lưu.' : 'Tạo thực đơn để có checklist món ăn mỗi ngày.';
+    : nothingLogged ? 'Chụp từng món theo thực đơn để tick vào checklist.' : 'Tạo thực đơn để có checklist món ăn mỗi ngày.';
 
   return (
     <section aria-labelledby="meal-checklist-title" className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
@@ -108,7 +133,7 @@ export const TodayPlanCard: React.FC<Props> = ({ date, meals }) => {
                     <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900">
                       <span aria-hidden="true">{ICON[meal.meal_type]}</span>{meal.label}
                     </h3>
-                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${mealDone ? 'bg-emerald-600 text-white' : 'bg-white text-slate-500 ring-1 ring-slate-200'}`}>
+                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${mealDone ? 'bg-nutri-primary text-white' : 'bg-white text-slate-500 ring-1 ring-slate-200'}`}>
                       {mealDone ? 'Hoàn thành' : `${dishes.filter((d) => d.done).length}/${dishes.length}`}
                     </span>
                   </div>
@@ -119,7 +144,7 @@ export const TodayPlanCard: React.FC<Props> = ({ date, meals }) => {
                           role="checkbox"
                           aria-checked={ok}
                           aria-label={item.food_name}
-                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${ok ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-slate-300 bg-white'}`}
+                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${ok ? 'border-emerald-500 bg-nutri-primary text-white' : 'border-slate-300 bg-white'}`}
                         >
                           {ok && <Check aria-hidden="true" className="h-4 w-4" strokeWidth={3} />}
                         </span>
@@ -131,9 +156,9 @@ export const TodayPlanCard: React.FC<Props> = ({ date, meals }) => {
                           <span className="text-xs font-semibold text-emerald-700">Đã chụp</span>
                         ) : (
                           <Link
-                            to={`/capture?meal=${meal.meal_type}&dish=${encodeURIComponent(item.food_name)}`}
+                            to={`/capture?meal=${meal.meal_type}&food=${item.food_id}`}
                             aria-label={`Chụp ${item.food_name}`}
-                            className={`${captureBtn} min-h-9 shrink-0 px-3 text-xs`}
+                            className={`${captureBtn} min-h-12 shrink-0 px-3 text-xs`}
                           >
                             <Camera aria-hidden="true" className="h-3.5 w-3.5" /> Chụp
                           </Link>
@@ -149,10 +174,10 @@ export const TodayPlanCard: React.FC<Props> = ({ date, meals }) => {
             })}
           </ol>
           <div className="flex items-center justify-between gap-2 border-t border-slate-100 px-4 py-3">
-            <Link to="/capture" className={`${captureBtn} min-h-10 px-4 text-xs`}>
+            <Link to="/capture" className={`${captureBtn} min-h-12 px-4 text-xs`}>
               <Camera aria-hidden="true" className="h-4 w-4" /> Chụp món khác
             </Link>
-            <Link to="/meal-plan" className="inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-emerald-700">
+            <Link to="/meal-plan" className="inline-flex min-h-12 items-center gap-1 text-sm font-semibold text-emerald-700">
               Xem thực đơn <ChevronRight aria-hidden="true" className="h-4 w-4" />
             </Link>
           </div>

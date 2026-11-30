@@ -60,7 +60,7 @@ export const ChallengesPanel: React.FC = () => {
                 aria-valuemax={c.target}
                 className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100"
               >
-                <div className={`h-full rounded-full ${c.completed ? 'bg-emerald-500' : 'bg-gradient-to-r from-lime-400 to-emerald-500'}`} style={{ width: `${pct}%` }} />
+                <div className={`h-full rounded-full ${c.completed ? 'bg-nutri-primary' : 'bg-nutri-primary/60'}`} style={{ width: `${pct}%` }} />
               </div>
             </li>
           );
@@ -75,7 +75,7 @@ export const ChallengesPanel: React.FC = () => {
             title={c.badge_earned_on ? `${c.title} – đạt ngày ${ddmmyyyy(c.badge_earned_on)}` : `${c.title} – chưa đạt`}
             aria-label={c.badge_earned_on ? `Huy hiệu ${c.title}, đạt ngày ${ddmmyyyy(c.badge_earned_on)}` : `Huy hiệu ${c.title}, chưa đạt`}
             role="img"
-            className={`grid h-14 w-14 place-items-center rounded-2xl text-2xl ${c.badge_earned_on ? 'bg-gradient-to-br from-amber-100 to-yellow-200 ring-2 ring-amber-300' : 'bg-slate-100 grayscale opacity-40'}`}
+            className={`grid h-14 w-14 place-items-center rounded-2xl text-2xl ${c.badge_earned_on ? 'bg-amber-50 ring-2 ring-amber-300' : 'bg-slate-100 grayscale opacity-40'}`}
           >
             {c.icon}
           </div>

@@ -43,7 +43,7 @@ export const NeedsAnalysisCard: React.FC<{ autoRun?: boolean }> = ({ autoRun = f
 
   return (
     <section aria-labelledby="needs-title" aria-busy={state === 'loading'} className="overflow-hidden rounded-3xl border border-emerald-100 bg-white shadow-sm">
-      <div className="flex items-center gap-3 bg-gradient-to-r from-emerald-500 to-lime-500 p-4 text-white">
+      <div className="flex items-center gap-3 bg-nutri-primary hover:bg-nutri-dark p-4 text-white">
         <Mascot pose={state === 'loading' ? 'thinking' : 'celebrate'} size={64} className="shrink-0 -my-2" />
         <div className="min-w-0">
           <p className="flex items-center gap-1 text-xs font-bold uppercase tracking-wide text-white/90"><Sparkles aria-hidden="true" className="h-3.5 w-3.5" /> AI phân tích nhu cầu</p>
@@ -72,17 +72,17 @@ export const NeedsAnalysisCard: React.FC<{ autoRun?: boolean }> = ({ autoRun = f
             <Section icon={<UtensilsCrossed aria-hidden="true" className="h-4 w-4 text-sky-600" />} title="Gợi ý một ngày ăn" items={data.sample_day} tone="bg-sky-50/70" />
             <Section icon={<AlertTriangle aria-hidden="true" className="h-4 w-4 text-rose-500" />} title="Lưu ý" items={data.cautions} tone="bg-rose-50/60" />
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <button type="button" onClick={() => void run()} className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-slate-500 hover:text-emerald-700">
+              <button type="button" onClick={() => void run()} className="inline-flex min-h-12 items-center gap-1.5 text-sm font-semibold text-slate-500 hover:text-emerald-700">
                 <RefreshCw aria-hidden="true" className="h-4 w-4" /> Phân tích lại
               </button>
-              <Link to="/meal-plan" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-gradient-to-r from-emerald-500 to-lime-500 px-5 text-sm font-bold text-white shadow-md shadow-emerald-500/30">
+              <Link to="/meal-plan" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-nutri-primary hover:bg-nutri-dark px-5 text-sm font-bold text-white shadow-md shadow-emerald-500/30">
                 Tạo thực đơn theo phân tích <ArrowRight aria-hidden="true" className="h-4 w-4" />
               </Link>
             </div>
           </>
         )}
         {state === 'idle' && !data && (
-          <button type="button" onClick={() => void run()} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-emerald-600 px-5 text-sm font-bold text-white">
+          <button type="button" onClick={() => void run()} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-nutri-primary px-5 text-sm font-bold text-white">
             <Sparkles aria-hidden="true" className="h-4 w-4" /> Phân tích nhu cầu
           </button>
         )}

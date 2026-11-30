@@ -84,7 +84,7 @@ export const ApiStatusBadge: React.FC = () => {
   return (
     <aside
       aria-hidden="true"
-      className={`fixed bottom-2 right-2 z-50 px-2 py-0.5 rounded text-[11px] font-mono font-medium border shadow-xs pointer-events-none select-none transition-colors ${badgeConfig.bg}`}
+      className={`fixed bottom-2 right-2 z-50 px-2 py-0.5 rounded text-xs font-mono font-medium border shadow-xs pointer-events-none select-none transition-colors ${badgeConfig.bg}`}
     >
       {badgeConfig.label}
     </aside>

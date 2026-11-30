@@ -27,8 +27,8 @@ interface ActionConfirmationCardProps {
 
 const focusStyle =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus focus-visible:ring-offset-2';
-const primaryBtn = `inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-nutri-primary px-4 py-2 text-sm font-semibold text-white hover:bg-nutri-dark disabled:cursor-not-allowed disabled:opacity-50 ${focusStyle}`;
-const secondaryBtn = `inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-nutri-border px-4 py-2 text-sm font-medium hover:bg-nutri-surface disabled:cursor-not-allowed disabled:opacity-50 ${focusStyle}`;
+const primaryBtn = `inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-nutri-primary px-4 py-2 text-sm font-semibold text-white hover:bg-nutri-dark disabled:cursor-not-allowed disabled:opacity-50 ${focusStyle}`;
+const secondaryBtn = `inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xl border border-nutri-border px-4 py-2 text-sm font-medium hover:bg-nutri-surface disabled:cursor-not-allowed disabled:opacity-50 ${focusStyle}`;
 
 const mealLabels: Record<string, string> = {
   breakfast: 'Bữa sáng',

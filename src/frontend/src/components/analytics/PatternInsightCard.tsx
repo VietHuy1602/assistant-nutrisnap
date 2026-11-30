@@ -60,7 +60,7 @@ export const PatternInsightCard: React.FC<PatternInsightCardProps> = ({ insight 
           </div>
         </div>
         <span
-          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border shrink-0 ${getBadgeStyle()}`}
+          className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold border shrink-0 ${getBadgeStyle()}`}
         >
           {severity.toUpperCase()}
         </span>

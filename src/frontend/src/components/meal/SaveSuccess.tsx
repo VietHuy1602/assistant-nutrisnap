@@ -40,7 +40,7 @@ export const SaveSuccess: React.FC<SaveSuccessProps> = ({
         <button
           type="button"
           onClick={() => navigate('/')}
-          className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-sm font-semibold text-white shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 transition-colors"
+          className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-nutri-primary hover:bg-nutri-dark text-sm font-semibold text-white shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 transition-colors"
         >
           <span>Xem Dashboard dinh dưỡng</span>
           <ArrowRight className="w-4 h-4" aria-hidden="true" />

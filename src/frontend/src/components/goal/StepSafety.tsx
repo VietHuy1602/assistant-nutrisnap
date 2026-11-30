@@ -102,7 +102,7 @@ export const StepSafety: React.FC<StepSafetyProps> = ({ form }) => {
               }}
               className="w-full h-2 cursor-pointer appearance-none rounded-full bg-gradient-to-r from-emerald-100 via-teal-300 to-emerald-600 accent-teal-500"
             />
-            <div className="flex justify-between text-[11px] text-slate-400 mt-1 font-mono">
+            <div className="flex justify-between text-xs text-slate-400 mt-1 font-mono">
               <span>{paceConfig.min} kg/tuần (chậm)</span>
               <span>{paceConfig.max} kg/tuần (tối đa an toàn)</span>
             </div>
@@ -125,7 +125,7 @@ export const StepSafety: React.FC<StepSafetyProps> = ({ form }) => {
               <button
                 type="button"
                 onClick={() => setValue('weekly_pace_kg', suggestedPace, { shouldValidate: true })}
-                className="min-h-9 rounded-full bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                className="min-h-12 rounded-full bg-nutri-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-nutri-dark"
               >
                 Dùng mức đề xuất {suggestedPace.toFixed(2).replace('.', ',')} kg/tuần
               </button>

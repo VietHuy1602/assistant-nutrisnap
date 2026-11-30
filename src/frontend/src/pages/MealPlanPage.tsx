@@ -6,11 +6,12 @@
 
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Camera, Check, ChefHat, ChevronDown, Clock, RefreshCw, Sparkles, ThumbsDown, X } from 'lucide-react';
+import { Ban, Camera, Check, ChefHat, ChevronDown, Clock, Heart, Minus, RefreshCw, Sparkles, ThumbsDown, X } from 'lucide-react';
 import { Mascot } from '../components/common/Mascot';
 import { diaryApi, type ChecklistDay } from '../api/diaryApi';
 import { TickMark } from '../components/checklist/ChecklistParts';
 import { mealPlanApi, REPLACE_REASONS, type MealPlan, type MealType, type NoteInsight, type PlanItem, type Recipe, type ReplaceReason } from '../api/mealPlanApi';
+import { useBackClose } from '../app/backStack';
 
 const DAY_OPTIONS = [
   { days: 1, label: 'Hôm nay' },
@@ -48,6 +49,7 @@ export default function MealPlanPage() {
   const [openRecipe, setOpenRecipe] = useState<number | null>(null);
   const [recipes, setRecipes] = useState<Record<number, Recipe | 'loading' | 'error'>>({});
   const [checklist, setChecklist] = useState<ChecklistDay | null>(null);
+  useBackClose(!!asking, () => setAsking(null));
   const [insights, setInsights] = useState<NoteInsight[]>([]);
   const [showAllInsights, setShowAllInsights] = useState(false);
 
@@ -212,7 +214,7 @@ export default function MealPlanPage() {
               role="radio"
               aria-checked={days === o.days}
               onClick={() => setDays(o.days)}
-              className={`min-h-10 rounded-full px-4 text-sm font-semibold ${days === o.days ? 'bg-white text-emerald-700 shadow' : 'text-slate-600'}`}
+              className={`min-h-12 rounded-full px-4 text-sm font-semibold ${days === o.days ? 'bg-white text-emerald-700 shadow' : 'text-slate-600'}`}
             >
               {o.label}
             </button>
@@ -222,7 +224,7 @@ export default function MealPlanPage() {
           type="button"
           onClick={() => (keepPast ? void regenerate(upcoming, 'các ngày tới') : void generate())}
           disabled={loading || busyKey === 'regen'}
-          className="ml-auto inline-flex min-h-11 items-center gap-2 rounded-full bg-gradient-to-r from-emerald-500 to-lime-500 px-5 text-sm font-bold text-white shadow-md shadow-emerald-500/30 disabled:opacity-60"
+          className="ml-auto inline-flex min-h-12 items-center gap-2 rounded-full bg-nutri-primary hover:bg-nutri-dark px-5 text-sm font-bold text-white shadow-md shadow-emerald-500/30 disabled:opacity-60"
         >
           {plan ? <RefreshCw aria-hidden="true" className="h-4 w-4" /> : <Sparkles aria-hidden="true" className="h-4 w-4" />}
           {keepPast ? 'Tạo lại các ngày tới' : plan ? 'Tạo thực đơn mới' : 'Tạo thực đơn'}
@@ -230,20 +232,20 @@ export default function MealPlanPage() {
       </section>
 
       {insights.length > 0 && (
-        <section aria-label="NutriSnap hiểu bạn" className="rounded-3xl border border-violet-200 bg-gradient-to-br from-violet-50 to-fuchsia-50 p-4">
-          <p className="flex items-center gap-2 text-sm font-bold text-violet-900">
-            <Sparkles aria-hidden="true" className="h-4 w-4" /> NutriSnap hiểu bạn hơn từ ghi chú
+        <section aria-label="NutriSnap hiểu bạn" className="rounded-3xl border border-nutri-border bg-white p-4 shadow-sm">
+          <p className="flex items-center gap-2 text-sm font-bold text-nutri-ink">
+            <Sparkles aria-hidden="true" className="h-4 w-4 text-nutri-primary" /> NutriSnap hiểu bạn hơn từ ghi chú
           </p>
           <ul className="mt-2 space-y-1.5">
             {(showAllInsights ? insights : insights.slice(0, 3)).map((i) => (
               <li key={`${i.kind}-${i.food_id}`} className="flex gap-2 text-sm text-slate-700">
-                <span aria-hidden="true">{i.kind === 'avoid' ? '🚫' : i.kind === 'smaller' ? '🥣' : '💚'}</span>
+                {i.kind === 'avoid' ? <Ban aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" /> : i.kind === 'smaller' ? <Minus aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-nutri-muted" /> : <Heart aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-nutri-primary" />}
                 <span>{i.message}</span>
               </li>
             ))}
           </ul>
           {insights.length > 3 && (
-            <button type="button" onClick={() => setShowAllInsights((v) => !v)} className="mt-2 text-xs font-semibold text-violet-700">
+            <button type="button" onClick={() => setShowAllInsights((v) => !v)} className="mt-2 inline-flex min-h-12 items-center text-sm font-semibold text-nutri-primary">
               {showAllInsights ? 'Thu gọn' : `Xem thêm ${insights.length - 3} điều chỉnh`}
             </button>
           )}
@@ -273,7 +275,7 @@ export default function MealPlanPage() {
                   role="tab"
                   aria-selected={i === dayIndex}
                   onClick={() => setDayIndex(i)}
-                  className={`min-h-10 shrink-0 rounded-full px-4 text-sm font-semibold ${i === dayIndex ? 'bg-emerald-600 text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200'}`}
+                  className={`min-h-12 shrink-0 rounded-full px-4 text-sm font-semibold ${i === dayIndex ? 'bg-nutri-primary text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200'}`}
                 >
                   {dayLabel(d.date)}
                 </button>
@@ -287,7 +289,7 @@ export default function MealPlanPage() {
                 type="button"
                 onClick={() => void regenerate([dayIndex], dayLabel(day.date))}
                 disabled={busyKey === 'regen'}
-                className="inline-flex min-h-10 items-center gap-2 rounded-full border border-emerald-200 bg-white px-4 text-sm font-semibold text-emerald-700 disabled:opacity-60"
+                className="inline-flex min-h-12 items-center gap-2 rounded-full border border-emerald-200 bg-white px-4 text-sm font-semibold text-emerald-700 disabled:opacity-60"
               >
                 <RefreshCw aria-hidden="true" className={`h-4 w-4 ${busyKey === 'regen' ? 'animate-spin' : ''}`} />
                 Đổi cả ngày này
@@ -297,15 +299,15 @@ export default function MealPlanPage() {
 
           <div className="grid grid-cols-3 gap-2 rounded-3xl bg-slate-900 p-4 text-white">
             <div>
-              <p className="text-[11px] uppercase tracking-wide text-slate-400">Năng lượng</p>
+              <p className="text-xs uppercase tracking-wide text-slate-400">Năng lượng</p>
               <p className="text-lg font-bold">{fmt(day.totals.calories)}<span className="text-xs font-medium text-slate-400"> / {fmt(plan.target_calories)} kcal</span></p>
             </div>
             <div>
-              <p className="text-[11px] uppercase tracking-wide text-slate-400">Đạm</p>
+              <p className="text-xs uppercase tracking-wide text-slate-400">Đạm</p>
               <p className="text-lg font-bold">{fmt(day.totals.protein_g)}<span className="text-xs font-medium text-slate-400"> / {fmt(plan.target_protein_g)} g</span></p>
             </div>
             <div>
-              <p className="text-[11px] uppercase tracking-wide text-slate-400">Chi phí ước tính</p>
+              <p className="text-xs uppercase tracking-wide text-slate-400">Chi phí ước tính</p>
               <p className="text-lg font-bold">{fmt(day.totals.price_vnd / 1000)}k<span className="text-xs font-medium text-slate-400"> đ</span></p>
             </div>
           </div>
@@ -317,7 +319,7 @@ export default function MealPlanPage() {
                 <span className="text-xs font-semibold text-emerald-700">Đã ăn {checklist.done}/{checklist.total} món</span>
               </div>
               <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
-                <div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${checklist.total ? (checklist.done / checklist.total) * 100 : 0}%` }} />
+                <div className="h-full rounded-full bg-nutri-primary transition-all" style={{ width: `${checklist.total ? (checklist.done / checklist.total) * 100 : 0}%` }} />
               </div>
               <p className="mt-2 text-xs text-slate-500">{day.date === todayIso ? 'Chụp ảnh từng món sau khi ăn để tick vào checklist.' : day.date < todayIso ? 'Xem lại các món đã chụp trong ngày.' : 'Đến ngày này bạn có thể chụp ảnh để tick.'}</p>
             </div>
@@ -340,47 +342,51 @@ export default function MealPlanPage() {
                     const key = `${dayIndex}-${meal.meal_type}-${item.food_id}`;
                     const entry = showChecklist ? entryFor(meal.meal_type, item.food_id) : null;
                     return (
-                      <li key={key} className="py-2">
-                        <div className="flex items-center gap-3">
-                          {showChecklist && <TickMark done={!!entry} size="sm" />}
+                      <li key={key} className="py-3">
+                        <div className="flex items-start gap-3">
+                          {showChecklist && <span className="mt-0.5 flex shrink-0"><TickMark done={!!entry} size="sm" /></span>}
                           <div className="min-w-0 flex-1">
-                            <p className="truncate font-semibold text-slate-800">{item.food_name}</p>
-                            <p className="text-xs text-slate-500">
+                            <p className="font-semibold leading-snug text-slate-800">{item.food_name}</p>
+                            <p className="mt-0.5 text-xs text-slate-500">
                               {ROLE_LABEL[item.role]} · {fmt(item.grams)} g · {fmt(item.calories)} kcal · đạm {fmt(item.protein_g)} g
                             </p>
                             {entry?.note && <p className="mt-0.5 line-clamp-2 text-xs italic text-slate-600">“{entry.note}”</p>}
-                            <button
-                              type="button"
-                              onClick={() => void toggleRecipe(item.food_id)}
-                              aria-expanded={openRecipe === item.food_id}
-                              className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-emerald-700"
-                            >
-                              <ChefHat aria-hidden="true" className="h-4 w-4" />
-                              Nguyên liệu & cách nấu
-                              <ChevronDown aria-hidden="true" className={`h-3.5 w-3.5 transition-transform ${openRecipe === item.food_id ? 'rotate-180' : ''}`} />
-                            </button>
+                            {/* Hàng thao tác riêng để tên món không bị cắt */}
+                            <div className="mt-2 flex flex-wrap items-center gap-1">
+                              {showChecklist && !entry && day.date === todayIso && (
+                                <Link
+                                  to={`/capture?meal=${meal.meal_type}&food=${item.food_id}`}
+                                  aria-label={`Chụp ${item.food_name}`}
+                                  className="inline-flex min-h-12 items-center gap-1.5 rounded-full bg-nutri-primary px-4 text-sm font-semibold text-white hover:bg-nutri-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus focus-visible:ring-offset-2"
+                                >
+                                  <Camera aria-hidden="true" className="h-4 w-4" /> Chụp
+                                </Link>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => void toggleRecipe(item.food_id)}
+                                aria-expanded={openRecipe === item.food_id}
+                                aria-label={`Nguyên liệu & cách nấu ${item.food_name}`}
+                                className="inline-flex min-h-12 items-center gap-1 rounded-full px-2.5 text-sm font-semibold text-nutri-primary hover:bg-nutri-selected focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus"
+                              >
+                                <ChefHat aria-hidden="true" className="h-4 w-4" />
+                                Cách nấu
+                                <ChevronDown aria-hidden="true" className={`h-4 w-4 transition-transform motion-reduce:transition-none ${openRecipe === item.food_id ? 'rotate-180' : ''}`} />
+                              </button>
+                              {item.role !== 'rice' && !entry && (
+                                <button
+                                  type="button"
+                                  onClick={() => askReason(meal.meal_type, item)}
+                                  disabled={busyKey !== null}
+                                  aria-label={`Không thích ${item.food_name}, đổi món khác`}
+                                  className="inline-flex min-h-12 items-center gap-1 rounded-full px-2.5 text-sm font-semibold text-nutri-muted hover:bg-slate-100 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus"
+                                >
+                                  <ThumbsDown aria-hidden="true" className={`h-4 w-4 ${busyKey === key ? 'animate-pulse motion-reduce:animate-none' : ''}`} />
+                                  {busyKey === key ? 'Đang đổi…' : 'Đổi món'}
+                                </button>
+                              )}
+                            </div>
                           </div>
-                        {showChecklist && !entry && day.date === todayIso && (
-                          <Link
-                            to={`/capture?meal=${meal.meal_type}&food=${item.food_id}`}
-                            aria-label={`Chụp ${item.food_name}`}
-                            className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full bg-[#9ADA26] px-3 text-xs font-bold text-[#171717]"
-                          >
-                            <Camera aria-hidden="true" className="h-3.5 w-3.5" /> Chụp
-                          </Link>
-                        )}
-                        {item.role !== 'rice' && !entry && (
-                          <button
-                            type="button"
-                            onClick={() => askReason(meal.meal_type, item)}
-                            disabled={busyKey !== null}
-                            aria-label={`Không thích ${item.food_name}, đổi món khác`}
-                            className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full border border-slate-200 px-3 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50"
-                          >
-                            <ThumbsDown aria-hidden="true" className={`h-4 w-4 ${busyKey === key ? 'animate-pulse' : ''}`} />
-                            {busyKey === key ? 'Đang đổi…' : 'Đổi món'}
-                          </button>
-                        )}
                         </div>
                         {openRecipe === item.food_id && <RecipePanel state={recipes[item.food_id]} onRetry={() => void toggleRecipe(item.food_id)} />}
                       </li>
@@ -394,7 +400,7 @@ export default function MealPlanPage() {
           {swapped && <p className="rounded-2xl bg-sky-50 px-4 py-3 text-sm text-sky-800">{swapped}</p>}
 
           {accepted ? (
-            <div className="flex items-center gap-3 rounded-3xl bg-emerald-600 p-4 text-white">
+            <div className="flex items-center gap-3 rounded-3xl bg-nutri-primary p-4 text-white">
               <Check aria-hidden="true" className="h-6 w-6 shrink-0" />
               <p className="text-sm font-semibold">Đã lưu thực đơn {plan.plan.length > 1 ? `${plan.plan.length} ngày` : 'hôm nay'}. Chúc bạn ăn ngon!</p>
             </div>
@@ -406,7 +412,7 @@ export default function MealPlanPage() {
                 type="button"
                 onClick={() => void accept()}
                 disabled={busyKey !== null}
-                className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-emerald-600 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-60"
+                className="mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-nutri-primary text-sm font-bold text-white hover:bg-nutri-dark disabled:opacity-60"
               >
                 <Check aria-hidden="true" className="h-4 w-4" />
                 {busyKey === 'accept' ? 'Đang lưu…' : 'Đồng ý tất cả'}
@@ -437,7 +443,7 @@ export default function MealPlanPage() {
                   role="radio"
                   aria-checked={reason === opt.key}
                   onClick={() => setReason(opt.key)}
-                  className={`flex min-h-11 items-center gap-3 rounded-2xl border px-3 text-left text-sm font-semibold ${reason === opt.key ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : 'border-slate-200 text-slate-700'}`}
+                  className={`flex min-h-12 items-center gap-3 rounded-2xl border px-3 text-left text-sm font-semibold ${reason === opt.key ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : 'border-slate-200 text-slate-700'}`}
                 >
                   <span aria-hidden="true" className="text-lg">{opt.icon}</span>
                   {opt.label}
@@ -454,7 +460,7 @@ export default function MealPlanPage() {
                 rows={2}
               />
             )}
-            <button type="button" onClick={() => void dislike()} className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-emerald-600 text-sm font-bold text-white hover:bg-emerald-700">
+            <button type="button" onClick={() => void dislike()} className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-nutri-primary text-sm font-bold text-white hover:bg-nutri-dark">
               <RefreshCw aria-hidden="true" className="h-4 w-4" />
               Đề xuất món khác
             </button>

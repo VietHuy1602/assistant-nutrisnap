@@ -81,7 +81,7 @@ export const PatternInsightsPanel: React.FC<PatternInsightsPanelProps> = ({
         </div>
       )}
 
-      <p className="text-[11px] text-slate-600 italic border-t border-slate-100 pt-3">
+      <p className="text-xs text-slate-600 italic border-t border-slate-100 pt-3">
         {data?.disclaimer ||
           'Nhận định thói quen dựa trên nhật ký bữa ăn nhằm mục đích tham khảo, không thay thế tư vấn y khoa.'}
       </p>

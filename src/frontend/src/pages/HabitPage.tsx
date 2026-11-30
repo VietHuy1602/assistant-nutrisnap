@@ -78,7 +78,7 @@ export const HabitPage: React.FC = () => {
           <div className="pt-1">
             <Link
               to="/capture"
-              className="inline-flex min-h-11 items-center gap-2 px-5 py-2.5 rounded-xl bg-nutri-primary hover:bg-nutri-dark text-white text-xs font-bold"
+              className="inline-flex min-h-12 items-center gap-2 px-5 py-2.5 rounded-xl bg-nutri-primary hover:bg-nutri-dark text-white text-xs font-bold"
             >
               <Camera className="w-4 h-4" />
               <span>Chụp bữa ăn ngay</span>
@@ -106,7 +106,7 @@ export const HabitPage: React.FC = () => {
         <p>
           Thói quen được ghi nhận khi bạn lưu bữa ăn. Không có ngày nào bị tính là thất bại.
         </p>
-        <p className="mt-1 text-[11px] text-slate-400/80">
+        <p className="mt-1 text-xs text-slate-400/80">
           {habitStatus?.disclaimer}
         </p>
       </footer>

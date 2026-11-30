@@ -54,7 +54,7 @@ export const BackOnTrackBanner: React.FC<BackOnTrackBannerProps> = ({ backOnTrac
         </div>
       </div>
 
-      <div className="mt-3 pt-2 border-t border-slate-200/40 text-[11px] text-slate-500 font-medium flex items-center gap-1.5">
+      <div className="mt-3 pt-2 border-t border-slate-200/40 text-xs text-slate-500 font-medium flex items-center gap-1.5">
         <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" aria-hidden="true" />
         <span>
           Khóa calo an toàn: Giữ nguyên mục tiêu ({backOnTrack.nextDayTargetCalories || 2000} kcal),

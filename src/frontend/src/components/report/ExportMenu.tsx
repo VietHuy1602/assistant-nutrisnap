@@ -83,7 +83,7 @@ export const ExportMenu: React.FC<ExportMenuProps> = ({ report, disabled = false
           type="button"
           disabled={disabled || isExporting}
           onClick={handleExportPng}
-          className="inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-2xs transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus"
+          className="inline-flex min-h-12 items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-2xs transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus"
         >
           <Download className="w-4 h-4 text-slate-500" aria-hidden="true" />
           <span>{isExporting ? 'Đang tạo ảnh…' : 'Xuất ảnh PNG'}</span>
@@ -93,7 +93,7 @@ export const ExportMenu: React.FC<ExportMenuProps> = ({ report, disabled = false
           type="button"
           disabled={disabled || isExporting}
           onClick={() => void handlePrint()}
-          className="inline-flex min-h-11 items-center gap-1.5 px-4 py-2 rounded-xl bg-nutri-primary hover:bg-nutri-dark text-white text-xs font-semibold shadow-xs transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus"
+          className="inline-flex min-h-12 items-center gap-1.5 px-4 py-2 rounded-xl bg-nutri-primary hover:bg-nutri-dark text-white text-xs font-semibold shadow-xs transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus"
         >
           <Printer className="w-4 h-4" aria-hidden="true" />
           <span>In / Lưu PDF</span>

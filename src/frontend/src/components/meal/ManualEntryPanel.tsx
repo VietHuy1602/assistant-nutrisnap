@@ -130,7 +130,7 @@ export const ManualEntryPanel: React.FC<ManualEntryPanelProps> = ({
           onClick={onProceedToReview}
           className={`w-full py-3 px-5 rounded-2xl text-sm font-bold text-white shadow-sm flex items-center justify-center gap-2 transition-all ${
             items.length > 0
-              ? 'bg-emerald-600 hover:bg-emerald-700 cursor-pointer'
+              ? 'bg-nutri-primary hover:bg-nutri-dark cursor-pointer'
               : 'bg-slate-300 text-slate-500 cursor-not-allowed shadow-none'
           }`}
         >

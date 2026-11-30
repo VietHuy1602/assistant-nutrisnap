@@ -10,6 +10,7 @@ import { MessageList } from '../chat/components/MessageList';
 import { ActionConfirmationCard } from '../chat/components/ActionConfirmationCard';
 import styles from '../chat/components/AssistantSurface.module.css';
 import { Mascot } from './common/Mascot';
+import { useBackClose } from '../app/backStack';
 
 interface Props {
   isOpen: boolean;
@@ -20,6 +21,7 @@ interface Props {
 }
 
 export function AssistantChatDrawer({ isOpen, onClose, username, backgroundRef, onMealSaved }: Props) {
+  useBackClose(isOpen, onClose);
   const chat = useChat();
   const navigate = useNavigate();
   const [draft, setDraft] = useState('');
@@ -83,7 +85,7 @@ export function AssistantChatDrawer({ isOpen, onClose, username, backgroundRef, 
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5">
                 <h2 id="assistant-title" className="text-base leading-6 font-semibold">Trợ lý AI NutriSnap</h2>
-                <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium border ${
+                <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium border ${
                   aiMode === 'live' ? 'bg-emerald-50 text-emerald-700 border-emerald-300' : 'bg-amber-50 text-amber-700 border-amber-300'
                 }`}>
                   {aiMode === 'live' ? 'AI đang kết nối' : 'Chế độ cơ bản'}
@@ -102,7 +104,7 @@ export function AssistantChatDrawer({ isOpen, onClose, username, backgroundRef, 
         {chat.state.historyStatus === 'loading' && <HistorySkeleton />}
         {chat.state.historyStatus === 'error' && <div role="status" className="shrink-0 px-4 py-2 text-sm text-nutri-muted">
           Chưa tải được lịch sử. Bạn vẫn có thể trò chuyện mới.
-          <button type="button" onClick={() => void chat.loadHistory()} className="ml-2 min-h-11 rounded-lg px-2 text-nutri-primary focus-visible:ring-2 focus-visible:ring-nutri-focus">Thử tải lại lịch sử</button>
+          <button type="button" onClick={() => void chat.loadHistory()} className="ml-2 min-h-12 rounded-lg px-2 text-nutri-primary focus-visible:ring-2 focus-visible:ring-nutri-focus">Thử tải lại lịch sử</button>
         </div>}
         </div>
         <MessageList messages={chat.state.messages} username={username} isSending={isSending}
@@ -113,7 +115,7 @@ export function AssistantChatDrawer({ isOpen, onClose, username, backgroundRef, 
             return card ? <ActionConfirmationCard card={card} onMealSaved={onMealSaved} onNavigateDashboard={() => { onClose(); navigate('/'); }} /> : null;
           }} />
         <div className="shrink-0 border-t border-nutri-border/40 bg-nutri-surface px-3 py-1.5 text-center">
-          <p className="text-[11px] text-nutri-muted">Số liệu dinh dưỡng chỉ mang tính chất ước tính tham khảo. Trợ lý không thay thế tư vấn y khoa.</p>
+          <p className="text-xs text-nutri-muted">Số liệu dinh dưỡng chỉ mang tính chất ước tính tham khảo. Trợ lý không thay thế tư vấn y khoa.</p>
         </div>
         <ChatComposer isSending={isSending} isSlow={chat.state.status === 'slow'} onSend={chat.send}
           onCancel={chat.cancel} draft={draft} onDraftChange={setDraft} />

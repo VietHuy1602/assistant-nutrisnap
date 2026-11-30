@@ -155,7 +155,7 @@ export const MealDiaryPage: React.FC = () => {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <DateNavigator currentDate={date} onDateChange={pickDate} />
-          <Link to="/weekly-recap" className={`inline-flex min-h-10 items-center gap-1.5 rounded-full bg-gradient-to-r from-lime-400 to-emerald-500 px-4 text-xs font-bold text-white shadow-sm ${focusRing}`}>
+          <Link to="/weekly-recap" className={`inline-flex min-h-12 items-center gap-1.5 rounded-full bg-nutri-primary hover:bg-nutri-dark px-4 text-xs font-bold text-white shadow-sm ${focusRing}`}>
             <Sparkles className="h-4 w-4" aria-hidden="true" /> Nhìn lại tuần
           </Link>
         </div>
@@ -164,7 +164,7 @@ export const MealDiaryPage: React.FC = () => {
           <div>
             <p className="text-xs font-semibold text-slate-600">Đã chụp {done}/{total} món</p>
             <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
-              <div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
+              <div className="h-full rounded-full bg-nutri-primary transition-all" style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
             </div>
           </div>
         )}
@@ -189,7 +189,7 @@ export const MealDiaryPage: React.FC = () => {
             {isToday && (
               <>
                 <p className="mt-1 text-sm text-slate-500">Vào mục Thực đơn, chọn món và bấm “Đồng ý tất cả” để có danh sách món cần chụp.</p>
-                <Link to="/meal-plan" className={`mt-3 inline-flex min-h-11 items-center rounded-full bg-emerald-600 px-5 text-sm font-bold text-white ${focusRing}`}>
+                <Link to="/meal-plan" className={`mt-3 inline-flex min-h-12 items-center rounded-full bg-nutri-primary px-5 text-sm font-bold text-white ${focusRing}`}>
                   Mở Thực đơn
                 </Link>
               </>
@@ -240,7 +240,7 @@ export const MealDiaryPage: React.FC = () => {
                       type="button"
                       onClick={() => void choosePhoto(target)}
                       aria-label={`Chụp ${item.food_name}`}
-                      className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl bg-emerald-500 px-3 text-xs font-bold text-white hover:bg-emerald-600 ${focusRing}`}
+                      className={`inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-xl bg-nutri-primary px-3 text-xs font-bold text-white hover:bg-nutri-primary ${focusRing}`}
                     >
                       <Camera className="h-4 w-4" aria-hidden="true" /> Chụp
                     </button>
@@ -256,15 +256,15 @@ export const MealDiaryPage: React.FC = () => {
 
       <section aria-label="Lịch nhật ký tháng" className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
         <div className="mb-3 flex items-center justify-between">
-          <button type="button" onClick={() => setMonthKey(shiftMonthKey(monthKey, -1))} aria-label="Tháng trước" className={`grid h-10 w-10 place-items-center rounded-xl hover:bg-slate-100 ${focusRing}`}>
+          <button type="button" onClick={() => setMonthKey(shiftMonthKey(monthKey, -1))} aria-label="Tháng trước" className={`grid h-12 w-12 place-items-center rounded-xl hover:bg-slate-100 ${focusRing}`}>
             <ChevronLeft className="h-5 w-5" aria-hidden="true" />
           </button>
           <h2 className="text-sm font-bold text-slate-900">{formatMonthDisplay(monthKey)}</h2>
-          <button type="button" onClick={() => setMonthKey(shiftMonthKey(monthKey, 1))} disabled={monthKey >= todayStr.slice(0, 7)} aria-label="Tháng sau" className={`grid h-10 w-10 place-items-center rounded-xl hover:bg-slate-100 disabled:opacity-30 ${focusRing}`}>
+          <button type="button" onClick={() => setMonthKey(shiftMonthKey(monthKey, 1))} disabled={monthKey >= todayStr.slice(0, 7)} aria-label="Tháng sau" className={`grid h-12 w-12 place-items-center rounded-xl hover:bg-slate-100 disabled:opacity-30 ${focusRing}`}>
             <ChevronRight className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
-        <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-slate-400">
+        <div className="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-slate-400">
           {WEEKDAYS.map((w) => <span key={w}>{w}</span>)}
         </div>
         <div className="mt-1 grid grid-cols-7 gap-1">
@@ -273,7 +273,7 @@ export const MealDiaryPage: React.FC = () => {
             const info = monthDays.get(d);
             const future = d > todayStr;
             const full = !!info && info.total > 0 && info.done >= info.total;
-            const tone = full ? 'bg-emerald-500 text-white' : info && info.done > 0 ? 'bg-emerald-100 text-emerald-900' : info && info.total > 0 ? 'bg-slate-50 text-slate-700 ring-1 ring-inset ring-slate-200' : future ? 'text-slate-300' : 'text-slate-500 hover:bg-slate-100';
+            const tone = full ? 'bg-nutri-primary text-white' : info && info.done > 0 ? 'bg-emerald-100 text-emerald-900' : info && info.total > 0 ? 'bg-slate-50 text-slate-700 ring-1 ring-inset ring-slate-200' : future ? 'text-slate-300' : 'text-slate-500 hover:bg-slate-100';
             return (
               <button
                 key={d}
@@ -285,13 +285,13 @@ export const MealDiaryPage: React.FC = () => {
                 className={`flex aspect-square flex-col items-center justify-center rounded-xl text-xs font-semibold ${tone} ${d === date ? 'outline outline-2 outline-offset-1 outline-slate-900' : ''} ${focusRing}`}
               >
                 {Number(d.slice(8))}
-                {info && info.total > 0 && !full && <span className="text-[9px] leading-none opacity-80">{info.done}/{info.total}</span>}
+                {info && info.total > 0 && !full && <span className="text-xs leading-none opacity-80">{info.done}/{info.total}</span>}
               </button>
             );
           })}
         </div>
-        <div className="mt-3 flex flex-wrap gap-3 text-[11px] text-slate-500">
-          <span className="inline-flex items-center gap-1"><span className="h-3 w-3 rounded bg-emerald-500" /> Chụp đủ món</span>
+        <div className="mt-3 flex flex-wrap gap-3 text-xs text-slate-500">
+          <span className="inline-flex items-center gap-1"><span className="h-3 w-3 rounded bg-nutri-primary" /> Chụp đủ món</span>
           <span className="inline-flex items-center gap-1"><span className="h-3 w-3 rounded bg-emerald-100" /> Chụp một phần</span>
           <span className="inline-flex items-center gap-1"><span className="h-3 w-3 rounded bg-slate-50 ring-1 ring-slate-200" /> Có thực đơn, chưa chụp</span>
         </div>

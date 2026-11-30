@@ -14,7 +14,7 @@ interface HabitStreakBadgeProps {
 
 export const HabitStreakBadge: React.FC<HabitStreakBadgeProps> = ({ streak }) => {
   return (
-    <div className="relative overflow-hidden bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-600 rounded-3xl p-5 text-white shadow-lg shadow-teal-900/15 flex flex-col justify-between">
+    <div className="relative overflow-hidden bg-gradient-to-br from-emerald-700 via-teal-700 to-cyan-800 rounded-3xl p-5 text-white shadow-lg shadow-teal-900/15 flex flex-col justify-between">
       {/* Ngọn lửa trang trí lớn bên phải như thiết kế */}
       <span aria-hidden="true" className="pointer-events-none absolute -right-1 top-3 select-none text-6xl drop-shadow-lg sm:text-7xl">🔥</span>
       <div className="relative">

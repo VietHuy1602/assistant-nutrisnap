@@ -1,4 +1,5 @@
 import React, { Suspense } from 'react';
+import { AndroidBackHandler } from './app/AndroidBackHandler';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { LoginPage } from './pages/LoginPage';
 import { ProtectedRoute } from './components/ProtectedRoute';
@@ -49,6 +50,7 @@ const PageFallback: React.FC = () => {
 export const App: React.FC = () => {
   return (
     <>
+      <AndroidBackHandler />
       <Suspense fallback={<PageFallback />}>
         <Routes>
           {/* Tuyến đường chỉ dành cho khách (Public Only) */}

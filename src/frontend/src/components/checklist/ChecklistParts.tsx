@@ -7,6 +7,7 @@
 import React, { useEffect, useState } from 'react';
 import { Check, Camera, Trash2, X } from 'lucide-react';
 import { diaryApi, type ChecklistEntry } from '../../api/diaryApi';
+import { useBackClose } from '../../app/backStack';
 
 export const focusRing = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus';
 
@@ -43,21 +44,24 @@ export const TickMark: React.FC<{ done: boolean; size?: 'sm' | 'md' }> = ({ done
   const box = size === 'sm' ? 'h-6 w-6' : 'h-8 w-8';
   const icon = size === 'sm' ? 'h-3.5 w-3.5' : 'h-5 w-5';
   return done ? (
-    <span role="img" aria-label="Đã tick" className={`grid ${box} shrink-0 place-items-center rounded-full bg-emerald-500 text-white`}>
+    <span role="img" aria-label="Đã tick" className={`grid ${box} shrink-0 place-items-center rounded-full bg-nutri-primary text-white`}>
       <Check className={icon} strokeWidth={3} />
     </span>
   ) : (
-    <span role="img" aria-label="Chưa tick" className={`${box} shrink-0 rounded-full border-2 border-slate-300`} />
+    <span role="img" aria-label="Chưa tick" className={`block ${box} shrink-0 rounded-full border-2 border-slate-300`} />
   );
 };
 
-const Sheet: React.FC<{ label: string; onClose: () => void; children: React.ReactNode }> = ({ label, onClose, children }) => (
+const Sheet: React.FC<{ label: string; onClose: () => void; children: React.ReactNode }> = ({ label, onClose, children }) => {
+  useBackClose(true, onClose);
+  return (
   <div role="dialog" aria-modal="true" aria-label={label} className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/70 p-3 sm:items-center" onClick={onClose}>
     <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-3xl bg-white p-4 shadow-xl" onClick={(e) => e.stopPropagation()}>
       {children}
     </div>
   </div>
-);
+  );
+};
 
 /** Sau khi chụp: xem trước ảnh, nhập ghi chú rồi lưu để tick */
 export const NoteSheet: React.FC<{
@@ -89,16 +93,16 @@ export const NoteSheet: React.FC<{
         placeholder="Ví dụ: ăn hết nửa phần, hơi mặn, thêm rau…"
         className={`mt-1 w-full rounded-2xl border border-slate-200 p-3 text-sm ${focusRing}`}
       />
-      <p className="text-right text-[11px] text-slate-400">{note.length}/500</p>
+      <p className="text-right text-xs text-slate-400">{note.length}/500</p>
       <div className="mt-2 grid grid-cols-2 gap-2">
-        <button type="button" onClick={onCancel} disabled={saving} className={`min-h-11 rounded-full border border-slate-200 text-sm font-semibold text-slate-600 ${focusRing}`}>
+        <button type="button" onClick={onCancel} disabled={saving} className={`min-h-12 rounded-full border border-slate-200 text-sm font-semibold text-slate-600 ${focusRing}`}>
           Hủy
         </button>
         <button
           type="button"
           onClick={() => onSave(note)}
           disabled={saving}
-          className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-emerald-600 text-sm font-bold text-white disabled:opacity-60 ${focusRing}`}
+          className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-nutri-primary text-sm font-bold text-white disabled:opacity-60 ${focusRing}`}
         >
           <Check className="h-4 w-4" aria-hidden="true" />
           {saving ? 'Đang lưu…' : 'Lưu & tick'}
@@ -141,7 +145,7 @@ export const EntrySheet: React.FC<{
           <h2 className="text-lg font-bold text-slate-900">{entry.food_name}</h2>
           <p className="text-xs text-slate-500">Chụp lúc {formatTime(entry.created_at)} · {entry.entry_date.split('-').reverse().join('/')}</p>
         </div>
-        <button type="button" onClick={onClose} aria-label="Đóng" className={`grid h-10 w-10 place-items-center rounded-xl hover:bg-slate-100 ${focusRing}`}>
+        <button type="button" onClick={onClose} aria-label="Đóng" className={`grid h-12 w-12 place-items-center rounded-xl hover:bg-slate-100 ${focusRing}`}>
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
       </div>
@@ -158,17 +162,17 @@ export const EntrySheet: React.FC<{
       {error && <p role="alert" className="mt-1 text-xs text-amber-700">{error}</p>}
       <div className="mt-2 flex flex-wrap gap-2">
         {changed && (
-          <button type="button" onClick={save} disabled={saving} className={`min-h-10 rounded-full bg-emerald-600 px-4 text-sm font-bold text-white disabled:opacity-60 ${focusRing}`}>
+          <button type="button" onClick={save} disabled={saving} className={`min-h-12 rounded-full bg-nutri-primary px-4 text-sm font-bold text-white disabled:opacity-60 ${focusRing}`}>
             {saving ? 'Đang lưu…' : 'Lưu ghi chú'}
           </button>
         )}
         {canEditToday && onRetake && (
-          <button type="button" onClick={onRetake} className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border border-slate-200 px-4 text-sm font-semibold text-slate-700 ${focusRing}`}>
+          <button type="button" onClick={onRetake} className={`inline-flex min-h-12 items-center gap-1.5 rounded-full border border-slate-200 px-4 text-sm font-semibold text-slate-700 ${focusRing}`}>
             <Camera className="h-4 w-4" aria-hidden="true" /> Chụp lại
           </button>
         )}
         {canEditToday && onUntick && (
-          <button type="button" onClick={onUntick} className={`ml-auto inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-rose-600 hover:bg-rose-50 ${focusRing}`}>
+          <button type="button" onClick={onUntick} className={`ml-auto inline-flex min-h-12 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-rose-600 hover:bg-rose-50 ${focusRing}`}>
             <Trash2 className="h-4 w-4" aria-hidden="true" /> Bỏ tick
           </button>
         )}
