@@ -12,9 +12,9 @@ import secrets
 from datetime import date, timedelta
 
 from pydantic import BaseModel
-from sqlmodel import Session, or_, select
+from sqlmodel import Session, col, func, or_, select
 
-from src.backend.models.schema import BuddyCheer, BuddyCode, BuddyLink, MealChecklistEntry, User, get_vn_today
+from src.backend.models.schema import BuddyCheer, BuddyCode, BuddyLink, BuddyMessage, MealChecklistEntry, User, get_vn_today
 from src.backend.services.diary_service import get_day
 
 MAX_BUDDIES = 5
@@ -39,6 +39,8 @@ class BuddyOut(BaseModel):
     days_active_7: int  # số ngày có tick món trong 7 ngày gần nhất
     cheered_today: bool = False  # mình đã cổ vũ người này hôm nay
     level_name: str = ""  # cấp độ phần thưởng (không lộ dữ liệu sức khỏe)
+    unread_messages: int = 0  # tin nhắn chưa đọc từ người này
+    last_message: str | None = None  # xem trước tin nhắn gần nhất
 
 
 class CheerOut(BaseModel):
@@ -55,7 +57,26 @@ class BuddiesOut(BaseModel):
     buddies: list[BuddyOut]
     cheers: list[CheerOut] = []  # lời cổ vũ nhận được trong 7 ngày
     unread_cheers: int = 0
+    unread_messages: int = 0
     cheer_options: dict[str, str] = CHEERS
+
+
+class MessageOut(BaseModel):
+    id: int
+    is_me: bool
+    body: str
+    created_at: str
+
+
+class ChatOut(BaseModel):
+    link_id: int
+    name: str
+    messages: list[MessageOut]
+
+
+class UnreadOut(BaseModel):
+    cheers: int
+    messages: int
 
 
 def _new_code(session: Session) -> str:
@@ -122,10 +143,13 @@ def list_buddies(session: Session, user_id: int) -> BuddiesOut:
             link_id=link.id or 0, name=_display_name(other), today_done=day.done, today_total=day.total,
             days_active_7=_active_days(session, other_id, today), cheered_today=cheered,
             level_name=_level_name(session, other_id),
+            unread_messages=_unread_in_link(session, user_id, link.id or 0),
+            last_message=_last_message(session, link.id or 0),
         ))
     cheers = _received_cheers(session, user_id, today)
     return BuddiesOut(my_code=get_or_create_code(session, user_id), buddies=out, cheers=cheers,
-                      unread_cheers=sum(1 for c in cheers if not c.read))
+                      unread_cheers=sum(1 for c in cheers if not c.read),
+                      unread_messages=sum(b.unread_messages for b in out))
 
 
 def _level_name(session: Session, user_id: int) -> str:
@@ -205,6 +229,84 @@ def remove_link(session: Session, user_id: int, link_id: int) -> bool:
     link = session.get(BuddyLink, link_id)
     if link is None or user_id not in (link.user_low_id, link.user_high_id):
         return False
+    # Xóa luôn cuộc trò chuyện (không phụ thuộc ON DELETE CASCADE của từng loại CSDL)
+    for m in session.exec(select(BuddyMessage).where(BuddyMessage.link_id == link_id)).all():
+        session.delete(m)
     session.delete(link)
     session.commit()
     return True
+
+
+# ---------------------------------------------------------------------------
+# Trò chuyện giữa hai bạn đồng hành
+# ---------------------------------------------------------------------------
+MAX_MESSAGE_LEN = 500
+CHAT_PAGE = 100
+
+
+def _unread_in_link(session: Session, user_id: int, link_id: int) -> int:
+    return session.exec(
+        select(func.count(BuddyMessage.id)).where(
+            BuddyMessage.link_id == link_id, BuddyMessage.from_user_id != user_id, BuddyMessage.read == False  # noqa: E712
+        )
+    ).one()
+
+
+def _last_message(session: Session, link_id: int) -> str | None:
+    row = session.exec(
+        select(BuddyMessage.body).where(BuddyMessage.link_id == link_id).order_by(col(BuddyMessage.id).desc()).limit(1)
+    ).first()
+    return row[:80] if row else None
+
+
+def unread_counts(session: Session, user_id: int) -> UnreadOut:
+    link_ids = [lk.id for lk in _links(session, user_id)]
+    messages = 0
+    if link_ids:
+        messages = session.exec(
+            select(func.count(BuddyMessage.id)).where(
+                col(BuddyMessage.link_id).in_(link_ids), BuddyMessage.from_user_id != user_id, BuddyMessage.read == False  # noqa: E712
+            )
+        ).one()
+    cheers = session.exec(
+        select(func.count(BuddyCheer.id)).where(BuddyCheer.to_user_id == user_id, BuddyCheer.read == False)  # noqa: E712
+    ).one()
+    return UnreadOut(cheers=cheers, messages=messages)
+
+
+def get_chat(session: Session, user_id: int, link_id: int, after_id: int | None = None) -> ChatOut:
+    """Tin nhắn của một cuộc trò chuyện (mới nhất ở cuối); đánh dấu đã đọc các tin của người kia."""
+    other_id = _other_in_link(session, user_id, link_id)
+    other = session.get(User, other_id) if other_id else None
+    if other is None:
+        raise LookupError("Không tìm thấy bạn đồng hành này.")
+    q = select(BuddyMessage).where(BuddyMessage.link_id == link_id)
+    if after_id:
+        q = q.where(BuddyMessage.id > after_id)
+    rows = list(session.exec(q.order_by(col(BuddyMessage.id).desc()).limit(CHAT_PAGE)).all())[::-1]
+    changed = False
+    for m in rows:
+        if m.from_user_id != user_id and not m.read:
+            m.read = True
+            session.add(m)
+            changed = True
+    if changed:
+        session.commit()
+    return ChatOut(
+        link_id=link_id, name=_display_name(other),
+        messages=[MessageOut(id=m.id or 0, is_me=m.from_user_id == user_id, body=m.body, created_at=m.created_at.isoformat()) for m in rows],
+    )
+
+
+def send_message(session: Session, user_id: int, link_id: int, body: str) -> ChatOut:
+    if _other_in_link(session, user_id, link_id) is None:
+        raise LookupError("Không tìm thấy bạn đồng hành này.")
+    # gọn khoảng trắng trong từng dòng, bỏ dòng trống
+    text = "\n".join(line for line in (" ".join(raw.split()) for raw in (body or "").splitlines()) if line)
+    if not text:
+        raise ValueError("Tin nhắn trống.")
+    if len(text) > MAX_MESSAGE_LEN:
+        raise ValueError(f"Tin nhắn tối đa {MAX_MESSAGE_LEN} ký tự.")
+    session.add(BuddyMessage(link_id=link_id, from_user_id=user_id, body=text))
+    session.commit()
+    return get_chat(session, user_id, link_id)

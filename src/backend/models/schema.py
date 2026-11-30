@@ -350,6 +350,18 @@ class BuddyCheer(SQLModel, table=True):
     created_at: datetime = Field(default_factory=utc_now, nullable=False)
 
 
+# Tin nhắn giữa hai bạn đồng hành. Gắn với kết nối: hủy kết nối thì xóa luôn cuộc trò chuyện.
+class BuddyMessage(SQLModel, table=True):
+    __tablename__ = "buddy_messages"
+
+    id: int | None = Field(default=None, primary_key=True)
+    link_id: int = Field(foreign_key="buddy_links.id", ondelete="CASCADE", index=True, nullable=False)
+    from_user_id: int = Field(foreign_key="users.id", ondelete="CASCADE", index=True, nullable=False)
+    body: str = Field(nullable=False, max_length=500)
+    read: bool = Field(default=False, nullable=False)
+    created_at: datetime = Field(default_factory=utc_now, nullable=False, index=True)
+
+
 # Thử thách nhóm 7 ngày giữa những người là bạn đồng hành
 class GroupChallenge(SQLModel, table=True):
     __tablename__ = "group_challenges"

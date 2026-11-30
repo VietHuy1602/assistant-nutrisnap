@@ -4,11 +4,13 @@ from datetime import date
 
 import pytest
 from sqlalchemy.pool import StaticPool
-from sqlmodel import Session, SQLModel, create_engine
+from sqlmodel import Session, SQLModel, create_engine, select
 
-from src.backend.models.schema import MealChecklistEntry, MealPlan, User
+from src.backend.models.schema import BuddyMessage, MealChecklistEntry, MealPlan, User
 from src.backend.services import buddy_service, diary_service
-from src.backend.services.buddy_service import BuddyOut, get_or_create_code, join_by_code, list_buddies, remove_link, reset_code
+from src.backend.services.buddy_service import (
+    BuddyOut, get_chat, get_or_create_code, join_by_code, list_buddies, remove_link, reset_code, send_message, unread_counts,
+)
 
 TODAY = date(2026, 11, 30)
 
@@ -35,7 +37,7 @@ def test_join_shows_only_progress_both_ways(session):
     out = join_by_code(session, 1, code.lower())
     [b] = out.buddies
     assert (b.name, b.today_done, b.today_total, b.days_active_7) == ("Bạn 2", 1, 2, 1)
-    assert set(BuddyOut.model_fields) == {"link_id", "name", "today_done", "today_total", "days_active_7", "cheered_today", "level_name"}
+    assert set(BuddyOut.model_fields) == {"link_id", "name", "today_done", "today_total", "days_active_7", "cheered_today", "level_name", "unread_messages", "last_message"}
     assert [x.name for x in list_buddies(session, 2).buddies] == ["Bạn 1"]
 
 
@@ -103,3 +105,32 @@ def test_group_challenge_progress_and_rules(session, monkeypatch):
     # Chỉ mời được bạn đồng hành của chính mình
     with pytest.raises(ValueError, match="bạn đồng hành"):
         create_group(session, 3, "active_days", [l2])
+
+
+def test_chat_between_buddies_unread_and_cleanup(session):
+    [b] = join_by_code(session, 1, get_or_create_code(session, 2)).buddies
+    out = send_message(session, 1, b.link_id, "  Chào   bạn!\n\n  Hôm nay ăn gì?  ")
+    assert [m.body for m in out.messages] == ["Chào bạn!\nHôm nay ăn gì?"] and out.messages[0].is_me
+    with pytest.raises(ValueError):
+        send_message(session, 1, b.link_id, "   ")
+    with pytest.raises(ValueError, match="500"):
+        send_message(session, 1, b.link_id, "a" * 501)
+    with pytest.raises(LookupError):
+        send_message(session, 3, b.link_id, "người lạ")  # không phải bạn đồng hành
+    with pytest.raises(LookupError):
+        get_chat(session, 3, b.link_id)
+
+    # người nhận thấy chưa đọc, mở cuộc trò chuyện thì hết
+    assert unread_counts(session, 2).messages == 1
+    [b2] = list_buddies(session, 2).buddies
+    assert (b2.unread_messages, b2.last_message) == (1, "Chào bạn!\nHôm nay ăn gì?")
+    chat = get_chat(session, 2, b.link_id)
+    assert chat.name == "Bạn 1" and not chat.messages[0].is_me
+    assert unread_counts(session, 2).messages == 0
+    reply = send_message(session, 2, b.link_id, "Phở nè")
+    assert get_chat(session, 1, b.link_id, after_id=reply.messages[0].id).messages[0].body == "Phở nè"
+
+    # hủy kết nối thì xóa luôn tin nhắn
+    assert remove_link(session, 1, b.link_id)
+    session.expire_all()
+    assert session.exec(select(BuddyMessage).where(BuddyMessage.link_id == b.link_id)).all() == []
