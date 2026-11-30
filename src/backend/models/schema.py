@@ -301,3 +301,24 @@ class MealChecklistEntry(SQLModel, table=True):
     photo: bytes = Field(sa_column=Column(LargeBinary, nullable=False))
     photo_content_type: str = Field(default="image/jpeg", nullable=False)
     created_at: datetime = Field(default_factory=utc_now, nullable=False)
+
+
+# Bạn đồng hành: mã mời riêng của mỗi người dùng (đổi được bất cứ lúc nào)
+class BuddyCode(SQLModel, table=True):
+    __tablename__ = "buddy_codes"
+
+    id: int | None = Field(default=None, primary_key=True)
+    user_id: int = Field(foreign_key="users.id", ondelete="CASCADE", unique=True, index=True, nullable=False)
+    code: str = Field(unique=True, index=True, nullable=False, max_length=12)
+    created_at: datetime = Field(default_factory=utc_now, nullable=False)
+
+
+# Bạn đồng hành: liên kết 2 chiều (user_low_id < user_high_id để không trùng cặp)
+class BuddyLink(SQLModel, table=True):
+    __tablename__ = "buddy_links"
+    __table_args__ = (UniqueConstraint("user_low_id", "user_high_id", name="uq_buddy_pair"),)
+
+    id: int | None = Field(default=None, primary_key=True)
+    user_low_id: int = Field(foreign_key="users.id", ondelete="CASCADE", index=True, nullable=False)
+    user_high_id: int = Field(foreign_key="users.id", ondelete="CASCADE", index=True, nullable=False)
+    created_at: datetime = Field(default_factory=utc_now, nullable=False)
