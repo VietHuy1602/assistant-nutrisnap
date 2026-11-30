@@ -15,6 +15,7 @@ from src.backend.models.database import get_session
 from src.backend.models.schema import get_vn_today
 from src.backend.services.api_security import rate_limit_dependency
 from src.backend.services.auth_guard import AuthenticatedUser, get_current_user
+from src.backend.services.recap_service import WeeklyRecapOut, weekly_recap
 from src.backend.services.diary_service import (
     MAX_NOTE_CHARS,
     MAX_PHOTO_BYTES,
@@ -57,6 +58,15 @@ def diary_month_endpoint(
         today = get_vn_today()
         year, mon = today.year, today.month
     return get_month(session, current_user.id, year, mon)
+
+
+@router.get("/week-recap", response_model=WeeklyRecapOut, summary="Nhìn lại 7 ngày: ảnh món, ghi chú, calo, cân nặng")
+def diary_week_recap_endpoint(
+    end: date | None = Query(default=None, description="Ngày cuối của tuần (YYYY-MM-DD), mặc định hôm nay"),
+    current_user: AuthenticatedUser = Depends(get_current_user),
+    session: Session = Depends(get_session),
+):
+    return weekly_recap(session, current_user.id, end or get_vn_today())
 
 
 @router.post(

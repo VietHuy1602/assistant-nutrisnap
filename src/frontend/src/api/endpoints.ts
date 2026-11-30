@@ -16,6 +16,7 @@ export const ENDPOINTS = {
 
   // Checklist món ăn theo thực đơn (chụp ảnh từng món)
   DIARY_DAY: '/diary/day',
+  DIARY_WEEK_RECAP: '/diary/week-recap',
   DIARY_MONTH: '/diary/month',
   DIARY_ENTRIES: '/diary/entries',
   DIARY_ENTRY: (entryId: number | string) => `/diary/entries/${entryId}`,

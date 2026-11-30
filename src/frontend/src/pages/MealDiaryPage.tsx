@@ -7,7 +7,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Camera, ChevronLeft, ChevronRight, Edit3, UtensilsCrossed } from 'lucide-react';
+import { Camera, ChevronLeft, ChevronRight, Edit3, Sparkles, UtensilsCrossed } from 'lucide-react';
 import { diaryApi, type ChecklistDay, type ChecklistEntry, type ChecklistMealType, type ChecklistMonth } from '../api/diaryApi';
 import { DishPhoto, EntrySheet, NoteSheet, TickMark, focusRing } from '../components/checklist/ChecklistParts';
 import { DateNavigator } from '../components/dashboard/DateNavigator';
@@ -153,7 +153,12 @@ export const MealDiaryPage: React.FC = () => {
           <h1 className="text-lg font-bold text-slate-900">{isToday ? 'Chụp ảnh món ăn hôm nay' : `Nhật ký ${formatVNDate(date)}`}</h1>
           <p className="text-xs text-slate-500">Chụp từng món trong thực đơn, ghi chú và món đó sẽ được tick.</p>
         </div>
-        <DateNavigator currentDate={date} onDateChange={pickDate} className="self-start" />
+        <div className="flex flex-wrap items-center gap-2">
+          <DateNavigator currentDate={date} onDateChange={pickDate} />
+          <Link to="/weekly-recap" className={`inline-flex min-h-10 items-center gap-1.5 rounded-full bg-gradient-to-r from-lime-400 to-emerald-500 px-4 text-xs font-bold text-white shadow-sm ${focusRing}`}>
+            <Sparkles className="h-4 w-4" aria-hidden="true" /> Nhìn lại tuần
+          </Link>
+        </div>
 
         {day?.has_plan && (
           <div>

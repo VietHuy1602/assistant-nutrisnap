@@ -51,7 +51,36 @@ export interface ChecklistMonth {
   days: Array<{ date: string; done: number; total: number }>;
 }
 
+export interface RecapPhoto {
+  entry_id: number;
+  food_name: string;
+  entry_date: string;
+  note: string | null;
+}
+
+export interface WeeklyRecap {
+  start: string;
+  end: string;
+  days_with_ticks: number;
+  dishes_ticked: number;
+  dishes_planned: number;
+  avg_calories: number | null;
+  weight_start: number | null;
+  weight_end: number | null;
+  weight_change: number | null;
+  favorite_dish: string | null;
+  favorite_count: number;
+  notes_count: number;
+  photos: RecapPhoto[];
+  highlight_notes: RecapPhoto[];
+}
+
 export const diaryApi = {
+  async getWeekRecap(end: string, signal?: AbortSignal): Promise<WeeklyRecap> {
+    const { data } = await apiClient.get<WeeklyRecap>(ENDPOINTS.DIARY_WEEK_RECAP, { params: { end }, signal });
+    return { ...data, photos: data.photos ?? [], highlight_notes: data.highlight_notes ?? [] };
+  },
+
   async getDay(date: string, signal?: AbortSignal): Promise<ChecklistDay> {
     const { data } = await apiClient.get<ChecklistDay>(ENDPOINTS.DIARY_DAY, { params: { date }, signal });
     return { ...data, meals: Array.isArray(data.meals) ? data.meals : [] };
