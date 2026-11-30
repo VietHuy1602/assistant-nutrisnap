@@ -372,3 +372,16 @@ class GroupChallengeMember(SQLModel, table=True):
     user_id: int = Field(foreign_key="users.id", ondelete="CASCADE", index=True, nullable=False)
     left: bool = Field(default=False, nullable=False)
     joined_at: datetime = Field(default_factory=utc_now, nullable=False)
+
+
+# Số bước chân mỗi ngày đồng bộ từ Health Connect (chỉ đọc, do người dùng cho phép)
+class DailySteps(SQLModel, table=True):
+    __tablename__ = "daily_steps"
+    __table_args__ = (UniqueConstraint("user_id", "day", name="uq_daily_steps_user_day"),)
+
+    id: int | None = Field(default=None, primary_key=True)
+    user_id: int = Field(foreign_key="users.id", ondelete="CASCADE", index=True, nullable=False)
+    day: date = Field(nullable=False, index=True)
+    steps: int = Field(nullable=False)
+    source: str = Field(default="health_connect", nullable=False, max_length=30)
+    updated_at: datetime = Field(default_factory=utc_now, nullable=False)

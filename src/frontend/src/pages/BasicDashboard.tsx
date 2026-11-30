@@ -31,6 +31,7 @@ import { TomorrowPlanCard } from '../components/dashboard/TomorrowPlanCard';
 import { WeeklyCoachCard } from '../components/dashboard/WeeklyCoachCard';
 import { MemoryCard } from '../components/dashboard/MemoryCard';
 import { CheersCard } from '../components/dashboard/CheersCard';
+import { StepsCard } from '../components/dashboard/StepsCard';
 import { DashboardWeightTrend } from '../components/dashboard/DashboardWeightTrend';
 import { PatternInsightsPanel } from '../components/analytics/PatternInsightsPanel';
 import { useProgressAnalytics } from '../hooks/useProgressAnalytics';
@@ -197,6 +198,8 @@ export const BasicDashboard: React.FC = () => {
         <MacroBar macros={data.macros} personalized={hasGoal} />
 
         <DashboardWeightTrend analytics={analytics} />
+
+        {selectedDate === toLocalISODate() && <StepsCard />}
       </div>
 
       {/* Danh sách các bữa ăn trong ngày */}
