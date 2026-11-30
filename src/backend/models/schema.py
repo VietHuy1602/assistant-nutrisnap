@@ -385,3 +385,69 @@ class DailySteps(SQLModel, table=True):
     steps: int = Field(nullable=False)
     source: str = Field(default="health_connect", nullable=False, max_length=30)
     updated_at: datetime = Field(default_factory=utc_now, nullable=False)
+
+
+# ---------------------------------------------------------------------------
+# Phần thưởng: điểm "Lá", vật phẩm, giữ chuỗi, quà minh họa
+# ---------------------------------------------------------------------------
+
+# Sổ điểm Lá: mỗi lần cộng/trừ là một dòng; `ref` duy nhất theo người dùng để không cộng trùng
+class LeafTransaction(SQLModel, table=True):
+    __tablename__ = "leaf_transactions"
+    __table_args__ = (UniqueConstraint("user_id", "ref", name="uq_leaf_user_ref"),)
+
+    id: int | None = Field(default=None, primary_key=True)
+    user_id: int = Field(foreign_key="users.id", ondelete="CASCADE", index=True, nullable=False)
+    amount: int = Field(nullable=False)
+    kind: str = Field(nullable=False, max_length=20)  # quest | bonus | badge | group | gift_in | gift_out | shop | prize
+    ref: str = Field(nullable=False, max_length=80)
+    note: str = Field(default="", max_length=120)
+    created_at: datetime = Field(default_factory=utc_now, nullable=False)
+
+
+# Vật phẩm sở hữu (chậu cây, trang trí vườn, khung ảnh, giao diện, giữ chuỗi...)
+class OwnedItem(SQLModel, table=True):
+    __tablename__ = "owned_items"
+    __table_args__ = (UniqueConstraint("user_id", "item_key", name="uq_owned_item"),)
+
+    id: int | None = Field(default=None, primary_key=True)
+    user_id: int = Field(foreign_key="users.id", ondelete="CASCADE", index=True, nullable=False)
+    item_key: str = Field(nullable=False, max_length=40)
+    quantity: int = Field(default=1, nullable=False)  # dùng cho vật phẩm tiêu hao (giữ chuỗi)
+    acquired_at: datetime = Field(default_factory=utc_now, nullable=False)
+
+
+# Ngày được "giữ chuỗi" (dùng 1 lượt giữ chuỗi khi lỡ ghi bữa)
+class StreakFreezeDay(SQLModel, table=True):
+    __tablename__ = "streak_freeze_days"
+    __table_args__ = (UniqueConstraint("user_id", "day", name="uq_freeze_user_day"),)
+
+    id: int | None = Field(default=None, primary_key=True)
+    user_id: int = Field(foreign_key="users.id", ondelete="CASCADE", index=True, nullable=False)
+    day: date = Field(nullable=False)
+    created_at: datetime = Field(default_factory=utc_now, nullable=False)
+
+
+# Lựa chọn của người dùng: vật phẩm đang dùng, có tham gia bảng xếp hạng nhóm không
+class RewardProfile(SQLModel, table=True):
+    __tablename__ = "reward_profiles"
+
+    id: int | None = Field(default=None, primary_key=True)
+    user_id: int = Field(foreign_key="users.id", ondelete="CASCADE", unique=True, index=True, nullable=False)
+    pot: str = Field(default="pot_clay", max_length=40)
+    deco: str | None = Field(default=None, max_length=40)
+    frame: str | None = Field(default=None, max_length=40)
+    theme: str | None = Field(default=None, max_length=40)
+    leaderboard_opt_in: bool = Field(default=False, nullable=False)
+
+
+# Đổi quà minh họa (thiết bị điện tử giả tưởng) bằng Lá
+class PrizeRedemption(SQLModel, table=True):
+    __tablename__ = "prize_redemptions"
+
+    id: int | None = Field(default=None, primary_key=True)
+    user_id: int = Field(foreign_key="users.id", ondelete="CASCADE", index=True, nullable=False)
+    prize_key: str = Field(nullable=False, max_length=40)
+    cost: int = Field(nullable=False)
+    code: str = Field(nullable=False, max_length=20)
+    created_at: datetime = Field(default_factory=utc_now, nullable=False)

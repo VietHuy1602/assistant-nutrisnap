@@ -38,6 +38,7 @@ class BuddyOut(BaseModel):
     today_total: int
     days_active_7: int  # số ngày có tick món trong 7 ngày gần nhất
     cheered_today: bool = False  # mình đã cổ vũ người này hôm nay
+    level_name: str = ""  # cấp độ phần thưởng (không lộ dữ liệu sức khỏe)
 
 
 class CheerOut(BaseModel):
@@ -120,10 +121,17 @@ def list_buddies(session: Session, user_id: int) -> BuddiesOut:
         out.append(BuddyOut(
             link_id=link.id or 0, name=_display_name(other), today_done=day.done, today_total=day.total,
             days_active_7=_active_days(session, other_id, today), cheered_today=cheered,
+            level_name=_level_name(session, other_id),
         ))
     cheers = _received_cheers(session, user_id, today)
     return BuddiesOut(my_code=get_or_create_code(session, user_id), buddies=out, cheers=cheers,
                       unread_cheers=sum(1 for c in cheers if not c.read))
+
+
+def _level_name(session: Session, user_id: int) -> str:
+    from src.backend.services.rewards_service import user_level
+
+    return user_level(session, user_id)[1]
 
 
 def _other_in_link(session: Session, user_id: int, link_id: int) -> int | None:

@@ -35,7 +35,7 @@ def test_join_shows_only_progress_both_ways(session):
     out = join_by_code(session, 1, code.lower())
     [b] = out.buddies
     assert (b.name, b.today_done, b.today_total, b.days_active_7) == ("Bạn 2", 1, 2, 1)
-    assert set(BuddyOut.model_fields) == {"link_id", "name", "today_done", "today_total", "days_active_7", "cheered_today"}
+    assert set(BuddyOut.model_fields) == {"link_id", "name", "today_done", "today_total", "days_active_7", "cheered_today", "level_name"}
     assert [x.name for x in list_buddies(session, 2).buddies] == ["Bạn 1"]
 
 

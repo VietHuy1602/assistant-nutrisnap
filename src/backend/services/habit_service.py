@@ -83,8 +83,14 @@ def calculate_user_streak(
     ).all()
 
     distinct_dates: set[date] = {_extract_meal_date(m) for m in meals}
+    total_logged_days = len(distinct_dates)
+    # Ngày đã dùng "giữ chuỗi" (phần thưởng) được tính như có ghi nhật ký khi tính chuỗi
+    from src.backend.models.schema import StreakFreezeDay
+
+    distinct_dates |= set(session.exec(
+        select(StreakFreezeDay.day).where(StreakFreezeDay.user_id == authenticated_user_id)
+    ).all())
     sorted_dates = sorted(distinct_dates)
-    total_logged_days = len(sorted_dates)
 
     # 1. Tính current_streak
     if not sorted_dates:

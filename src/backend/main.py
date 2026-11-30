@@ -35,6 +35,7 @@ from src.backend.routers.buddy_router import router as buddy_router
 from src.backend.routers.coach_router import router as coach_router
 from src.backend.routers.journey_router import router as journey_router
 from src.backend.routers.health_router import router as health_router
+from src.backend.routers.rewards_router import router as rewards_router
 from src.backend.routers.report_router import router as report_router
 from src.backend.schemas.api_contract import (
     RESPONSIBLE_NUTRITION_DISCLAIMER,
@@ -177,6 +178,7 @@ app.include_router(buddy_router)
 app.include_router(coach_router)
 app.include_router(journey_router)
 app.include_router(health_router)
+app.include_router(rewards_router)
 
 
 
