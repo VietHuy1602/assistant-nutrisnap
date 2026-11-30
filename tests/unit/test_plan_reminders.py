@@ -8,7 +8,12 @@ from sqlmodel import Session, SQLModel, create_engine, select
 
 from src.backend.models.schema import FoodRecipe, FoodReference, Goal, MealChecklistEntry, MealPlan, User
 from src.backend.services import diary_service, plan_reminder_service
-from src.backend.services.plan_reminder_service import accept_tomorrow, drop_covered_suggestions, get_shopping_list, get_tomorrow
+from src.backend.services.plan_reminder_service import (
+    accept_tomorrow,
+    drop_covered_suggestions,
+    get_shopping_list,
+    get_tomorrow,
+)
 
 TODAY = date(2026, 11, 30)
 TOMORROW = TODAY + timedelta(days=1)

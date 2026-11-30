@@ -7,7 +7,13 @@ from sqlmodel import Session, SQLModel, create_engine, select
 
 from src.backend.models.schema import DailySteps, User, WeightLog
 from src.backend.services import goal_service, health_sync_service
-from src.backend.services.health_sync_service import HealthSyncRequest, StepsPoint, WeightPoint, health_summary, sync_health
+from src.backend.services.health_sync_service import (
+    HealthSyncRequest,
+    StepsPoint,
+    WeightPoint,
+    health_summary,
+    sync_health,
+)
 
 TODAY = date(2026, 11, 30)
 

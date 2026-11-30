@@ -15,7 +15,6 @@ from src.backend.models.database import get_session
 from src.backend.models.schema import get_vn_today
 from src.backend.services.api_security import rate_limit_dependency
 from src.backend.services.auth_guard import AuthenticatedUser, get_current_user
-from src.backend.services.recap_service import WeeklyRecapOut, weekly_recap
 from src.backend.services.diary_service import (
     MAX_NOTE_CHARS,
     MAX_PHOTO_BYTES,
@@ -29,6 +28,7 @@ from src.backend.services.diary_service import (
     save_today_photo,
     update_note,
 )
+from src.backend.services.recap_service import WeeklyRecapOut, weekly_recap
 
 router = APIRouter(prefix="/api/v1/diary", tags=["Meal Checklist"])
 

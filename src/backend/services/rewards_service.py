@@ -406,8 +406,8 @@ def get_summary(session: Session, user_id: int, earned_now: list[EarnedOut] | No
         owned=sorted(k for k, q in owned.items() if q > 0 and k != "freeze"),
         equipped={"pot": profile.pot, "deco": profile.deco, "frame": profile.frame, "theme": profile.theme},
         leaderboard_opt_in=profile.leaderboard_opt_in,
-        badge_rewards=[BadgeRewardOut(badge_id=b, title=titles.get(b, b), leaves=l, item_key=i, item_name=ITEMS[i]["name"], earned=b in earned_badges)
-                       for b, (l, i) in BADGE_REWARDS.items()],
+        badge_rewards=[BadgeRewardOut(badge_id=b, title=titles.get(b, b), leaves=leaves, item_key=item, item_name=ITEMS[item]["name"], earned=b in earned_badges)
+                       for b, (leaves, item) in BADGE_REWARDS.items()],
         history=[TransactionOut(amount=t.amount, note=t.note, created_at=t.created_at) for t in history],
         earned_now=earned_now or [],
     )

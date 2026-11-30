@@ -112,10 +112,10 @@ def _ai_profile(p: UserPreference) -> dict[str, Any] | None:
     if not key or key.startswith("YOUR_"):
         return None
     try:
+        import time
+
         from google import genai
         from google.genai import types
-
-        import time
 
         # Tổng thời gian tối đa ~15 giây (Gemini yêu cầu timeout ≥ 10 giây) để màn hình khảo sát không bị treo; quá hạn thì dùng tóm tắt theo quy tắc
         client = genai.Client(api_key=key, http_options=types.HttpOptions(timeout=12_000, retry_options=types.HttpRetryOptions(attempts=1)))
@@ -138,7 +138,8 @@ def _ai_profile(p: UserPreference) -> dict[str, Any] | None:
 
 
 def _rule_summary(p: UserPreference) -> str:
-    q = lambda k: QUESTIONS[k].get(getattr(p, k) or "", "").lower()
+    def q(k: str) -> str:
+        return QUESTIONS[k].get(getattr(p, k) or "", "").lower()
     parts = [f"Mục tiêu: {q('goal')} ({q('pace')}), {q('activity')}.",
              f"Chế độ ăn {q('diet')}, khẩu vị {q('taste')}, ưu tiên đạm từ {q('protein')}.",
              f"Thường {q('cooking')}, {q('meals')}."]
@@ -265,7 +266,8 @@ def _goal_text(goal: Any) -> str:
 
 
 def _rule_analysis(p: UserPreference, goal: Any) -> dict[str, Any]:
-    q = lambda k: QUESTIONS[k].get(getattr(p, k) or "", "").lower()
+    def q(k: str) -> str:
+        return QUESTIONS[k].get(getattr(p, k) or "", "").lower()
     per_meal = {"A": 3, "B": 4, "C": 2, "D": 5}.get(p.meals or "", 4)
     avoid = p.allergies if p.allergies and norm(p.allergies) not in NONE_WORDS else ""
     return {

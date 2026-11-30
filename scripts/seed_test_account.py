@@ -32,11 +32,24 @@ from sqlmodel import Session, select  # noqa: E402
 
 from src.backend.models.database import engine, init_db  # noqa: E402
 from src.backend.models.schema import (  # noqa: E402
-    BuddyCheer, BuddyLink, BuddyMessage, DailySteps, LeafTransaction, GroupChallenge, GroupChallengeMember, MealChecklistEntry, MealPlan, User,
-    UserPreference, WeeklyGoal, WeightLog, get_vn_today, utc_now,
+    BuddyCheer,
+    BuddyLink,
+    BuddyMessage,
+    DailySteps,
+    GroupChallenge,
+    GroupChallengeMember,
+    LeafTransaction,
+    MealChecklistEntry,
+    MealPlan,
+    User,
+    UserPreference,
+    WeeklyGoal,
+    WeightLog,
+    get_vn_today,
+    utc_now,
 )
-from src.backend.services.coach_service import goal_week_start  # noqa: E402
 from src.backend.services.auth_service import hash_password  # noqa: E402
+from src.backend.services.coach_service import goal_week_start  # noqa: E402
 from src.backend.services.goal_service import GoalPlanInput, save_or_update_user_goal  # noqa: E402
 from src.backend.services.meal_plan_service import generate_plan  # noqa: E402
 from src.backend.services.nutrition_service import MealItemInput, MealLogRequest, log_user_meal  # noqa: E402

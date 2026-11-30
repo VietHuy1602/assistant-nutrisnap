@@ -124,7 +124,7 @@ def get_journey(session: Session, user_id: int) -> JourneyOut:
                 milestones.append(Milestone(key=f"dishes_{steps[0]}", title=f"{steps[0]} món đã chụp", icon="sparkles", date=d,
                                             description="Bộ sưu tập món ăn của bạn ngày càng dày."))
                 steps.pop(0)
-        for i, step in enumerate(DAY_STEPS):
+        for step in DAY_STEPS:
             if len(days) >= step:
                 milestones.append(Milestone(key=f"days_{step}", title=f"{step} ngày ghi nhật ký", icon="calendar", date=days[step - 1],
                                             description="Mỗi ngày một chút, thói quen đang hình thành."))

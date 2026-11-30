@@ -9,7 +9,15 @@ from sqlmodel import Session, SQLModel, create_engine, select
 from src.backend.models.schema import BuddyMessage, MealChecklistEntry, MealPlan, User
 from src.backend.services import buddy_service, diary_service
 from src.backend.services.buddy_service import (
-    BuddyOut, get_chat, get_or_create_code, join_by_code, list_buddies, remove_link, reset_code, send_message, unread_counts,
+    BuddyOut,
+    get_chat,
+    get_or_create_code,
+    join_by_code,
+    list_buddies,
+    remove_link,
+    reset_code,
+    send_message,
+    unread_counts,
 )
 
 TODAY = date(2026, 11, 30)

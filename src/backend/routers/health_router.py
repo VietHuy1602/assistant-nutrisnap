@@ -10,7 +10,13 @@ from src.backend.core.config import settings
 from src.backend.models.database import get_session
 from src.backend.services.api_security import rate_limit_dependency
 from src.backend.services.auth_guard import AuthenticatedUser, get_current_user, verify_csrf_protection
-from src.backend.services.health_sync_service import HealthSummary, HealthSyncRequest, HealthSyncResult, health_summary, sync_health
+from src.backend.services.health_sync_service import (
+    HealthSummary,
+    HealthSyncRequest,
+    HealthSyncResult,
+    health_summary,
+    sync_health,
+)
 
 router = APIRouter(prefix="/api/v1/health", tags=["Health Connect"])
 
