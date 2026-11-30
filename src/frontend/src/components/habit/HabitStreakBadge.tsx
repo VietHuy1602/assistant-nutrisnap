@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import { Trophy } from 'lucide-react';
+import { Trophy, Flame } from 'lucide-react';
 import type { StreakSummary } from '../../api/habitContract';
 
 interface HabitStreakBadgeProps {
@@ -14,12 +14,12 @@ interface HabitStreakBadgeProps {
 
 export const HabitStreakBadge: React.FC<HabitStreakBadgeProps> = ({ streak }) => {
   return (
-    <div className="relative overflow-hidden bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-600 rounded-3xl p-5 text-white shadow-lg shadow-teal-900/15 flex flex-col justify-between">
+    <div className="relative overflow-hidden bg-gradient-to-br from-emerald-700 via-teal-700 to-cyan-800 rounded-3xl p-5 text-white shadow-lg shadow-teal-900/15 flex flex-col justify-between">
       {/* Ngọn lửa trang trí lớn bên phải như thiết kế */}
-      <span aria-hidden="true" className="pointer-events-none absolute -right-1 top-3 select-none text-6xl drop-shadow-lg sm:text-7xl">🔥</span>
+      <Flame aria-hidden="true" className="pointer-events-none absolute -right-2 top-3 h-20 w-20 text-amber-300/80 sm:h-24 sm:w-24" fill="currentColor" fillOpacity={0.3} strokeWidth={1.5} />
       <div className="relative">
         <div className="flex items-center justify-between">
-          <span className="text-xs uppercase font-bold tracking-wider text-emerald-100">
+          <span className="text-xs font-bold text-emerald-100">
             Chuỗi ngày duy trì
           </span>
         </div>

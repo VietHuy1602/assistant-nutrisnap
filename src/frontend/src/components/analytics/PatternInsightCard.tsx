@@ -17,6 +17,23 @@ interface PatternInsightCardProps {
 export const PatternInsightCard: React.FC<PatternInsightCardProps> = ({ insight }) => {
   const { title, severity, recommendation, pattern_code } = insight;
 
+  // Nhãn tiếng Việt thay cho mã kỹ thuật (WARNING, NUTRITION_BALANCE...)
+  const severityLabel = (value: string) => {
+    switch (value.toLowerCase()) {
+      case 'high':
+      case 'warning':
+        return 'Cần chú ý';
+      case 'medium':
+      case 'info':
+        return 'Lưu ý';
+      case 'positive':
+      case 'low':
+        return 'Tốt';
+      default:
+        return 'Gợi ý';
+    }
+  };
+
   // Non-alarm badge styles based on severity (amber / sky / emerald / slate)
   const getBadgeStyle = () => {
     switch (severity.toLowerCase()) {
@@ -60,9 +77,9 @@ export const PatternInsightCard: React.FC<PatternInsightCardProps> = ({ insight 
           </div>
         </div>
         <span
-          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border shrink-0 ${getBadgeStyle()}`}
+          className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold border shrink-0 ${getBadgeStyle()}`}
         >
-          {severity.toUpperCase()}
+          {severityLabel(severity)}
         </span>
       </div>
 

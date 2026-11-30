@@ -49,7 +49,7 @@ export const GoalResultPanel: React.FC<GoalResultPanelProps> = ({ data, onResetT
       <div className="p-6 rounded-2xl bg-gradient-to-br from-emerald-50/80 via-white to-emerald-50/40 border-2 border-emerald-300/80 shadow-xs relative overflow-hidden">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-nutri-primary text-[11px] font-bold uppercase tracking-wider mb-2">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-nutri-primary text-xs font-bold mb-2">
               Chỉ số trọng tâm
             </div>
             <h3 className="text-xl font-bold text-slate-900">
@@ -73,7 +73,7 @@ export const GoalResultPanel: React.FC<GoalResultPanelProps> = ({ data, onResetT
         {/* BMR */}
         <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-xs space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+            <span className="text-xs font-semibold text-slate-500">
               BMR (Tỷ lệ trao đổi chất cơ bản)
             </span>
             <Activity className="w-4 h-4 text-slate-400" />
@@ -84,7 +84,7 @@ export const GoalResultPanel: React.FC<GoalResultPanelProps> = ({ data, onResetT
             </span>
             <span className="text-xs text-slate-500">kcal/ngày</span>
           </div>
-          <p className="text-[11px] text-slate-400">
+          <p className="text-xs text-slate-400">
             Năng lượng nghỉ ngơi tối thiểu duy trì sự sống · <span className="font-medium text-slate-600">Ước tính</span>
           </p>
         </div>
@@ -92,7 +92,7 @@ export const GoalResultPanel: React.FC<GoalResultPanelProps> = ({ data, onResetT
         {/* Hạn mức Calo / ngày */}
         <div className="p-4 rounded-xl border border-orange-200 bg-orange-50/30 shadow-xs space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-orange-700 uppercase tracking-wider">
+            <span className="text-xs font-semibold text-orange-700">
               Hạn mức Calo khuyến nghị
             </span>
             <Flame className="w-4 h-4 text-orange-500" />
@@ -103,7 +103,7 @@ export const GoalResultPanel: React.FC<GoalResultPanelProps> = ({ data, onResetT
             </span>
             <span className="text-xs text-orange-700 font-medium">kcal/ngày</span>
           </div>
-          <p className="text-[11px] text-orange-600/80">
+          <p className="text-xs text-orange-600/80">
             Mục tiêu năng lượng nạp vào hằng ngày · <span className="font-semibold text-orange-700">Ước tính</span>
           </p>
         </div>
@@ -111,13 +111,13 @@ export const GoalResultPanel: React.FC<GoalResultPanelProps> = ({ data, onResetT
 
       {/* Bộ 3 Macro: Protein, Carbs, Fat */}
       <div>
-        <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">
+        <h4 className="text-xs font-bold text-slate-700 mb-3">
           Phân bổ Dinh dưỡng đa lượng (Macronutrients) · Ước tính
         </h4>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
           {/* Protein */}
           <div className="p-4 rounded-xl border border-blue-200 bg-blue-50/30 space-y-1.5">
-            <span className="text-xs font-semibold text-blue-700 uppercase tracking-wider block">
+            <span className="text-xs font-semibold text-blue-700 block">
               Protein (Đạm)
             </span>
             <div className="flex items-baseline gap-1">
@@ -126,12 +126,12 @@ export const GoalResultPanel: React.FC<GoalResultPanelProps> = ({ data, onResetT
               </span>
               <span className="text-xs text-blue-700 font-medium">gam/ngày</span>
             </div>
-            <p className="text-[11px] text-blue-600/80">Xây dựng và bảo toàn khối cơ</p>
+            <p className="text-xs text-blue-600/80">Xây dựng và bảo toàn khối cơ</p>
           </div>
 
           {/* Carbs */}
           <div className="p-4 rounded-xl border border-amber-200 bg-amber-50/30 space-y-1.5">
-            <span className="text-xs font-semibold text-amber-700 uppercase tracking-wider block">
+            <span className="text-xs font-semibold text-amber-700 block">
               Carbs (Tinh bột)
             </span>
             <div className="flex items-baseline gap-1">
@@ -140,12 +140,12 @@ export const GoalResultPanel: React.FC<GoalResultPanelProps> = ({ data, onResetT
               </span>
               <span className="text-xs text-amber-700 font-medium">gam/ngày</span>
             </div>
-            <p className="text-[11px] text-amber-600/80">Cung cấp năng lượng cho hoạt động</p>
+            <p className="text-xs text-amber-600/80">Cung cấp năng lượng cho hoạt động</p>
           </div>
 
           {/* Fat */}
           <div className="p-4 rounded-xl border border-purple-200 bg-purple-50/30 space-y-1.5">
-            <span className="text-xs font-semibold text-purple-700 uppercase tracking-wider block">
+            <span className="text-xs font-semibold text-purple-700 block">
               Fat (Chất béo tốt)
             </span>
             <div className="flex items-baseline gap-1">
@@ -154,7 +154,7 @@ export const GoalResultPanel: React.FC<GoalResultPanelProps> = ({ data, onResetT
               </span>
               <span className="text-xs text-purple-700 font-medium">gam/ngày</span>
             </div>
-            <p className="text-[11px] text-purple-600/80">Hấp thu vitamin & cân bằng nội tiết</p>
+            <p className="text-xs text-purple-600/80">Hấp thu vitamin & cân bằng nội tiết</p>
           </div>
         </div>
       </div>
@@ -167,7 +167,7 @@ export const GoalResultPanel: React.FC<GoalResultPanelProps> = ({ data, onResetT
           </div>
           <div>
             <p className="text-xs font-semibold text-slate-800">Ngân sách ăn uống dự kiến</p>
-            <p className="text-[11px] text-slate-500">Mức chi tiêu tối ưu cho thực đơn</p>
+            <p className="text-xs text-slate-500">Mức chi tiêu tối ưu cho thực đơn</p>
           </div>
         </div>
         <span className="text-base font-bold text-slate-900">

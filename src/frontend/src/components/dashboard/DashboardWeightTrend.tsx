@@ -14,6 +14,7 @@ import { ChartCard } from '../analytics/ChartCard';
 import { ProgressSkeleton } from '../analytics/ProgressSkeleton';
 import { progressApi } from '../../api/progressApi';
 import type { useProgressAnalytics } from '../../hooks/useProgressAnalytics';
+import { useBackClose } from '../../app/backStack';
 
 type Analytics = ReturnType<typeof useProgressAnalytics>;
 
@@ -21,6 +22,7 @@ export const DashboardWeightTrend: React.FC<{ analytics: Analytics }> = ({ analy
   const { rangeDays, setRangeDays, weightData, weightStatus, trendStatus, refetch } = analytics;
   const [masked, setMasked] = useState(false);
   const [open, setOpen] = useState(false);
+  useBackClose(open, () => setOpen(false));
   const [input, setInput] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -80,7 +82,7 @@ export const DashboardWeightTrend: React.FC<{ analytics: Analytics }> = ({ analy
         <button
           type="button"
           onClick={() => { setInput(''); setError(null); setOpen(true); }}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-emerald-700 px-4 text-xs font-bold text-white shadow-xs hover:bg-emerald-800"
+          className="inline-flex min-h-12 items-center gap-1.5 rounded-xl bg-emerald-700 px-4 text-xs font-bold text-white shadow-xs hover:bg-emerald-800"
         >
           <Plus className="h-4 w-4" aria-hidden="true" /> Ghi nhận cân nặng
         </button>
@@ -88,7 +90,7 @@ export const DashboardWeightTrend: React.FC<{ analytics: Analytics }> = ({ analy
           type="button"
           onClick={() => setMasked((m) => !m)}
           aria-pressed={masked}
-          className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-4 text-xs font-semibold ${masked ? 'border-slate-700 bg-slate-800 text-white' : 'border-slate-200 bg-white text-slate-700'}`}
+          className={`inline-flex min-h-12 items-center gap-1.5 rounded-xl border px-4 text-xs font-semibold ${masked ? 'border-slate-700 bg-slate-800 text-white' : 'border-slate-200 bg-white text-slate-700'}`}
         >
           {masked ? <Eye className="h-4 w-4" aria-hidden="true" /> : <EyeOff className="h-4 w-4" aria-hidden="true" />}
           {masked ? 'Hiện số cân nặng' : 'Ẩn số cân nặng'}

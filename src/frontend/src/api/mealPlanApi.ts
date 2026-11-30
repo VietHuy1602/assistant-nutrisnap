@@ -54,15 +54,15 @@ export interface Recipe {
 
 export type ReplaceReason = 'taste' | 'ingredient' | 'allergy' | 'too_heavy' | 'too_expensive' | 'hard_to_cook' | 'ate_recently' | 'other';
 
-export const REPLACE_REASONS: Array<{ key: ReplaceReason; label: string; icon: string }> = [
-  { key: 'taste', label: 'Không hợp khẩu vị', icon: '😕' },
-  { key: 'ingredient', label: 'Không thích nguyên liệu chính', icon: '🥩' },
-  { key: 'allergy', label: 'Dị ứng / không ăn được', icon: '⚠️' },
-  { key: 'too_heavy', label: 'Nhiều calo, nhiều dầu mỡ', icon: '🍟' },
-  { key: 'too_expensive', label: 'Giá quá cao', icon: '💸' },
-  { key: 'hard_to_cook', label: 'Khó nấu, mất thời gian', icon: '⏱️' },
-  { key: 'ate_recently', label: 'Mới ăn gần đây', icon: '🔁' },
-  { key: 'other', label: 'Lý do khác', icon: '✏️' },
+export const REPLACE_REASONS: Array<{ key: ReplaceReason; label: string }> = [
+  { key: 'taste', label: 'Không hợp khẩu vị' },
+  { key: 'ingredient', label: 'Không thích nguyên liệu chính' },
+  { key: 'allergy', label: 'Dị ứng / không ăn được' },
+  { key: 'too_heavy', label: 'Nhiều calo, nhiều dầu mỡ' },
+  { key: 'too_expensive', label: 'Giá quá cao' },
+  { key: 'hard_to_cook', label: 'Khó nấu, mất thời gian' },
+  { key: 'ate_recently', label: 'Mới ăn gần đây' },
+  { key: 'other', label: 'Lý do khác' },
 ];
 
 export interface MealPlan {
@@ -77,7 +77,20 @@ export interface MealPlan {
   replace_message?: string;
 }
 
+export interface NoteInsight {
+  food_id: number;
+  food_name: string;
+  kind: 'avoid' | 'smaller' | 'prefer';
+  reason: string;
+  count: number;
+  message: string;
+}
+
 export const mealPlanApi = {
+  async insights(): Promise<NoteInsight[]> {
+    const res = await apiClient.get<{ insights: NoteInsight[] }>('/meal-plan/insights');
+    return Array.isArray(res.data?.insights) ? res.data.insights : [];
+  },
   async generate(days: number): Promise<MealPlan> {
     const res = await apiClient.post<MealPlan>('/meal-plan/generate', { days });
     return res.data;

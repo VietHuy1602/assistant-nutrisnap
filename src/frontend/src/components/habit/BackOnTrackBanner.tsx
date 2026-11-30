@@ -6,7 +6,7 @@
  */
 
 import React from 'react';
-import { Sparkles, ShieldCheck } from 'lucide-react';
+import { Sparkles, ShieldCheck, Lightbulb } from 'lucide-react';
 import type { BackOnTrack } from '../../api/habitContract';
 import { Mascot } from '../common/Mascot';
 
@@ -29,7 +29,7 @@ export const BackOnTrackBanner: React.FC<BackOnTrackBannerProps> = ({ backOnTrac
       <div>
         <div className="flex items-center justify-between">
           <span
-            className={`text-xs uppercase font-bold tracking-wider ${
+            className={`text-xs font-bold ${
               isBackOnTrack ? 'text-amber-800' : 'text-emerald-800'
             }`}
           >
@@ -45,16 +45,14 @@ export const BackOnTrackBanner: React.FC<BackOnTrackBannerProps> = ({ backOnTrac
           {backOnTrack.encouragementMessage}
         </p>
         <div className="mt-3 p-2.5 rounded-xl bg-white/80 border border-slate-200/60 text-xs text-slate-700 flex items-start gap-2">
-          <span className="shrink-0" aria-hidden="true">
-            💡
-          </span>
+          <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" aria-hidden="true" />
           <div>
             <strong>Gợi ý nhỏ:</strong> {backOnTrack.suggestedMicroAction}
           </div>
         </div>
       </div>
 
-      <div className="mt-3 pt-2 border-t border-slate-200/40 text-[11px] text-slate-500 font-medium flex items-center gap-1.5">
+      <div className="mt-3 pt-2 border-t border-slate-200/40 text-xs text-slate-500 font-medium flex items-center gap-1.5">
         <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" aria-hidden="true" />
         <span>
           Khóa calo an toàn: Giữ nguyên mục tiêu ({backOnTrack.nextDayTargetCalories || 2000} kcal),

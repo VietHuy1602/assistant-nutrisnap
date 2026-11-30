@@ -16,6 +16,7 @@ from src.backend.models.schema import MealPlan
 from src.backend.services.api_security import rate_limit_dependency
 from src.backend.services.auth_guard import AuthenticatedUser, get_current_user, verify_csrf_protection
 from src.backend.services.meal_plan_service import REPLACE_REASONS, generate_plan, regenerate_days, replace_item
+from src.backend.services.note_insights import note_feedback
 from src.backend.services.recipe_service import RecipeUnavailable, get_recipe
 
 router = APIRouter(prefix="/api/v1/meal-plan", tags=["Meal Plan"])
@@ -99,6 +100,11 @@ def current(user: AuthenticatedUser = Depends(get_current_user), session: Sessio
     if not row:
         return {"plan": None}
     return {"id": row.id, "status": row.status, "plan": json.loads(row.plan_json)}
+
+
+@router.get("/insights", summary="Điều chỉnh thực đơn rút ra từ ghi chú khi chụp món (30 ngày)")
+def insights(user: AuthenticatedUser = Depends(get_current_user), session: Session = Depends(get_session)):
+    return {"insights": [i.model_dump() for i in note_feedback(session, user.id)["insights"]]}
 
 
 @router.get("/reasons", summary="Danh sách lý do đổi món")

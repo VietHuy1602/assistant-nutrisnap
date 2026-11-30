@@ -137,7 +137,7 @@ export const OnboardingSurvey: React.FC = () => {
         <Mascot pose="celebrate" size={140} />
         <h1 className="text-2xl font-bold text-slate-900">Hồ sơ ăn uống của bạn đã sẵn sàng!</h1>
         <div className="w-full rounded-3xl border border-emerald-100 bg-white p-5 text-left shadow-sm">
-          <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-emerald-700">
+          <p className="mb-2 flex items-center gap-2 text-xs font-bold text-emerald-700">
             <Sparkles aria-hidden="true" className="h-4 w-4" /> {result.summary_source === 'ai' ? 'AI NutriSnap tổng hợp' : 'Tóm tắt hồ sơ'}
           </p>
           <p className="text-sm leading-6 text-slate-700">{result.summary}</p>
@@ -146,7 +146,7 @@ export const OnboardingSurvey: React.FC = () => {
         <button
           type="button"
           onClick={() => navigate(hasGoal ? '/meal-plan' : '/goal-setup', { replace: true })}
-          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-emerald-500 to-lime-500 text-sm font-bold text-white shadow-md shadow-emerald-500/30"
+          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-nutri-primary hover:bg-nutri-dark text-sm font-bold text-white shadow-md shadow-emerald-500/30"
         >
           {hasGoal ? 'Xem thực đơn gợi ý' : 'Tiếp tục thiết lập mục tiêu'} <ArrowRight aria-hidden="true" className="h-4 w-4" />
         </button>
@@ -175,7 +175,7 @@ export const OnboardingSurvey: React.FC = () => {
       <div className="mt-5 flex items-end gap-3">
         <Mascot pose={q.pose} size={84} className="shrink-0" />
         <div className="relative mb-3 flex-1 rounded-3xl rounded-bl-md bg-white p-4 shadow-sm ring-1 ring-slate-100">
-          <p className="text-xs font-bold uppercase tracking-wide text-emerald-700">Câu {step + 1}{q.kind === 'choice' ? '' : ' · Tự trả lời'}</p>
+          <p className="text-xs font-bold text-emerald-700">Câu {step + 1}{q.kind === 'choice' ? '' : ' · Tự trả lời'}</p>
           <h1 className="mt-1 text-lg font-bold leading-snug text-slate-900">{q.title}</h1>
         </div>
       </div>
@@ -195,7 +195,7 @@ export const OnboardingSurvey: React.FC = () => {
                   onClick={() => choose(q.key, v)}
                   className={`flex w-full items-center gap-3 rounded-2xl border-2 bg-white p-3.5 text-left transition-all ${on ? 'border-emerald-500 bg-emerald-50 shadow-md shadow-emerald-500/10' : 'border-transparent shadow-sm ring-1 ring-slate-200 hover:ring-emerald-300'}`}
                 >
-                  <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold ${on ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-600'}`}>
+                  <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold ${on ? 'bg-nutri-primary text-white' : 'bg-slate-100 text-slate-600'}`}>
                     {on ? <Check aria-hidden="true" className="h-5 w-5" strokeWidth={3} /> : v}
                   </span>
                   <span className="min-w-0">
@@ -223,7 +223,7 @@ export const OnboardingSurvey: React.FC = () => {
               type="button"
               aria-pressed={answers.allergies === NO_ALLERGY}
               onClick={() => { setAnswers((a) => ({ ...a, allergies: NO_ALLERGY })); window.setTimeout(() => setStep(step + 1), 220); }}
-              className={`inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors ${answers.allergies === NO_ALLERGY ? 'bg-emerald-500 text-white' : 'bg-white text-emerald-700 ring-1 ring-emerald-200'}`}
+              className={`inline-flex min-h-12 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors ${answers.allergies === NO_ALLERGY ? 'bg-nutri-primary text-white' : 'bg-white text-emerald-700 ring-1 ring-emerald-200'}`}
             >
               <Check aria-hidden="true" className="h-4 w-4" /> {NO_ALLERGY}
             </button>
@@ -249,7 +249,7 @@ export const OnboardingSurvey: React.FC = () => {
             <div className="flex flex-wrap gap-2">
               {BUDGET_CHIPS.map((n) => (
                 <button key={n} type="button" onClick={() => setBudgetText(n.toLocaleString('vi-VN'))}
-                  className={`min-h-10 rounded-full px-4 text-sm font-semibold ${budget === n ? 'bg-emerald-500 text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200'}`}>
+                  className={`min-h-12 rounded-full px-4 text-sm font-semibold ${budget === n ? 'bg-nutri-primary text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200'}`}>
                   {vnd(n)}
                 </button>
               ))}
@@ -266,7 +266,7 @@ export const OnboardingSurvey: React.FC = () => {
           type="button"
           onClick={next}
           disabled={!canNext || saving}
-          className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-emerald-500 to-lime-500 text-sm font-bold text-white shadow-md shadow-emerald-500/30 disabled:opacity-50"
+          className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-nutri-primary hover:bg-nutri-dark text-sm font-bold text-white shadow-md shadow-emerald-500/30 disabled:opacity-50"
         >
           {saving ? (<><Sparkles aria-hidden="true" className="h-4 w-4 animate-pulse" /> AI đang tổng hợp hồ sơ…</>) : step === total - 1 ? 'Hoàn tất' : (<>Tiếp tục <ArrowRight aria-hidden="true" className="h-4 w-4" /></>)}
         </button>

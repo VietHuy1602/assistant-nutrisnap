@@ -242,7 +242,7 @@ export const GoalPlannerWizard: React.FC = () => {
               type="button"
               onClick={handleBack}
               disabled={currentStep === 1 || isSubmitting}
-              className={`min-h-11 px-5 py-2.5 rounded-full border border-slate-300 bg-white text-slate-700 text-sm font-semibold shadow-sm transition-all flex items-center gap-2 ${
+              className={`min-h-12 px-5 py-2.5 rounded-full border border-slate-300 bg-white text-slate-700 text-sm font-semibold shadow-sm transition-all flex items-center gap-2 ${
                 currentStep === 1
                   ? 'opacity-0 pointer-events-none'
                   : 'hover:bg-slate-50 active:scale-98'
@@ -256,7 +256,7 @@ export const GoalPlannerWizard: React.FC = () => {
               <button
                 type="button"
                 onClick={handleNext}
-                className="min-h-11 px-7 py-2.5 rounded-full bg-gradient-to-r from-emerald-700 to-emerald-500 hover:from-emerald-800 hover:to-emerald-600 text-white text-sm font-bold transition-all flex items-center gap-2 shadow-lg shadow-emerald-700/25 active:scale-98"
+                className="min-h-12 px-7 py-2.5 rounded-full bg-nutri-primary hover:bg-nutri-dark text-white text-sm font-bold transition-all flex items-center gap-2 shadow-lg shadow-emerald-700/25 active:scale-98"
               >
                 Tiếp tục
                 <ArrowRight className="w-4 h-4" />
@@ -265,7 +265,7 @@ export const GoalPlannerWizard: React.FC = () => {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="min-h-11 px-6 py-2.5 rounded-full bg-gradient-to-r from-emerald-700 to-emerald-500 hover:from-emerald-800 hover:to-emerald-600 text-white text-sm font-bold transition-all flex items-center gap-2 shadow-lg shadow-emerald-700/25 disabled:opacity-60 disabled:cursor-not-allowed active:scale-98"
+                className="min-h-12 px-6 py-2.5 rounded-full bg-nutri-primary hover:bg-nutri-dark text-white text-sm font-bold transition-all flex items-center gap-2 shadow-lg shadow-emerald-700/25 disabled:opacity-60 disabled:cursor-not-allowed active:scale-98"
               >
                 <Save className="w-4 h-4" />
                 {isSubmitting ? 'Đang tính toán & lưu...' : 'Lưu mục tiêu dinh dưỡng'}

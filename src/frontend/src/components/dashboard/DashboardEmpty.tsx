@@ -28,7 +28,7 @@ export const DashboardEmpty: React.FC<DashboardEmptyProps> = ({ onCaptureClick, 
         <button
           type="button"
           onClick={onCaptureClick}
-          className="inline-flex min-h-12 min-w-12 items-center gap-2 px-4 py-2.5 rounded-xl bg-[#9ADA26] hover:bg-[#E0F1B8] text-[#171717] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus focus-visible:ring-offset-2"
+          className="inline-flex min-h-12 min-w-12 items-center gap-2 px-4 py-2.5 rounded-xl bg-nutri-primary hover:bg-nutri-dark text-white text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus focus-visible:ring-offset-2"
         >
           <Camera className="w-4 h-4" aria-hidden="true" />
           <span>{selectedDate === toLocalISODate() ? 'Chụp bữa ăn đầu tiên' : 'Ghi bữa ăn mới'}</span>
@@ -36,7 +36,7 @@ export const DashboardEmpty: React.FC<DashboardEmptyProps> = ({ onCaptureClick, 
       ) : (
         <Link
           to="/capture"
-          className="inline-flex min-h-12 min-w-12 items-center gap-2 px-4 py-2.5 rounded-xl bg-[#9ADA26] hover:bg-[#E0F1B8] text-[#171717] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus focus-visible:ring-offset-2"
+          className="inline-flex min-h-12 min-w-12 items-center gap-2 px-4 py-2.5 rounded-xl bg-nutri-primary hover:bg-nutri-dark text-white text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus focus-visible:ring-offset-2"
         >
           <Camera className="w-4 h-4" aria-hidden="true" />
           <span>{selectedDate === toLocalISODate() ? 'Chụp bữa ăn đầu tiên' : 'Ghi bữa ăn mới'}</span>

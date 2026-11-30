@@ -5,9 +5,9 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach, type MockInstance } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { MealCaptureFlow } from '../pages/MealCaptureFlow';
+import { MealDiaryPage } from '../pages/MealDiaryPage';
 import { prepareImageForUpload } from '../utils/image';
 import { mealApi } from '../api/mealApi';
 import { apiClient } from '../api/client';
@@ -36,7 +36,7 @@ describe('W3 Security & Privacy — Zero-Trust & Zero Storage (ADR-W3-05)', () =
   it('1. Storage.prototype.setItem và sessionStorage.setItem KHÔNG BAO GIỜ được gọi trong luồng chụp ảnh', () => {
     render(
       <MemoryRouter>
-        <MealCaptureFlow />
+        <MealDiaryPage />
       </MemoryRouter>,
     );
 
@@ -58,42 +58,6 @@ describe('W3 Security & Privacy — Zero-Trust & Zero Storage (ADR-W3-05)', () =
 
     expect(createObjectURLSpy).toHaveBeenCalledWith(rawBlob);
     expect(revokeObjectURLSpy).toHaveBeenCalledWith('blob:mock-url');
-  });
-
-  it('4. Dừng toàn bộ MediaStreamTrack (track.stop) khi người dùng rời khỏi màn hình /capture', async () => {
-    const stopTrack = vi.fn();
-    const mockTrack = { stop: stopTrack, kind: 'video' };
-    const mockStream = {
-      getTracks: vi.fn(() => [mockTrack]),
-    } as unknown as MediaStream;
-
-    const mockGetUserMedia = vi.fn().mockResolvedValue(mockStream);
-    Object.defineProperty(navigator, 'mediaDevices', {
-      configurable: true,
-      value: {
-        getUserMedia: mockGetUserMedia,
-      },
-    });
-
-    const { unmount } = render(
-      <MemoryRouter>
-        <MealCaptureFlow initialMode="cameraLive" />
-      </MemoryRouter>,
-    );
-
-    // Chờ camera khởi tạo xong và track đã gán
-    await waitFor(() => {
-      expect(mockGetUserMedia).toHaveBeenCalled();
-    });
-
-    // Chờ UI CameraView xuất hiện
-    expect(await screen.findByRole('button', { name: /Chụp ảnh đĩa thức ăn/ })).toBeInTheDocument();
-
-    expect(stopTrack).not.toHaveBeenCalled();
-
-    // Người dùng rời màn hình (unmount)
-    unmount();
-    expect(stopTrack).toHaveBeenCalled();
   });
 
   it('5. Payload gửi lên POST /meals/log TUYỆT ĐỐI KHÔNG chứa user_id (Zero-Trust Security)', async () => {
@@ -145,7 +109,7 @@ describe('W3 Security & Privacy — Zero-Trust & Zero Storage (ADR-W3-05)', () =
 
     render(
       <MemoryRouter>
-        <MealCaptureFlow />
+        <MealDiaryPage />
       </MemoryRouter>,
     );
 

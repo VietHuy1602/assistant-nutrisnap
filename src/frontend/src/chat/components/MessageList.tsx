@@ -75,7 +75,7 @@ export function MessageList({
                       type="button"
                       onClick={() => onRetry(message.clientId)}
                       disabled={isSending}
-                      className={`inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-xs text-nutri-primary hover:underline font-medium self-end mt-0.5 disabled:opacity-50 ${focusStyle}`}
+                      className={`inline-flex min-h-12 items-center gap-1 rounded-lg px-2 text-xs text-nutri-primary hover:underline font-medium self-end mt-0.5 disabled:opacity-50 ${focusStyle}`}
                     >
                       <RotateCcw size={12} aria-hidden="true" />
                       <span>Gửi lại</span>

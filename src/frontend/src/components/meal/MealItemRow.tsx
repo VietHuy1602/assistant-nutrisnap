@@ -70,7 +70,7 @@ export const MealItemRow: React.FC<MealItemRowProps> = ({
 
               {/* Huy hiệu cảnh báo độ tin cậy thấp hoặc chưa khớp CSDL */}
               {isUnlinked && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
                   <AlertCircle className="w-3 h-3 text-amber-500" aria-hidden="true" />
                   <span>Chưa khớp CSDL</span>
                 </span>
@@ -78,7 +78,7 @@ export const MealItemRow: React.FC<MealItemRowProps> = ({
 
               {item.nutrition_source === 'usda' && !isUnlinked && (
                 <span
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200"
                   title="Dinh dưỡng lấy từ bảng chuẩn USDA FoodData Central"
                 >
                   <span>Số liệu USDA</span>
@@ -87,7 +87,7 @@ export const MealItemRow: React.FC<MealItemRowProps> = ({
 
               {item.nutrition_source === 'ai_estimate' && !isUnlinked && (
                 <span
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-violet-700 bg-violet-50 px-2 py-0.5 rounded-full border border-violet-200"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-violet-700 bg-violet-50 px-2 py-0.5 rounded-full border border-violet-200"
                   title="Món chưa có trong CSDL chuẩn; dinh dưỡng do AI ước tính và đã được thêm vào CSDL"
                 >
                   <span>Dinh dưỡng AI ước tính</span>
@@ -95,13 +95,13 @@ export const MealItemRow: React.FC<MealItemRowProps> = ({
               )}
 
               {isLowConfidence && !isUnlinked && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-sky-700 bg-sky-50 px-2 py-0.5 rounded-full border border-sky-200">
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-sky-700 bg-sky-50 px-2 py-0.5 rounded-full border border-sky-200">
                   <span>Cần kiểm tra</span>
                 </span>
               )}
 
               {item.source === 'ai' && !isUnlinked && !isLowConfidence && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                   <CheckCircle2 className="w-3 h-3 text-emerald-500" aria-hidden="true" />
                   <span>AI nhận diện</span>
                 </span>

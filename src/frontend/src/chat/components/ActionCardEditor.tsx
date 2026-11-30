@@ -17,8 +17,8 @@ interface ActionCardEditorProps {
 
 const focusStyle =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus focus-visible:ring-offset-2';
-const primaryBtn = `inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-nutri-primary px-4 py-2 text-sm font-semibold text-white hover:bg-nutri-dark disabled:cursor-not-allowed disabled:opacity-50 ${focusStyle}`;
-const secondaryBtn = `inline-flex min-h-11 items-center justify-center rounded-xl border border-nutri-border px-4 py-2 text-sm font-medium hover:bg-nutri-surface disabled:cursor-not-allowed disabled:opacity-50 ${focusStyle}`;
+const primaryBtn = `inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-nutri-primary px-4 py-2 text-sm font-semibold text-white hover:bg-nutri-dark disabled:cursor-not-allowed disabled:opacity-50 ${focusStyle}`;
+const secondaryBtn = `inline-flex min-h-12 items-center justify-center rounded-xl border border-nutri-border px-4 py-2 text-sm font-medium hover:bg-nutri-surface disabled:cursor-not-allowed disabled:opacity-50 ${focusStyle}`;
 
 const mealTypeOptions = [
   { value: 'breakfast', label: 'Bữa sáng' },
@@ -156,7 +156,7 @@ export function ActionCardEditor({
                     onClick={() => handleRemoveItem(index)}
                     aria-label={`Xóa ${item.food_name}`}
                     title="Xóa món"
-                    className="min-h-11 min-w-11 p-1 text-nutri-muted hover:text-red-500 rounded-lg hover:bg-red-50 focus-visible:ring-2 focus-visible:ring-nutri-focus"
+                    className="min-h-12 min-w-11 p-1 text-nutri-muted hover:text-red-500 rounded-lg hover:bg-red-50 focus-visible:ring-2 focus-visible:ring-nutri-focus"
                   >
                     <Trash2 size={16} aria-hidden="true" />
                   </button>

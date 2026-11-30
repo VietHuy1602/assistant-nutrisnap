@@ -1,9 +1,26 @@
 import React from 'react';
-import { NavLink, Link, useNavigate } from 'react-router-dom';
-import { Sparkles, Target, LayoutDashboard, LogOut, Camera, FileText, Flame } from 'lucide-react';
+import { NavLink, Link, useLocation, useNavigate } from 'react-router-dom';
+import { ArrowLeft, Sparkles, Target, LayoutDashboard, LogOut, Camera, FileText, Flame } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { draftStore } from '../storage/draftStore';
 import { MobileAccountMenu } from './MobileAccountMenu';
+
+// Tên màn hình hiện trên thanh trên cùng (di động). Trang con có nút quay lại về trang cha.
+const SCREEN_TITLES: Record<string, string> = {
+  '/capture': 'Chụp ảnh',
+  '/meal-plan': 'Thực đơn',
+  '/habits': 'Thói quen',
+  '/goal-setup': 'Mục tiêu',
+  '/weekly-recap': 'Nhìn lại tuần',
+  '/log-meal': 'Ghi món thủ công',
+  '/monthly-report': 'Báo cáo tháng',
+  '/admin': 'Quản trị',
+};
+const PARENT_PATH: Record<string, string> = {
+  '/weekly-recap': '/capture',
+  '/log-meal': '/capture',
+  '/monthly-report': '/',
+};
 
 interface NavbarProps {
   currentTab?: string;
@@ -14,6 +31,14 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({ onOpenChat }) => {
   const { user, logout, hasGoal } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const screenTitle = SCREEN_TITLES[pathname];
+  const parentPath = PARENT_PATH[pathname];
+  const goBack = () => {
+    const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
+    if (idx > 0) navigate(-1);
+    else navigate(parentPath ?? '/', { replace: true });
+  };
 
   const handleLogout = async () => {
     try {
@@ -26,7 +51,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenChat }) => {
   };
 
   const prefetchCapture = () => {
-    import('../pages/MealCaptureFlow');
+    import('../pages/MealDiaryPage');
   };
 
   const prefetchHabits = () => {
@@ -42,8 +67,29 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenChat }) => {
   return (
     <header className="sticky top-0 z-30 bg-white border-b border-slate-200/80 shadow-xs">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 flex flex-wrap items-center justify-between gap-3 py-3 lg:flex-nowrap lg:py-0">
+        {/* Di động: tên màn hình (kèm nút quay lại ở trang con) thay cho logo */}
+        {screenTitle && (
+          <div className="flex min-w-0 items-center gap-1 lg:hidden">
+            {parentPath ? (
+              <button
+                type="button"
+                onClick={goBack}
+                aria-label="Quay lại"
+                className="-ml-2 grid h-12 w-12 shrink-0 place-items-center rounded-full text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus"
+              >
+                <ArrowLeft className="h-6 w-6" aria-hidden="true" />
+              </button>
+            ) : (
+              <Link to="/" aria-label="Về Tổng quan" className="grid h-12 w-12 shrink-0 place-items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus">
+                <img src="/branding/nutrisnap-logo-icon.webp" alt="" aria-hidden="true" width={40} height={40} className="h-10 w-10 -rotate-6 object-contain" />
+              </Link>
+            )}
+            <span className="truncate text-xl font-bold text-slate-900">{screenTitle}</span>
+          </div>
+        )}
+
         {/* Brand Logo */}
-        <Link to="/" className="flex min-h-12 min-w-0 items-center gap-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus focus-visible:ring-offset-2 lg:min-h-11">
+        <Link to="/" className={`${screenTitle ? 'hidden lg:flex' : 'flex'} min-h-12 min-w-0 items-center gap-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus focus-visible:ring-offset-2 lg:min-h-12`}>
           <img
             src="/branding/nutrisnap-logo-icon.webp"
             alt=""
@@ -64,7 +110,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenChat }) => {
 
         <div className="flex shrink-0 items-center gap-2 lg:hidden">
           <button type="button" onClick={onOpenChat} aria-label="Mở trợ lý ảo AI" aria-haspopup="dialog" aria-controls="assistant-title"
-            className="relative flex min-h-12 items-center gap-1.5 rounded-full bg-gradient-to-r from-emerald-500 via-lime-500 to-amber-400 pl-3 pr-4 text-sm font-bold text-white shadow-md shadow-emerald-600/30 transition-transform hover:scale-[1.03] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus focus-visible:ring-offset-2 motion-reduce:transition-none">
+            className="relative flex min-h-12 items-center gap-1.5 rounded-full bg-nutri-primary hover:bg-nutri-dark pl-3 pr-4 text-sm font-bold text-white shadow-md shadow-emerald-600/30 transition-transform hover:scale-[1.03] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus focus-visible:ring-offset-2 motion-reduce:transition-none">
             <Sparkles aria-hidden="true" className="h-5 w-5" />
             <span aria-hidden="true">AI Coach</span>
             <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-white bg-lime-300" />
@@ -79,7 +125,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenChat }) => {
             aria-label="Tổng quan"
             end
             className={({ isActive }) =>
-              `flex min-h-11 min-w-11 items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus ${
+              `flex min-h-12 min-w-11 items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus ${
                 isActive
                   ? 'bg-emerald-50 text-nutri-primary font-semibold'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
@@ -93,11 +139,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenChat }) => {
           {hasGoal && (
             <NavLink
               to="/capture"
-              aria-label="Chụp bữa ăn"
+              aria-label="Chụp món ăn"
               onMouseEnter={prefetchCapture}
               onFocus={prefetchCapture}
               className={({ isActive }) =>
-                `flex min-h-11 min-w-11 items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus ${
+                `flex min-h-12 min-w-11 items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus ${
                   isActive
                     ? 'bg-emerald-50 text-nutri-primary font-semibold'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
@@ -105,7 +151,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenChat }) => {
               }
             >
               <Camera className="w-4 h-4" />
-              <span className="hidden sm:inline">Chụp bữa ăn</span>
+              <span className="hidden sm:inline">Chụp món ăn</span>
             </NavLink>
           )}
 
@@ -113,7 +159,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenChat }) => {
             to="/goal-setup"
             aria-label="Mục tiêu"
             className={({ isActive }) =>
-              `flex min-h-11 min-w-11 items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus ${
+              `flex min-h-12 min-w-11 items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus ${
                 isActive
                   ? 'bg-emerald-50 text-nutri-primary font-semibold'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
@@ -131,7 +177,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenChat }) => {
             onMouseEnter={prefetchHabits}
             onFocus={prefetchHabits}
             className={({ isActive }) =>
-              `flex min-h-11 min-w-11 items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus ${
+              `flex min-h-12 min-w-11 items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus ${
                 isActive
                   ? 'bg-emerald-50 text-nutri-primary font-semibold'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
@@ -152,7 +198,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenChat }) => {
             onMouseEnter={prefetchReports}
             onFocus={prefetchReports}
             className={({ isActive }) =>
-              `flex min-h-11 min-w-11 items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus ${
+              `flex min-h-12 min-w-11 items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus ${
                 isActive
                   ? 'bg-emerald-50 text-nutri-primary font-semibold'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
@@ -173,7 +219,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenChat }) => {
             onClick={onOpenChat}
             aria-haspopup="dialog"
             aria-controls="assistant-title"
-            className="flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-emerald-500 via-lime-500 to-amber-400 px-4 py-2 sm:ml-2 text-sm font-bold text-white shadow-md shadow-emerald-600/30 transition-transform hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus focus-visible:ring-offset-2 motion-reduce:transition-none"
+            className="flex min-h-12 items-center gap-1.5 whitespace-nowrap rounded-full bg-nutri-primary hover:bg-nutri-dark px-4 py-2 sm:ml-2 text-sm font-bold text-white shadow-md shadow-emerald-600/30 transition-transform hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus focus-visible:ring-offset-2 motion-reduce:transition-none"
           >
             <Sparkles className="w-4 h-4" aria-hidden="true" />
             <span>Trợ lý AI</span>
@@ -195,7 +241,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenChat }) => {
               onClick={handleLogout}
               title="Đăng xuất"
               aria-label="Đăng xuất"
-              className="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-nutri-muted hover:text-amber-700 hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus"
+              className="flex min-h-12 min-w-11 items-center justify-center rounded-lg text-nutri-muted hover:text-amber-700 hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus"
             >
               <LogOut className="w-4 h-4" />
             </button>

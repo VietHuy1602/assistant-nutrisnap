@@ -84,7 +84,7 @@ export const StepGoal: React.FC<StepGoalProps> = ({ form }) => {
 
       {/* Thẻ chọn loại mục tiêu */}
       <div className="space-y-2">
-        <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+        <label className="block text-xs font-semibold text-slate-700">
           Loại mục tiêu <span className="text-red-500">*</span>
         </label>
         <div className="grid grid-cols-1 gap-3.5">

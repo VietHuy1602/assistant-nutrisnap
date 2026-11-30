@@ -69,7 +69,7 @@ export const MealReviewList: React.FC<MealReviewListProps> = ({
       {/* Tiêu đề & Chọn thêm món */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
+          <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
             {getMealTypeLabel(state.mealType)}
           </span>
           <h2 className="mt-2 text-xl font-bold text-slate-900">Kiểm tra & Sửa khẩu phần</h2>

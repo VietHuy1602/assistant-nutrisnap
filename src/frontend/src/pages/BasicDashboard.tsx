@@ -136,7 +136,7 @@ export const BasicDashboard: React.FC = () => {
         <button
           type="button"
           onClick={() => void refetch()}
-          className="inline-flex min-h-12 min-w-12 items-center gap-2 px-5 py-2.5 bg-[#9ADA26] hover:bg-[#E0F1B8] text-[#171717] text-xs font-bold rounded-xl shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
+          className="inline-flex min-h-12 min-w-12 items-center gap-2 px-5 py-2.5 bg-nutri-primary hover:bg-nutri-dark text-white text-xs font-bold rounded-xl shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
         >
           <RefreshCw className="w-4 h-4" aria-hidden="true" />
           <span>Thử lại</span>

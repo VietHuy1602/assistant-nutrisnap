@@ -60,7 +60,6 @@ typography:
     fontSize: "0.75rem"
     fontWeight: 600
     lineHeight: "1rem"
-    letterSpacing: "0.05em"
   metric:
     fontFamily: "Inter, system-ui, sans-serif"
     fontSize: "1.875rem"
@@ -191,10 +190,10 @@ The hierarchy uses weight, compact captions, and clear numerical emphasis. The f
 - **Body:** general task copy. Meal-flow supporting paragraphs sometimes use a roomier 1.5rem line height.
 - **Input:** newer shared fields and meal editing. Authentication fields retain the smaller body size.
 - **Button:** meal-flow primary and secondary controls. Login uses weight 500; dashboard shortcuts use smaller, bolder labels.
-- **Label:** uppercase form labels with wider tracking. Compact captions also use the label size without uppercase styling.
+- **Label:** sentence-case form labels and captions in Vietnamese, untracked (tracked all-caps labels were removed after the Android UI audit). Compact captions use the same size.
 - **Metric:** large calorie values; meal-flow totals use weight 700 with tabular numbers, while the ring uses weight 800.
 
-Bottom navigation captions are an observed exception at 10px; estimate chips use 14px with a 24px line height. These values document current code and are not Android accessibility targets.
+Minimum text size is 12px everywhere, including bottom navigation captions; interactive targets are at least 48px (Android audit, P1). Meal, navigation and badge icons use lucide-react line icons, not emoji.
 
 ## Layout
 

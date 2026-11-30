@@ -1,0 +1,144 @@
+"""
+src/backend/routers/diary_router.py
+Checklist món ăn theo thực đơn đã đồng ý: chụp ảnh từng món (kèm ghi chú) để tick, xem lại theo ngày/tháng.
+Zero-Trust: mọi endpoint đều xác thực current_user từ HttpOnly Cookie và chỉ truy cập dữ liệu của chính người đó.
+"""
+
+from datetime import date
+
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile, status
+from pydantic import BaseModel, Field
+from sqlmodel import Session
+
+from src.backend.core.config import settings
+from src.backend.models.database import get_session
+from src.backend.models.schema import get_vn_today
+from src.backend.services.api_security import rate_limit_dependency
+from src.backend.services.auth_guard import AuthenticatedUser, get_current_user
+from src.backend.services.recap_service import WeeklyRecapOut, weekly_recap
+from src.backend.services.diary_service import (
+    MAX_NOTE_CHARS,
+    MAX_PHOTO_BYTES,
+    ChecklistDayOut,
+    ChecklistEntryOut,
+    ChecklistMonthOut,
+    delete_today_entry,
+    get_day,
+    get_entry,
+    get_month,
+    save_today_photo,
+    update_note,
+)
+
+router = APIRouter(prefix="/api/v1/diary", tags=["Meal Checklist"])
+
+
+class NoteUpdate(BaseModel):
+    note: str | None = Field(default=None, max_length=MAX_NOTE_CHARS)
+
+
+@router.get("/day", response_model=ChecklistDayOut, summary="Checklist món ăn của một ngày (theo thực đơn đã đồng ý)")
+def diary_day_endpoint(
+    day: date | None = Query(default=None, alias="date", description="YYYY-MM-DD, mặc định hôm nay"),
+    current_user: AuthenticatedUser = Depends(get_current_user),
+    session: Session = Depends(get_session),
+):
+    return get_day(session, current_user.id, day or get_vn_today())
+
+
+@router.get("/month", response_model=ChecklistMonthOut, summary="Số món đã tick / tổng số món theo từng ngày trong tháng")
+def diary_month_endpoint(
+    month: str | None = Query(default=None, pattern=r"^\d{4}-(0[1-9]|1[0-2])$", description="YYYY-MM, mặc định tháng hiện tại"),
+    current_user: AuthenticatedUser = Depends(get_current_user),
+    session: Session = Depends(get_session),
+):
+    if month:
+        year, mon = (int(x) for x in month.split("-"))
+    else:
+        today = get_vn_today()
+        year, mon = today.year, today.month
+    return get_month(session, current_user.id, year, mon)
+
+
+@router.get("/week-recap", response_model=WeeklyRecapOut, summary="Nhìn lại 7 ngày: ảnh món, ghi chú, calo, cân nặng")
+def diary_week_recap_endpoint(
+    end: date | None = Query(default=None, description="Ngày cuối của tuần (YYYY-MM-DD), mặc định hôm nay"),
+    current_user: AuthenticatedUser = Depends(get_current_user),
+    session: Session = Depends(get_session),
+):
+    return weekly_recap(session, current_user.id, end or get_vn_today())
+
+
+@router.post(
+    "/entries",
+    response_model=ChecklistEntryOut,
+    status_code=status.HTTP_201_CREATED,
+    summary="Chụp ảnh một món trong thực đơn hôm nay (kèm ghi chú) -> tick món đó",
+    dependencies=[Depends(rate_limit_dependency("diary_upload", settings.DATA_MUTATION_RATE_LIMIT))],
+)
+async def diary_upload_endpoint(
+    meal_type: str = Form(...),
+    food_id: int = Form(...),
+    note: str | None = Form(default=None),
+    photo: UploadFile = File(...),
+    current_user: AuthenticatedUser = Depends(get_current_user),
+    session: Session = Depends(get_session),
+):
+    data = await photo.read(MAX_PHOTO_BYTES + 1)
+    try:
+        return save_today_photo(session, current_user.id, meal_type, food_id, data, (photo.content_type or "").lower(), note)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
+
+@router.patch(
+    "/entries/{entry_id}",
+    response_model=ChecklistEntryOut,
+    summary="Sửa ghi chú của một món đã tick",
+    dependencies=[Depends(rate_limit_dependency("diary_note", settings.DATA_MUTATION_RATE_LIMIT))],
+)
+def diary_note_endpoint(
+    entry_id: int,
+    body: NoteUpdate,
+    current_user: AuthenticatedUser = Depends(get_current_user),
+    session: Session = Depends(get_session),
+):
+    try:
+        entry = update_note(session, current_user.id, entry_id, body.note)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    if entry is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Không tìm thấy món này.")
+    return entry
+
+
+@router.get("/entries/{entry_id}/photo", summary="Ảnh của một món đã tick")
+def diary_photo_endpoint(
+    entry_id: int,
+    current_user: AuthenticatedUser = Depends(get_current_user),
+    session: Session = Depends(get_session),
+):
+    entry = get_entry(session, current_user.id, entry_id)
+    if entry is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Không tìm thấy ảnh.")
+    return Response(content=entry.photo, media_type=entry.photo_content_type, headers={"Cache-Control": "private, max-age=86400"})
+
+
+@router.delete(
+    "/entries/{entry_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Bỏ tick một món của hôm nay",
+    dependencies=[Depends(rate_limit_dependency("diary_delete", settings.DATA_MUTATION_RATE_LIMIT))],
+)
+def diary_delete_endpoint(
+    entry_id: int,
+    current_user: AuthenticatedUser = Depends(get_current_user),
+    session: Session = Depends(get_session),
+):
+    try:
+        found = delete_today_entry(session, current_user.id, entry_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    if not found:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Không tìm thấy món này.")
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

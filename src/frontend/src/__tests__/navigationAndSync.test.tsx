@@ -34,7 +34,7 @@ describe('Step 7: Six-Section Navigation, Mobile BottomNav and Cross-Screen Sync
   });
 
   describe('Navbar desktop navigation', () => {
-    it('1. renders sections (Tổng quan, Chụp bữa ăn, Mục tiêu, Thói quen, Báo cáo) and AI trigger, without Tiến độ', () => {
+    it('1. renders sections (Tổng quan, Chụp món ăn, Mục tiêu, Thói quen, Báo cáo) and AI trigger, without Tiến độ', () => {
       const openChat = vi.fn();
       render(
         <MemoryRouter initialEntries={['/']}>
@@ -43,7 +43,7 @@ describe('Step 7: Six-Section Navigation, Mobile BottomNav and Cross-Screen Sync
       );
 
       expect(screen.getByRole('link', { name: /tổng quan/i })).toBeDefined();
-      expect(screen.getByRole('link', { name: /chụp bữa ăn/i })).toBeDefined();
+      expect(screen.getByRole('link', { name: /chụp món ăn/i })).toBeDefined();
       expect(screen.getByRole('link', { name: /mục tiêu/i })).toBeDefined();
       expect(screen.queryByRole('link', { name: /tiến độ/i })).toBeNull();
       expect(screen.getByRole('link', { name: /thói quen/i })).toBeDefined();
@@ -58,8 +58,10 @@ describe('Step 7: Six-Section Navigation, Mobile BottomNav and Cross-Screen Sync
         </MemoryRouter>
       );
 
-      const habitText = screen.getByText('Thói quen');
-      expect(habitText.getAttribute('aria-current')).toBe('page');
+      const habitLink = screen.getAllByText('Thói quen').find((el) => el.closest('a[aria-current="page"]'));
+      expect(habitLink).toBeDefined();
+      // Thanh trên cùng (di động) hiện tên màn hình hiện tại
+      expect(screen.getAllByText('Thói quen').length).toBeGreaterThanOrEqual(2);
     });
 
     it('3. purges encrypted draftStore on logout before auth logout (ISC-15)', async () => {

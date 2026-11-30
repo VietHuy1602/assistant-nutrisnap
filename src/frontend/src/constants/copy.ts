@@ -56,10 +56,10 @@ export const GOAL_TYPE_LABELS: Record<string, { label: string; desc: string }> =
 };
 
 export const MEAL_TYPES = [
-  { id: 'breakfast', label: 'Bữa Sáng', icon: '🌅' },
-  { id: 'lunch', label: 'Bữa Trưa', icon: '☀️' },
-  { id: 'dinner', label: 'Bữa Tối', icon: '🌙' },
-  { id: 'snack', label: 'Bữa Phụ', icon: '🍎' },
+  { id: 'breakfast', label: 'Bữa Sáng' },
+  { id: 'lunch', label: 'Bữa Trưa' },
+  { id: 'dinner', label: 'Bữa Tối' },
+  { id: 'snack', label: 'Bữa Phụ' },
 ] as const;
 
 export type MealTypeId = (typeof MEAL_TYPES)[number]['id'];

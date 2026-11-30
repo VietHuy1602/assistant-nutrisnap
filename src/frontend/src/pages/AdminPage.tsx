@@ -142,7 +142,7 @@ export default function AdminPage() {
               maxLength={100}
             />
           </label>
-          <button type="submit" className="min-h-11 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700">
+          <button type="submit" className="min-h-12 rounded-xl bg-nutri-primary px-4 text-sm font-semibold text-white hover:bg-nutri-dark">
             Tìm
           </button>
         </form>
@@ -159,7 +159,7 @@ export default function AdminPage() {
                 setPage(1);
               }}
               className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
-                status === tab.value ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                status === tab.value ? 'bg-nutri-primary text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
               }`}
             >
               {tab.label}
@@ -181,9 +181,9 @@ export default function AdminPage() {
                   <div className="min-w-0">
                     <p className="flex flex-wrap items-center gap-2 font-semibold text-slate-900">
                       <span className="truncate">{u.username}</span>
-                      {u.is_admin && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-700">Admin</span>}
-                      {!u.is_active && <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-bold text-slate-600">Đã khoá</span>}
-                      {isSelf && <span className="text-[11px] font-medium text-slate-400">(bạn)</span>}
+                      {u.is_admin && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-700">Admin</span>}
+                      {!u.is_active && <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-bold text-slate-600">Đã khoá</span>}
+                      {isSelf && <span className="text-xs font-medium text-slate-400">(bạn)</span>}
                     </p>
                     <p className="truncate text-xs text-slate-500">{u.email}{u.full_name ? ` · ${u.full_name}` : ''}</p>
                     <p className="text-xs text-slate-500">
@@ -197,7 +197,7 @@ export default function AdminPage() {
                         type="button"
                         disabled={busy}
                         onClick={() => void act(u, u.is_active ? 'lock' : 'unlock')}
-                        className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-slate-300 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                        className="inline-flex min-h-12 items-center gap-1 rounded-lg border border-slate-300 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                       >
                         {u.is_active ? <Lock aria-hidden="true" className="h-4 w-4" /> : <Unlock aria-hidden="true" className="h-4 w-4" />}
                         {u.is_active ? 'Khoá' : 'Mở khoá'}
@@ -206,7 +206,7 @@ export default function AdminPage() {
                         type="button"
                         disabled={busy}
                         onClick={() => void act(u, u.is_admin ? 'revoke' : 'grant')}
-                        className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-amber-300 px-3 text-xs font-semibold text-amber-700 hover:bg-amber-50 disabled:opacity-50"
+                        className="inline-flex min-h-12 items-center gap-1 rounded-lg border border-amber-300 px-3 text-xs font-semibold text-amber-700 hover:bg-amber-50 disabled:opacity-50"
                       >
                         <ShieldCheck aria-hidden="true" className="h-4 w-4" />
                         {u.is_admin ? 'Gỡ admin' : 'Cấp admin'}
@@ -215,7 +215,7 @@ export default function AdminPage() {
                         type="button"
                         disabled={busy}
                         onClick={() => void act(u, 'delete')}
-                        className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-rose-300 px-3 text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-50"
+                        className="inline-flex min-h-12 items-center gap-1 rounded-lg border border-rose-300 px-3 text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-50"
                       >
                         <Trash2 aria-hidden="true" className="h-4 w-4" />
                         Xoá

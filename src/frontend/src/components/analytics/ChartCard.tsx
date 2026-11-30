@@ -62,7 +62,7 @@ export const ChartCard: React.FC<ChartCardProps> = ({
       </div>
 
       {disclaimer && (
-        <p className="text-[11px] text-slate-600 italic border-t border-slate-100 pt-3">
+        <p className="text-xs text-slate-600 italic border-t border-slate-100 pt-3">
           {disclaimer}
         </p>
       )}

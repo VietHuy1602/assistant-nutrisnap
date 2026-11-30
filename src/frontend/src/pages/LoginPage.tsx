@@ -42,7 +42,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
   const prefetchDestinations = () => {
     import('./GoalPlannerWizard');
     import('./BasicDashboard');
-    import('./MealCaptureFlow');
+    import('./MealDiaryPage');
   };
 
   const onSubmit = async (values: LoginFormValues) => {

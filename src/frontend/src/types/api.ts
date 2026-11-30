@@ -143,37 +143,8 @@ export interface ChatMessageResponse {
 }
 
 // ==============================================================================
-// W3 PoC: AI VISION RECOGNITION & MEAL LOGGING CONTRACTS
+// MEAL LOGGING CONTRACTS
 // ==============================================================================
-
-export interface RecognizedFoodItem {
-  food_id: number | null;
-  food_name: string;
-  matched_name?: string | null;
-  match_score?: number;
-  is_matched: boolean;
-  estimated_gram: number;
-  estimated_calories: number;
-  protein_g: number;
-  carbs_g: number;
-  fat_g: number;
-  confidence: number;
-  /** Nguồn dinh dưỡng: CSDL món Việt, bảng chuẩn USDA, hoặc AI ước tính */
-  nutrition_source?: 'database' | 'usda' | 'ai_estimate' | null;
-}
-
-export interface RecognizeFoodResponse {
-  success: boolean;
-  status: 'pending_confirmation' | 'unrecognized';
-  meal_type: string;
-  detected_items: RecognizedFoodItem[];
-  total_estimated_calories: number;
-  is_fallback?: boolean;
-  message?: string;
-  /** Lý do khi status='unrecognized' */
-  reason?: 'not_food' | 'blurry' | 'unclear' | 'service_error' | null;
-  disclaimer?: string;
-}
 
 export interface MealItemInput {
   food_id?: number | null;

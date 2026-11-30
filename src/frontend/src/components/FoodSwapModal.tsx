@@ -12,6 +12,7 @@ import { createPortal } from 'react-dom';
 import { swapApi, type SwapGoal } from '../api/swapApi';
 import type { NormalizedSwapResponse } from '../api/swapContract';
 import { demoSwapProvider, type SwapFood, type SwapPreview, type SwapProvider } from './foodSwapDemo';
+import { useBackClose } from '../app/backStack';
 
 const control =
   'min-h-12 min-w-12 rounded-xl border border-nutri-border px-4 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus disabled:opacity-50 transition-colors';
@@ -53,6 +54,7 @@ export function FoodSwapModal({
   onConfirm,
   provider,
 }: FoodSwapModalProps) {
+  useBackClose(true, onClose);
   const [goal, setGoal] = useState<SwapGoal>('reduce_calories');
   const [data, setData] = useState<NormalizedSwapResponse | SwapPreview | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');

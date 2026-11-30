@@ -58,33 +58,6 @@ export const macroDetailSchema = z.object({
   progress_percent: z.number().default(0),
 });
 
-export const recognizedFoodItemSchema = z.object({
-  food_id: z.number().nullable().optional(),
-  food_name: z.string(),
-  matched_name: z.string().nullable().optional(),
-  match_score: z.number().optional(),
-  is_matched: z.boolean().default(true),
-  estimated_gram: z.number(),
-  estimated_calories: z.number().default(0),
-  protein_g: z.number().default(0),
-  carbs_g: z.number().default(0),
-  fat_g: z.number().default(0),
-  confidence: z.number().default(1),
-  nutrition_source: z.enum(['database', 'usda', 'ai_estimate']).nullable().optional(),
-});
-
-export const recognizeFoodResponseSchema = z.object({
-  success: z.boolean().default(true),
-  status: z.enum(['pending_confirmation', 'unrecognized']).default('pending_confirmation'),
-  meal_type: z.string().default('lunch'),
-  detected_items: z.array(recognizedFoodItemSchema).default([]),
-  total_estimated_calories: z.number().default(0),
-  is_fallback: z.boolean().default(false),
-  message: z.string().default(''),
-  reason: z.enum(['not_food', 'blurry', 'unclear', 'service_error']).nullable().optional(),
-  disclaimer: z.string().default(''),
-});
-
 export const calculatedMealItemSchema = z.object({
   food_id: z.number(),
   food_name: z.string(),
@@ -176,7 +149,6 @@ export const dailyDashboardResponseSchema = z.object({
   disclaimer: z.string().default(''),
 });
 
-export type RecognizeFoodResponseValidated = z.infer<typeof recognizeFoodResponseSchema>;
 export type MealLogResponseValidated = z.infer<typeof mealLogResponseSchema>;
 export type FoodSearchResponseValidated = z.infer<typeof foodSearchResponseSchema>;
 export type DailyDashboardResponseValidated = z.infer<typeof dailyDashboardResponseSchema>;

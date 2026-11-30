@@ -58,7 +58,7 @@ export const ConfirmBar: React.FC<ConfirmBarProps> = ({
           aria-busy={isSaving}
           className={`flex-1 py-3 px-5 rounded-2xl text-sm font-bold text-white shadow-sm flex items-center justify-center gap-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 ${
             canSubmit
-              ? 'bg-emerald-600 hover:bg-emerald-700 cursor-pointer shadow-emerald-600/20 active:scale-[0.99]'
+              ? 'bg-nutri-primary hover:bg-nutri-dark cursor-pointer shadow-emerald-600/20 active:scale-[0.99]'
               : 'bg-slate-300 text-slate-500 cursor-not-allowed shadow-none'
           }`}
         >

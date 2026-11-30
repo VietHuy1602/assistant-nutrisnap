@@ -12,8 +12,8 @@ interface ChatComposerProps {
 }
 
 const focusStyle = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus focus-visible:ring-offset-2';
-const primaryBtn = `inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-nutri-primary px-3 py-2 text-sm font-semibold text-white hover:bg-nutri-dark disabled:cursor-not-allowed disabled:opacity-50 ${focusStyle}`;
-const cancelBtn = `inline-flex min-h-11 items-center justify-center gap-1 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-100 disabled:opacity-50 ${focusStyle}`;
+const primaryBtn = `inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-nutri-primary px-3 py-2 text-sm font-semibold text-white hover:bg-nutri-dark disabled:cursor-not-allowed disabled:opacity-50 ${focusStyle}`;
+const cancelBtn = `inline-flex min-h-12 items-center justify-center gap-1 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-100 disabled:opacity-50 ${focusStyle}`;
 
 export function ChatComposer({
   isSending,
@@ -98,7 +98,7 @@ export function ChatComposer({
           placeholder="Nhập câu hỏi hoặc món ăn..."
           disabled={isSending}
           autoComplete="off"
-          className="max-h-36 min-h-11 min-w-0 flex-1 resize-none rounded-xl border border-nutri-border px-3.5 py-2 text-base text-nutri-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus disabled:opacity-75 disabled:bg-slate-50"
+          className="max-h-36 min-h-12 min-w-0 flex-1 resize-none rounded-xl border border-nutri-border px-3.5 py-2 text-base text-nutri-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus disabled:opacity-75 disabled:bg-slate-50"
         />
 
         {isSending && onCancel && (

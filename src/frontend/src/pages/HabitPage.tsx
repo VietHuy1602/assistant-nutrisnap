@@ -10,8 +10,9 @@ import { Camera, Calendar as CalendarIcon } from 'lucide-react';
 import { useHabitMonth } from '../hooks/useHabitMonth';
 import { HabitCalendar } from '../components/HabitCalendar';
 import { HabitStreakBadge } from '../components/habit/HabitStreakBadge';
-import { HabitMilestone } from '../components/habit/HabitMilestone';
 import { BackOnTrackBanner } from '../components/habit/BackOnTrackBanner';
+import { ChallengesPanel } from '../components/challenge/ChallengesPanel';
+import { BuddyPanel } from '../components/buddy/BuddyPanel';
 import { currentMonthKey, todayDateKey, parseMonthKey } from '../utils/month';
 import type { CalendarMonth } from '../types/habit';
 
@@ -36,9 +37,9 @@ export const HabitPage: React.FC = () => {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200/80 pb-5">
         <div>
-          <div className="flex items-center gap-2 text-nutri-primary font-semibold text-xs tracking-wider uppercase">
+          <div className="flex items-center gap-2 text-nutri-primary font-semibold text-xs">
             <CalendarIcon className="w-4 h-4" aria-hidden="true" />
-            <span>Habit Tracker</span>
+            <span>Theo dõi thói quen</span>
           </div>
           <h1 className="mt-1 text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
             Thói quen & Chuỗi ngày
@@ -52,12 +53,15 @@ export const HabitPage: React.FC = () => {
 
       {/* Cards Summary Grid */}
       {habitStatus && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <HabitStreakBadge streak={habitStatus.streak} />
-          <HabitMilestone challenge={habitStatus.sevenDayChallenge} />
           <BackOnTrackBanner backOnTrack={habitStatus.backOnTrack} />
         </div>
       )}
+
+      <ChallengesPanel logChallenge={habitStatus?.sevenDayChallenge} />
+
+      <BuddyPanel />
 
       {/* Empty State Banner (nếu chưa có bất kỳ bữa ăn nào) */}
       {isCompletelyEmpty && (
@@ -72,7 +76,7 @@ export const HabitPage: React.FC = () => {
           <div className="pt-1">
             <Link
               to="/capture"
-              className="inline-flex min-h-11 items-center gap-2 px-5 py-2.5 rounded-xl bg-nutri-primary hover:bg-nutri-dark text-white text-xs font-bold"
+              className="inline-flex min-h-12 items-center gap-2 px-5 py-2.5 rounded-xl bg-nutri-primary hover:bg-nutri-dark text-white text-xs font-bold"
             >
               <Camera className="w-4 h-4" />
               <span>Chụp bữa ăn ngay</span>
@@ -100,7 +104,7 @@ export const HabitPage: React.FC = () => {
         <p>
           Thói quen được ghi nhận khi bạn lưu bữa ăn. Không có ngày nào bị tính là thất bại.
         </p>
-        <p className="mt-1 text-[11px] text-slate-400/80">
+        <p className="mt-1 text-xs text-slate-400/80">
           {habitStatus?.disclaimer}
         </p>
       </footer>

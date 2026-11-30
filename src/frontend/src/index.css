@@ -32,11 +32,6 @@
   }
 
   /* Thẻ chọn tông pastel (mức vận động...) */
-  .nutri-choice[data-tone='sand'] { background: linear-gradient(120deg, #fdf6ec, #f5ebe0); }
-  .nutri-choice[data-tone='peach'] { background: linear-gradient(120deg, #fff1ec, #fde4dc); }
-  .nutri-choice[data-tone='mint'] { background: linear-gradient(120deg, #ecfdf5, #d1fae5); }
-  .nutri-choice[data-tone='sky'] { background: linear-gradient(120deg, #f0f9ff, #e0f2fe); }
-  .nutri-choice[data-tone='lilac'] { background: linear-gradient(120deg, #f5f3ff, #ede9fe); }
   .nutri-choice[data-selected='true'][data-tone] { background: linear-gradient(120deg, #e6fbf3, #c8f3e2); }
   /* Chừa chỗ cho biểu tượng 🔥 ở góc phải thẻ đang chọn */
   .nutri-choice[data-tone] { padding-right: 2.75rem; }
@@ -69,6 +64,9 @@ html.dark .bg-white\/80,
 html.dark .bg-white\/70,
 html.dark .bg-nutri-panel { background-color: #121b2e !important; }
 html.dark .bg-slate-50,
+html.dark .bg-slate-50\/60,
+html.dark .bg-slate-50\/70,
+html.dark .bg-slate-50\/80,
 html.dark .bg-slate-100,
 html.dark .bg-gray-50 { background-color: #18233a !important; }
 html.dark .bg-slate-200,
@@ -181,6 +179,8 @@ html.dark .text-slate-500, html.dark .text-slate-400, html.dark .text-nutri-mute
 html.dark .text-emerald-900, html.dark .text-emerald-950, html.dark .text-emerald-800 { color: #a7f3d0 !important; }
 html.dark .text-amber-900, html.dark .text-amber-950, html.dark .text-amber-800 { color: #fcd9a0 !important; }
 html.dark .text-nutri-dark { color: #86efac !important; }
+/* Chữ & biểu tượng xanh thương hiệu: sáng hơn trên nền tối để đủ tương phản */
+html.dark .text-nutri-primary, html.dark .text-emerald-700, html.dark .text-emerald-600 { color: #6ee7b7 !important; }
 
 /* Viền */
 html.dark .border-slate-100, html.dark .border-slate-200, html.dark .border-slate-200\/80, html.dark .border-slate-300,
@@ -210,4 +210,6 @@ html.dark .recharts-default-tooltip { background-color: #121b2e !important; bord
 html.dark .calorie-total, html.dark .calorie-total strong, html.dark .calorie-ring-value { color: #eef3fa !important; }
 html.dark [class*="dashboard"] { color: #eef3fa; }
 
-html.dark .divide-slate-100 > :not(:last-child) { border-color: #26344d !important; }
+html.dark .divide-slate-100 > :not(:last-child),
+html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: #26344d !important; }

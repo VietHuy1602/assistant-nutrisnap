@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronDown, FileText, LogOut, Moon, ShieldCheck, Sun } from 'lucide-react';
 import { useTheme } from '../theme/theme';
+import { useBackClose } from '../app/backStack';
 
 interface Props {
   username?: string;
@@ -11,6 +12,7 @@ interface Props {
 
 export function MobileAccountMenu({ username, isAdmin = false, onLogout }: Props) {
   const [open, setOpen] = useState(false);
+  useBackClose(open, () => setOpen(false));
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelId = useId();

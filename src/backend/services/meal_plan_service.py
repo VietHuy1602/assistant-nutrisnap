@@ -171,6 +171,10 @@ class Planner:
         # Hồ sơ từ bộ câu hỏi khi tạo tài khoản (do AI tổng hợp)
         self.pref = planner_rules(get_preferences(session, user_id))
         self.p["avoid_groups"] = set(self.p["avoid_groups"]) | self.pref.get("avoid_groups", set())
+        # Ghi chú khi chụp món: món bị chê thì bỏ, món được khen thì ưu tiên, món hay ăn không hết thì giảm khẩu phần
+        from src.backend.services.note_insights import note_feedback
+
+        self.notes = note_feedback(session, user_id)
         group_words = {w for ws in GROUP_WORDS.values() for w in ws}
         avoid_kw = [k for k in self.pref.get("avoid_keywords", []) if k not in group_words]  # nhóm đạm đã lọc theo avoid_groups
         if self.pref.get("budget"):
@@ -179,7 +183,7 @@ class Planner:
         self.by_id = {f.id: f for f in foods}
         self.pools: dict[str, list[FoodReference]] = {k: [] for k in ("rice", "breakfast", "one_plate", "protein", "veg", "soup", "snack")}
         for f in foods:
-            if f.id in self.p["disliked"] or f.calories_per_100g <= 0:
+            if f.id in self.p["disliked"] or f.id in self.notes["avoid"] or f.calories_per_100g <= 0:
                 continue
             if protein_group(f) in self.p["avoid_groups"]:
                 continue
@@ -196,6 +200,7 @@ class Planner:
     def _score(self, f: FoodReference) -> float:
         s = self.rng.random()
         s += min(self.p["favourites"].get(f.id, 0), 5) * 0.15
+        s += 0.8 if f.id in self.notes["prefer"] else 0
         s -= self.used[f.id] * 3.0
         goal = self.p["goal_type"]
         if goal == "lose_weight":
@@ -398,6 +403,12 @@ class Planner:
         if "snack" in split:
             got["snack"] = self.snack(target * split["snack"])
         self._fit_budget(got)
+        for key, items in got.items():
+            got[key] = [
+                _item(self.by_id[i["food_id"]], i["grams"] * self.notes["portion"][i["food_id"]], i["role"])
+                if i["food_id"] in self.notes["portion"] else i
+                for i in items
+            ]
         for key in ("breakfast", "lunch", "snack", "dinner"):
             if key not in got:
                 continue

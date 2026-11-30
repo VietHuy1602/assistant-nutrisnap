@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import MealPlanPage from '../pages/MealPlanPage';
 import { mealPlanApi, type MealPlan } from '../api/mealPlanApi';
+import { diaryApi } from '../api/diaryApi';
 
 const item = (id: number, name: string, role: string, kcal: number) => ({ food_id: id, food_name: name, role, grams: 100, calories: kcal, protein_g: 10, carbs_g: 10, fat_g: 5, price_vnd: 20000 });
 const plan = (lunchDish = 'Cá lóc kho tộ', message?: string): MealPlan => ({
@@ -69,5 +70,30 @@ describe('MealPlanPage', () => {
     expect(await screen.findByText('Bánh phở')).toBeInTheDocument();
     expect(screen.getByText('Hầm xương lấy nước dùng')).toBeInTheDocument();
     expect(screen.getByText(/45 phút/)).toBeInTheDocument();
+  });
+
+  it('turns the accepted plan into a checklist: photographed dishes are ticked with their note', async () => {
+    vi.spyOn(mealPlanApi, 'current').mockResolvedValue(plan());
+    vi.spyOn(diaryApi, 'getDay').mockResolvedValue({
+      date: '2026-11-05', today: '2026-11-05', has_plan: true, plan_id: 1, done: 1, total: 4,
+      meals: [{ meal_type: 'breakfast', label: 'Bữa sáng', items: [{ food_id: 1, food_name: 'Phở bò tái', in_plan: true,
+        entry: { id: 5, entry_date: '2026-11-05', meal_type: 'breakfast', food_id: 1, food_name: 'Phở bò tái', note: 'Ăn hết', created_at: '2026-11-05T01:00:00Z' } }] }],
+    });
+    render(<MemoryRouter><MealPlanPage /></MemoryRouter>);
+    expect(await screen.findByText('Đã ăn 1/4 món')).toBeInTheDocument();
+    expect(screen.getAllByRole('img', { name: 'Đã tick' })).toHaveLength(1);
+    expect(screen.getAllByRole('img', { name: 'Chưa tick' })).toHaveLength(3);
+    expect(screen.getByText('“Ăn hết”')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Không thích Phở bò tái/ })).not.toBeInTheDocument();
+  });
+
+  it('explains how notes adjust upcoming plans', async () => {
+    vi.spyOn(mealPlanApi, 'current').mockResolvedValue(null);
+    vi.spyOn(mealPlanApi, 'insights').mockResolvedValue([
+      { food_id: 1, food_name: 'Cá kho', kind: 'avoid', reason: 'hơi mặn', count: 3, message: 'Bạn ghi “hơi mặn” 3 lần với Cá kho → thực đơn tới sẽ không gợi ý món này.' },
+    ]);
+    render(<MemoryRouter><MealPlanPage /></MemoryRouter>);
+    const card = await screen.findByRole('region', { name: 'NutriSnap hiểu bạn' });
+    expect(card).toHaveTextContent('hơi mặn” 3 lần với Cá kho');
   });
 });

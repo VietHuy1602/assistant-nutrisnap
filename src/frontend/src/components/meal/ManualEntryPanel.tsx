@@ -1,16 +1,16 @@
 import React from 'react';
-import { Camera, ArrowRight, Trash2 } from 'lucide-react';
+import { ArrowRight, Trash2 } from 'lucide-react';
 import { FoodSearchCombobox } from './FoodSearchCombobox';
 import type { DraftMealItem, MealDraftAction } from './mealDraftReducer';
 import type { FoodReferenceItem } from '../../types/api';
 import { MEAL_TYPES } from '../../constants/copy';
+import { MealIcon } from '../common/MealIcon';
 
 interface ManualEntryPanelProps {
   mealType: string;
   items: DraftMealItem[];
   dispatch: React.Dispatch<MealDraftAction>;
   onProceedToReview: () => void;
-  onSwitchToCamera: () => void;
   reason?: string;
   className?: string;
 }
@@ -20,7 +20,6 @@ export const ManualEntryPanel: React.FC<ManualEntryPanelProps> = ({
   items,
   dispatch,
   onProceedToReview,
-  onSwitchToCamera,
   reason,
   className = '',
 }) => {
@@ -40,19 +39,11 @@ export const ManualEntryPanel: React.FC<ManualEntryPanelProps> = ({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={onSwitchToCamera}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors"
-        >
-          <Camera className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Dùng máy ảnh</span>
-        </button>
       </div>
 
       {/* Chọn loại bữa */}
       <div>
-        <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">
+        <label className="block text-xs font-semibold text-slate-700 mb-2">
           Bữa ăn
         </label>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -70,7 +61,7 @@ export const ManualEntryPanel: React.FC<ManualEntryPanelProps> = ({
                     : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                 }`}
               >
-                <span>{type.icon}</span>
+                <MealIcon mealType={type.id} className="h-4 w-4" />
                 <span>{type.label}</span>
               </button>
             );
@@ -80,7 +71,7 @@ export const ManualEntryPanel: React.FC<ManualEntryPanelProps> = ({
 
       {/* Ô tìm kiếm món ăn */}
       <div>
-        <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+        <label className="block text-xs font-semibold text-slate-700 mb-1.5">
           Tìm kiếm món ăn
         </label>
         <FoodSearchCombobox
@@ -140,7 +131,7 @@ export const ManualEntryPanel: React.FC<ManualEntryPanelProps> = ({
           onClick={onProceedToReview}
           className={`w-full py-3 px-5 rounded-2xl text-sm font-bold text-white shadow-sm flex items-center justify-center gap-2 transition-all ${
             items.length > 0
-              ? 'bg-emerald-600 hover:bg-emerald-700 cursor-pointer'
+              ? 'bg-nutri-primary hover:bg-nutri-dark cursor-pointer'
               : 'bg-slate-300 text-slate-500 cursor-not-allowed shadow-none'
           }`}
         >

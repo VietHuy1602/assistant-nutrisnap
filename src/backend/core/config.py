@@ -56,7 +56,6 @@ class Settings(BaseSettings):
     AUTH_RATE_LIMIT: str = "10/minute"
     AUTH_LOGOUT_RATE_LIMIT: str = "30/minute"
     ASSISTANT_CHAT_RATE_LIMIT: str = "15/minute"
-    AI_VISION_RATE_LIMIT: str = "10/minute"
     FOODS_SEARCH_RATE_LIMIT: str = "30/minute"
     DATA_MUTATION_RATE_LIMIT: str = "20/minute"
     DEFAULT_GET_RATE_LIMIT: str = "120/minute"

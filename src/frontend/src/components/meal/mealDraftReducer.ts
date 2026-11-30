@@ -4,7 +4,7 @@
  * Tuân thủ ADR-W3-04 (Explicit state machine / pure reducer for deterministic testing).
  */
 
-import type { FoodReferenceItem, RecognizedFoodItem } from '../../types/api';
+import type { FoodReferenceItem } from '../../types/api';
 
 export interface DraftMealItem {
   key: string; // Stable unique key
@@ -35,7 +35,6 @@ export interface MealDraftState {
 
 export type MealDraftAction =
   | { type: 'SET_MEAL_TYPE'; mealType: string }
-  | { type: 'LOAD_RECOGNIZED'; recognizedItems: RecognizedFoodItem[]; mealType?: string }
   | { type: 'SET_GRAM'; key: string; gram: number }
   | { type: 'SWAP_FOOD'; key: string; food: FoodReferenceItem }
   | { type: 'REMOVE_ITEM'; key: string }
@@ -70,26 +69,6 @@ export function mealDraftReducer(state: MealDraftState, action: MealDraftAction)
   switch (action.type) {
     case 'SET_MEAL_TYPE':
       return { ...state, mealType: action.mealType };
-
-    case 'LOAD_RECOGNIZED': {
-      const mappedItems: DraftMealItem[] = action.recognizedItems.map((rec, index) => ({
-        key: generateDraftKey(`ai-${index}`),
-        food_id: rec.food_id,
-        food_name: rec.food_name,
-        estimated_gram: Math.max(1, Math.min(3000, Math.round(rec.estimated_gram))),
-        confidence: rec.confidence,
-        source: 'ai',
-        matched_name: rec.matched_name,
-        nutrition_source: rec.nutrition_source,
-      }));
-
-      return {
-        ...state,
-        mealType: action.mealType || state.mealType,
-        items: mappedItems,
-        deletedItem: null,
-      };
-    }
 
     case 'SET_GRAM': {
       const validGram = Number.isFinite(action.gram)

@@ -29,6 +29,9 @@ from src.backend.routers.assistant_router import router as assistant_router
 from src.backend.routers.chat import router as chat_router
 from src.backend.routers.auth_goal_router import router as auth_goal_router
 from src.backend.routers.meal_router import router as meal_router
+from src.backend.routers.diary_router import router as diary_router
+from src.backend.routers.challenge_router import router as challenge_router
+from src.backend.routers.buddy_router import router as buddy_router
 from src.backend.routers.report_router import router as report_router
 from src.backend.schemas.api_contract import (
     RESPONSIBLE_NUTRITION_DISCLAIMER,
@@ -36,7 +39,6 @@ from src.backend.schemas.api_contract import (
     MealPreviewItem,
     MealPreviewRequest,
     MealPreviewResponse,
-    RecognizeFoodResponse,
     WeightHistoryResponse,
     WeightLogRequest,
     WeightLogResponse,
@@ -51,13 +53,6 @@ from src.backend.services.auth_guard import (
     AuthenticatedUser,
     get_current_user,
     verify_csrf_protection,
-)
-from src.backend.services.food_recognition import (
-    SERVICE_ERROR_MESSAGE,
-    UNCLEAR_MESSAGE,
-    build_unrecognized_response,
-    decode_base64_image,
-    recognize_food_pipeline,
 )
 from src.backend.services.nutrition_service import get_daily_dashboard_data
 
@@ -173,6 +168,9 @@ app.include_router(report_router)
 app.include_router(admin_router)
 app.include_router(meal_plan_router)
 app.include_router(preference_router)
+app.include_router(diary_router)
+app.include_router(challenge_router)
+app.include_router(buddy_router)
 
 
 
@@ -309,73 +307,6 @@ def get_weight_history(
         current_weight=68.5,
         target_weight=65.0,
     )
-
-
-# ==============================================================================
-# PHÂN HỆ 6b: NHẬN DIỆN MÓN ĂN AI & ÁNH XẠ FUZZY MATCHING (W3 MILESTONE POC)
-# ==============================================================================
-
-@app.post(
-    "/api/v1/ai/recognize-food",
-    response_model=RecognizeFoodResponse,
-    tags=["AI Vision & Recognition"],
-    dependencies=[Depends(rate_limit_dependency("ai_vision", settings.AI_VISION_RATE_LIMIT))],
-)
-@app.post(
-    "/api/v1/ai/analyze-dish",
-    response_model=RecognizeFoodResponse,
-    tags=["AI Vision & Recognition"],
-    dependencies=[Depends(rate_limit_dependency("ai_vision", settings.AI_VISION_RATE_LIMIT))],
-)
-async def recognize_food_endpoint(request: Request):
-    """
-    Đóng gói API Nhận diện món ăn & Ánh xạ Fuzzy Matching (Milestone PoC - Tuần 3).
-    Chuyên trách: Lê Hoàng Phú Hiếu (MSSV: 25127049 - Cặp 3: AI Intelligence & QA/Benchmarking).
-
-    Hỗ trợ linh hoạt các phương thức gửi ảnh:
-    1. Upload File qua multipart/form-data (field 'file' hoặc 'image').
-    2. Chuỗi Base64 qua application/json hoặc form-data (field 'image_base64').
-    3. Tự động kích hoạt cơ chế Mock Fallback khi API/mạng gặp sự cố (Zero-Crash Demo Guarantee).
-    """
-    content_type = request.headers.get("content-type", "").lower()
-    meal_type = "lunch"
-    image_bytes: bytes | None = None
-
-    try:
-        if "multipart/form-data" in content_type:
-            form = await request.form()
-            meal_type = str(form.get("meal_type") or "lunch")
-            file_field = form.get("file") or form.get("image")
-            if file_field and hasattr(file_field, "read"):
-                image_bytes = await file_field.read()
-            elif "image_base64" in form and form["image_base64"]:
-                image_bytes, _ = decode_base64_image(str(form["image_base64"]))
-        elif "application/json" in content_type:
-            body = await request.json()
-            meal_type = body.get("meal_type", "lunch")
-            b64 = body.get("image_base64")
-            if b64:
-                image_bytes, _ = decode_base64_image(b64)
-        else:
-            raw_body = await request.body()
-            if raw_body:
-                image_bytes = raw_body
-
-        if not image_bytes:
-            # Không có ảnh: yêu cầu chụp/chọn lại thay vì trả món mẫu
-            logger.warning("recognize-food: không nhận được dữ liệu ảnh (content-type=%s)", content_type)
-            return build_unrecognized_response(meal_type, "unclear", UNCLEAR_MESSAGE)
-        logger.info("recognize-food: nhận ảnh %d bytes", len(image_bytes))
-
-        return recognize_food_pipeline(
-            image_input=image_bytes,
-            meal_type=meal_type,
-            use_mock_fallback=True,
-        )
-    except Exception:
-        # Không crash 500: báo lỗi dịch vụ để người dùng thử lại hoặc chọn món thủ công
-        logger.exception("Lỗi không mong muốn khi nhận diện món ăn")
-        return build_unrecognized_response(meal_type, "service_error", SERVICE_ERROR_MESSAGE, is_fallback=True)
 
 
 if __name__ == "__main__":
