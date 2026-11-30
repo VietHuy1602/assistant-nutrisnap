@@ -77,7 +77,20 @@ export interface MealPlan {
   replace_message?: string;
 }
 
+export interface NoteInsight {
+  food_id: number;
+  food_name: string;
+  kind: 'avoid' | 'smaller' | 'prefer';
+  reason: string;
+  count: number;
+  message: string;
+}
+
 export const mealPlanApi = {
+  async insights(): Promise<NoteInsight[]> {
+    const res = await apiClient.get<{ insights: NoteInsight[] }>('/meal-plan/insights');
+    return Array.isArray(res.data?.insights) ? res.data.insights : [];
+  },
   async generate(days: number): Promise<MealPlan> {
     const res = await apiClient.post<MealPlan>('/meal-plan/generate', { days });
     return res.data;

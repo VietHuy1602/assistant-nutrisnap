@@ -86,4 +86,14 @@ describe('MealPlanPage', () => {
     expect(screen.getByText('“Ăn hết”')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Không thích Phở bò tái/ })).not.toBeInTheDocument();
   });
+
+  it('explains how notes adjust upcoming plans', async () => {
+    vi.spyOn(mealPlanApi, 'current').mockResolvedValue(null);
+    vi.spyOn(mealPlanApi, 'insights').mockResolvedValue([
+      { food_id: 1, food_name: 'Cá kho', kind: 'avoid', reason: 'hơi mặn', count: 3, message: 'Bạn ghi “hơi mặn” 3 lần với Cá kho → thực đơn tới sẽ không gợi ý món này.' },
+    ]);
+    render(<MemoryRouter><MealPlanPage /></MemoryRouter>);
+    const card = await screen.findByRole('region', { name: 'NutriSnap hiểu bạn' });
+    expect(card).toHaveTextContent('hơi mặn” 3 lần với Cá kho');
+  });
 });

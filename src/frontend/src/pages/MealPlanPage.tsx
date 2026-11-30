@@ -10,7 +10,7 @@ import { Camera, Check, ChefHat, ChevronDown, Clock, RefreshCw, Sparkles, Thumbs
 import { Mascot } from '../components/common/Mascot';
 import { diaryApi, type ChecklistDay } from '../api/diaryApi';
 import { TickMark } from '../components/checklist/ChecklistParts';
-import { mealPlanApi, REPLACE_REASONS, type MealPlan, type MealType, type PlanItem, type Recipe, type ReplaceReason } from '../api/mealPlanApi';
+import { mealPlanApi, REPLACE_REASONS, type MealPlan, type MealType, type NoteInsight, type PlanItem, type Recipe, type ReplaceReason } from '../api/mealPlanApi';
 
 const DAY_OPTIONS = [
   { days: 1, label: 'Hôm nay' },
@@ -48,6 +48,8 @@ export default function MealPlanPage() {
   const [openRecipe, setOpenRecipe] = useState<number | null>(null);
   const [recipes, setRecipes] = useState<Record<number, Recipe | 'loading' | 'error'>>({});
   const [checklist, setChecklist] = useState<ChecklistDay | null>(null);
+  const [insights, setInsights] = useState<NoteInsight[]>([]);
+  const [showAllInsights, setShowAllInsights] = useState(false);
 
   const toggleRecipe = async (foodId: number) => {
     if (openRecipe === foodId) {
@@ -65,6 +67,10 @@ export default function MealPlanPage() {
       setRecipes((r) => ({ ...r, [foodId]: 'error' }));
     }
   };
+
+  useEffect(() => {
+    mealPlanApi.insights().then(setInsights).catch(() => setInsights([]));
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -222,6 +228,28 @@ export default function MealPlanPage() {
           {keepPast ? 'Tạo lại các ngày tới' : plan ? 'Tạo thực đơn mới' : 'Tạo thực đơn'}
         </button>
       </section>
+
+      {insights.length > 0 && (
+        <section aria-label="NutriSnap hiểu bạn" className="rounded-3xl border border-violet-200 bg-gradient-to-br from-violet-50 to-fuchsia-50 p-4">
+          <p className="flex items-center gap-2 text-sm font-bold text-violet-900">
+            <Sparkles aria-hidden="true" className="h-4 w-4" /> NutriSnap hiểu bạn hơn từ ghi chú
+          </p>
+          <ul className="mt-2 space-y-1.5">
+            {(showAllInsights ? insights : insights.slice(0, 3)).map((i) => (
+              <li key={`${i.kind}-${i.food_id}`} className="flex gap-2 text-sm text-slate-700">
+                <span aria-hidden="true">{i.kind === 'avoid' ? '🚫' : i.kind === 'smaller' ? '🥣' : '💚'}</span>
+                <span>{i.message}</span>
+              </li>
+            ))}
+          </ul>
+          {insights.length > 3 && (
+            <button type="button" onClick={() => setShowAllInsights((v) => !v)} className="mt-2 text-xs font-semibold text-violet-700">
+              {showAllInsights ? 'Thu gọn' : `Xem thêm ${insights.length - 3} điều chỉnh`}
+            </button>
+          )}
+          <p className="mt-2 text-xs text-slate-500">Áp dụng cho thực đơn tạo mới. Ghi chú khi chụp món càng rõ, gợi ý càng hợp ý bạn.</p>
+        </section>
+      )}
 
       {error && <p role="alert" className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800">{error}</p>}
 
