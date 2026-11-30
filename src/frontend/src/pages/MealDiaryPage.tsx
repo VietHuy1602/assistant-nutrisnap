@@ -32,10 +32,13 @@ interface Target {
 export const MealDiaryPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const todayStr = toLocalISODate(new Date());
-  const [date, setDate] = useState(todayStr);
+  // ?date=YYYY-MM-DD (từ lối tắt ở Tổng quan) mở đúng ngày đang xem, không cho ngày tương lai
+  const paramDate = searchParams.get('date');
+  const initialDate = paramDate && /^\d{4}-\d{2}-\d{2}$/.test(paramDate) && paramDate <= todayStr ? paramDate : todayStr;
+  const [date, setDate] = useState(initialDate);
   const [day, setDay] = useState<ChecklistDay | null>(null);
   const [month, setMonth] = useState<ChecklistMonth | null>(null);
-  const [monthKey, setMonthKey] = useState(todayStr.slice(0, 7));
+  const [monthKey, setMonthKey] = useState(initialDate.slice(0, 7));
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [reload, setReload] = useState(0);
   const [notice, setNotice] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);

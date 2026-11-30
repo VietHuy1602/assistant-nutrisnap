@@ -40,12 +40,13 @@ describe('Rewards', () => {
     document.documentElement.className = '';
   });
 
-  it('dashboard card claims leaves, shows garden, balance and quests', async () => {
+  it('dashboard shortcut claims leaves and links to the rewards page', async () => {
     vi.spyOn(rewardsApi, 'claim').mockResolvedValue(summary());
     render(<MemoryRouter><DailyQuestsCard /></MemoryRouter>);
     expect(await screen.findByText('Bạn vừa nhận 10 Lá: Chụp món bữa sáng.')).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'Cây của bạn: Cây ra hoa' })).toBeInTheDocument();
-    expect(screen.getByText('Hoàn thành cả 3 nhiệm vụ')).toBeInTheDocument();
+    // nhiệm vụ & vườn đầy đủ ở trang Phần thưởng; Tổng quan chỉ là lối tắt
+    expect(screen.getByRole('link', { name: /Nhiệm vụ hôm nay.*nhiệm vụ · Cây ra hoa/ })).toHaveAttribute('href', '/rewards');
+    expect(screen.queryByText('Hoàn thành cả 3 nhiệm vụ')).not.toBeInTheDocument();
   });
 
   it('buys an item after confirming and equips a theme', async () => {

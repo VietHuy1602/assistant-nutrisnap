@@ -25,11 +25,10 @@ describe('TodayPlanCard', () => {
     vi.spyOn(mealPlanApi, 'current').mockResolvedValue(plan);
     vi.spyOn(diaryApi, 'getDay').mockRejectedValue(new Error('offline'));
     render(<MemoryRouter><TodayPlanCard date="2026-11-05" meals={[logged('Sáng', 1, 'Phở bò tái'), logged('Trưa', 2, 'Cơm trắng'), logged('Trưa', 9, 'Trà sữa')]} /></MemoryRouter>);
-    expect(await screen.findByText('Đã chụp 2/4 món theo thực đơn')).toBeInTheDocument();
-    expect(screen.getByRole('checkbox', { name: 'Phở bò tái' })).toHaveAttribute('aria-checked', 'true');
-    expect(screen.getByRole('checkbox', { name: 'Cá lóc kho tộ' })).toHaveAttribute('aria-checked', 'false');
-    expect(screen.getByText(/Món ngoài thực đơn: Trà sữa/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Chụp Gà luộc' })).toHaveAttribute('href', '/capture?meal=dinner&food=4');
+    // Tổng quan chỉ hiện lối tắt; checklist từng món nằm ở trang Chụp ảnh (mở đúng ngày đang xem)
+    const link = await screen.findByRole('link', { name: /Đã chụp 2\/4 món/ });
+    expect(link).toHaveAttribute('href', '/capture?date=2026-11-05');
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   });
 
   it('uses checklist photo ticks as the source of truth, same as the capture page', async () => {
@@ -41,9 +40,7 @@ describe('TodayPlanCard', () => {
       ] }],
     });
     render(<MemoryRouter><TodayPlanCard date="2026-11-05" meals={[]} /></MemoryRouter>);
-    expect(await screen.findByText('Đã chụp 1/4 món theo thực đơn')).toBeInTheDocument();
-    expect(screen.getByRole('checkbox', { name: 'Cá lóc kho tộ' })).toHaveAttribute('aria-checked', 'true');
-    expect(screen.getByRole('checkbox', { name: 'Phở bò tái' })).toHaveAttribute('aria-checked', 'false');
+    expect(await screen.findByRole('link', { name: /Đã chụp 1\/4 món/ })).toBeInTheDocument();
   });
 
   it('invites the user to create a plan when the day has none', async () => {

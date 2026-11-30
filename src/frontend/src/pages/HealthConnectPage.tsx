@@ -155,6 +155,22 @@ export const HealthConnectPage: React.FC = () => {
               </div>
             ))}
           </dl>
+          {summary.days.length > 1 && (() => {
+            const max = Math.max(1, ...summary.days.map((d) => d.steps));
+            return (
+              <div className="mt-4">
+                <h3 className="text-sm font-bold text-slate-900">Bước chân 7 ngày</h3>
+                <div className="mt-2 flex h-20 items-end gap-1.5" role="img" aria-label={`Bước chân 7 ngày: ${summary.days.map((d) => `ngày ${d.date.slice(8, 10)} ${fmt(d.steps)} bước`).join(', ')}`}>
+                  {summary.days.map((d) => (
+                    <div key={d.date} className="flex flex-1 flex-col items-center gap-1">
+                      <div className="w-full rounded-md bg-nutri-primary/70" style={{ height: `${Math.max(6, (d.steps / max) * 60)}px` }} />
+                      <span className="text-xs text-slate-500">{d.date.slice(8, 10)}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
           {summary.last_synced_at && <p className="mt-3 text-xs text-slate-500">Đồng bộ lần cuối: {timeAgo(summary.last_synced_at)}</p>}
         </Card>
       )}

@@ -178,8 +178,14 @@ export const BasicDashboard: React.FC = () => {
       {/* Từ 20h: gợi ý thực đơn ngày mai nếu chưa có (cùng gợi ý với thông báo) */}
       {selectedDate === toLocalISODate() && <TomorrowPlanCard />}
 
-      {/* Nhiệm vụ hôm nay + vườn + Lá */}
-      {selectedDate === toLocalISODate() && <DailyQuestsCard />}
+      {/* Lối tắt: nội dung đã có trang riêng (Chụp ảnh, Phần thưởng, Kết nối sức khỏe, Hành trình)
+          chỉ hiện tóm tắt một dòng, bấm để mở trang đó */}
+      <div role="group" aria-label="Lối tắt" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <TodayPlanCard date={selectedDate} meals={meals} />
+        {selectedDate === toLocalISODate() && <DailyQuestsCard />}
+        {selectedDate === toLocalISODate() && <StepsCard />}
+        {selectedDate === toLocalISODate() && <MemoryCard />}
+      </div>
 
       {/* Lời cổ vũ mới từ bạn đồng hành */}
       {selectedDate === toLocalISODate() && <CheersCard />}
@@ -202,20 +208,12 @@ export const BasicDashboard: React.FC = () => {
         <MacroBar macros={data.macros} personalized={hasGoal} />
 
         <DashboardWeightTrend analytics={analytics} />
-
-        {selectedDate === toLocalISODate() && <StepsCard />}
       </div>
 
       {/* Danh sách các bữa ăn trong ngày */}
       <div>
         {hasMeals && <MealTimeline meals={meals} onDeleteMeal={requestDeleteMeal} />}
       </div>
-
-      {/* Thực đơn + chụp ảnh: checklist từng món, cuối trang */}
-      <TodayPlanCard date={selectedDate} meals={meals} />
-
-      {/* Ngày này tháng trước (chỉ khi có ảnh cũ) */}
-      {selectedDate === toLocalISODate() && <MemoryCard />}
 
       {/* Nhận diện thói quen & xu hướng: cuối trang */}
       <PatternInsightsPanel data={analytics.insightsData} loading={analytics.insightsStatus === 'loading' && !analytics.insightsData} />
