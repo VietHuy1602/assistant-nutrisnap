@@ -77,13 +77,14 @@ def setup_benchmark_user(session: Session) -> int:
     return user.id  # type: ignore
 
 
-def run_benchmark(mode: str = "mock", input_file: str | None = None) -> dict[str, Any]:
+def run_benchmark(mode: str = "mock", input_file: str | None = None, output_file: str | Path | None = None) -> dict[str, Any]:
     dataset_path = (
         Path(input_file)
         if input_file
         else ROOT_DIR / "data" / "benchmark" / "chat_eval_50.jsonl"
     )
-    output_csv = ROOT_DIR / "data" / "benchmark" / "chat_eval_results.csv"
+    # Mặc định ghi vào data/benchmark; test truyền thư mục tạm để không sửa file đang được git theo dõi
+    output_csv = Path(output_file) if output_file else ROOT_DIR / "data" / "benchmark" / "chat_eval_results.csv"
 
     if not dataset_path.exists():
         print(f"❌ Không tìm thấy tệp dataset: {dataset_path}")
