@@ -172,6 +172,25 @@ export const BasicDashboard: React.FC = () => {
 
       </div>
 
+      {/* Trên đầu: Tổng calo đã nạp, Dinh dưỡng, Xu hướng cân nặng */}
+      <div className="dashboard-summary grid grid-cols-1 gap-4 items-stretch">
+        <CalorieRing
+          personalized={hasGoal}
+          dateLabel={dateLabel}
+          consumed={data.consumed_calories}
+          target={data.target_calories}
+          remaining={data.remaining_calories}
+          progressPercent={data.calories_progress_percent}
+        />
+
+        <MacroBar macros={data.macros} personalized={hasGoal} />
+
+        <DashboardWeightTrend analytics={analytics} />
+      </div>
+
+      {/* Ngay sau đó: Coach tổng kết tuần & mục tiêu nhỏ của tuần */}
+      {selectedDate === toLocalISODate() && <WeeklyCoachCard />}
+
       {/* Thông báo nếu chưa tạo mục tiêu cá nhân */}
       {!hasGoal && <NoGoalNotice target={data.target_calories} />}
 
@@ -189,26 +208,6 @@ export const BasicDashboard: React.FC = () => {
 
       {/* Lời cổ vũ mới từ bạn đồng hành */}
       {selectedDate === toLocalISODate() && <CheersCard />}
-
-      {/* Coach tổng kết tuần & mục tiêu nhỏ của tuần */}
-      {selectedDate === toLocalISODate() && <WeeklyCoachCard />}
-
-      {/* Khối chính 2 cột: Vòng Calo & 3 Thanh Macro */}
-      <div className="dashboard-summary grid grid-cols-1 gap-4 items-stretch">
-        <CalorieRing
-          personalized={hasGoal}
-          dateLabel={dateLabel}
-          consumed={data.consumed_calories}
-          target={data.target_calories}
-          remaining={data.remaining_calories}
-          progressPercent={data.calories_progress_percent}
-        />
-
-
-        <MacroBar macros={data.macros} personalized={hasGoal} />
-
-        <DashboardWeightTrend analytics={analytics} />
-      </div>
 
       {/* Danh sách các bữa ăn trong ngày */}
       <div>
