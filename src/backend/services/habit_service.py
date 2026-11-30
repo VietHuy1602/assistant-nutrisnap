@@ -29,6 +29,7 @@ from src.backend.models.schema import (
     MealItem,
     WeightLog,
     get_vn_today,
+    vn_date_of,
 )
 from src.backend.services.weight_trend import calculate_ema_series
 
@@ -49,11 +50,8 @@ def _extract_meal_date(meal_or_dt: Any) -> date:
     else:
         val = meal_or_dt
 
-    if hasattr(val, "date") and callable(val.date):
-        return val.date()
-    if isinstance(val, date):
-        return val
-    return date.fromisoformat(str(val)[:10])
+    # Ngày theo giờ Việt Nam (logged_at lưu UTC)
+    return vn_date_of(val)
 
 
 # ==============================================================================

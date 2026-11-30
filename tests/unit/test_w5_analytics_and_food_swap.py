@@ -16,7 +16,7 @@ Bao gồm 10 kịch bản kiểm thử:
 10. test_10_zero_trust_analytics_user_isolation: Cách ly dữ liệu hoàn toàn giữa User A và User B (Zero-Trust).
 """
 
-from datetime import UTC, datetime, time, timedelta
+from datetime import datetime, time, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
@@ -25,6 +25,7 @@ from sqlmodel import Session, select
 from src.backend.main import app
 from src.backend.models.database import engine, init_db
 from src.backend.models.schema import (
+    VN_TIMEZONE,  # giờ bữa ăn mẫu theo giờ Việt Nam
     FoodReference,
     Goal,
     Meal,
@@ -152,7 +153,7 @@ def test_01_analyze_patterns_insufficient_data_under_5_days():
     with Session(engine) as session:
         # Ghi nhật ký vào 3 ngày khác nhau: today, today - 1, today - 2
         for i in range(3):
-            meal_time = datetime.combine(today - timedelta(days=i), time(12, 0), tzinfo=UTC)
+            meal_time = datetime.combine(today - timedelta(days=i), time(12, 0), tzinfo=VN_TIMEZONE)
             add_meal_helper(session, user.id, "Trưa", "Phở bò tái", 400.0, meal_time)  # type: ignore
 
         result = analyze_user_patterns(session, user.id, days_range=14)  # type: ignore
@@ -181,12 +182,12 @@ def test_02_detect_skipping_breakfast_pattern():
     today = get_vn_today()
     with Session(engine) as session:
         # Ngày 0 (hôm nay): Có ăn sáng
-        t0 = datetime.combine(today, time(7, 30), tzinfo=UTC)
+        t0 = datetime.combine(today, time(7, 30), tzinfo=VN_TIMEZONE)
         add_meal_helper(session, user.id, "Sáng", "Phở bò tái", 400.0, t0)  # type: ignore
 
         # Ngày 1 đến 6 (6 ngày còn lại): Chỉ ăn trưa, bỏ hoàn toàn bữa sáng
         for i in range(1, 7):
-            t_other = datetime.combine(today - timedelta(days=i), time(12, 30), tzinfo=UTC)
+            t_other = datetime.combine(today - timedelta(days=i), time(12, 30), tzinfo=VN_TIMEZONE)
             add_meal_helper(session, user.id, "Trưa", "Cơm tấm sườn nướng", 300.0, t_other)  # type: ignore
 
         result = analyze_user_patterns(session, user.id, days_range=14)  # type: ignore
@@ -234,7 +235,7 @@ def test_03_detect_low_protein_pattern():
         # Cơm trắng: 2.7g protein/100g -> 200g = 5.4g protein
         # Tổng protein/ngày = 9.15g << 60g << 101.25g
         for i in range(6):
-            t = datetime.combine(today - timedelta(days=i), time(12, 0), tzinfo=UTC)
+            t = datetime.combine(today - timedelta(days=i), time(12, 0), tzinfo=VN_TIMEZONE)
             add_meal_helper(session, user.id, "Trưa", "Rau muống xào tỏi", 150.0, t)  # type: ignore
             add_meal_helper(session, user.id, "Trưa", "Cơm trắng", 200.0, t)  # type: ignore
 
@@ -271,12 +272,12 @@ def test_04_detect_late_night_eating_pattern():
     with Session(engine) as session:
         # 4 ngày có bữa ăn khuya lúc 22:15
         for i in range(4):
-            t_late = datetime.combine(today - timedelta(days=i), time(22, 15), tzinfo=UTC)
+            t_late = datetime.combine(today - timedelta(days=i), time(22, 15), tzinfo=VN_TIMEZONE)
             add_meal_helper(session, user.id, "Tối", "Phở bò tái", 350.0, t_late)  # type: ignore
 
         # 2 ngày còn lại chỉ ăn trưa lúc 12:00
         for i in range(4, 6):
-            t_normal = datetime.combine(today - timedelta(days=i), time(12, 0), tzinfo=UTC)
+            t_normal = datetime.combine(today - timedelta(days=i), time(12, 0), tzinfo=VN_TIMEZONE)
             add_meal_helper(session, user.id, "Trưa", "Cơm tấm sườn nướng", 300.0, t_normal)  # type: ignore
 
         result = analyze_user_patterns(session, user.id, days_range=14)  # type: ignore
@@ -511,7 +512,7 @@ def test_09_analytics_and_food_swap_api_endpoints():
 
         # Ghi nhận 5 ngày bữa ăn để đủ điều kiện phân tích
         for i in range(5):
-            t = datetime.combine(today - timedelta(days=i), time(12, 0), tzinfo=UTC)
+            t = datetime.combine(today - timedelta(days=i), time(12, 0), tzinfo=VN_TIMEZONE)
             add_meal_helper(session, user.id, "Trưa", "Phở bò tái", 400.0, t)  # type: ignore
 
         # Ghi nhận 3 điểm cân nặng
@@ -584,7 +585,7 @@ def test_10_zero_trust_analytics_user_isolation():
 
         # Nạp dữ liệu 7 ngày đầy đủ cho User A (ăn khuya 22:30 mỗi ngày)
         for i in range(7):
-            t = datetime.combine(today - timedelta(days=i), time(22, 30), tzinfo=UTC)
+            t = datetime.combine(today - timedelta(days=i), time(22, 30), tzinfo=VN_TIMEZONE)
             add_meal_helper(session, user_a.id, "Tối", "Phở bò tái", 400.0, t)  # type: ignore
             session.add(
                 WeightLog(

@@ -16,7 +16,7 @@ Bao gồm đủ 10 kịch bản kiểm thử theo đúng đặc tả:
 10. test_10_zero_trust_cross_user_isolation_on_w6_apis: Cô lập dữ liệu tuyệt đối giữa User A và User B (Zero-Trust).
 """
 
-from datetime import UTC, date, datetime, timedelta
+from datetime import date, datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
@@ -25,6 +25,7 @@ from sqlmodel import Session, select
 from src.backend.main import app
 from src.backend.models.database import engine, init_db
 from src.backend.models.schema import (
+    VN_TIMEZONE,  # giờ bữa ăn mẫu theo giờ Việt Nam
     FoodReference,
     Goal,
     Meal,
@@ -152,7 +153,7 @@ def test_01_streak_consecutive_and_gap_calculation():
         # Đợt 1: 4 ngày liên tiếp (8/3, 8/4, 8/5, 8/6)
         for offset in [7, 6, 5, 4]:
             d = today - timedelta(days=offset)
-            dt = datetime(d.year, d.month, d.day, 12, 0, tzinfo=UTC)
+            dt = datetime(d.year, d.month, d.day, 12, 0, tzinfo=VN_TIMEZONE)
             log_meal_record(session, user.id, "lunch", "Phở bò tái", 350.0, dt)
 
         # Ngày nghỉ: 8/7 (offset 3) không ghi bữa ăn nào!
@@ -160,7 +161,7 @@ def test_01_streak_consecutive_and_gap_calculation():
         # Đợt 2: 3 ngày liên tiếp tính đến hôm nay (8/8, 8/9, 8/10)
         for offset in [2, 1, 0]:
             d = today - timedelta(days=offset)
-            dt = datetime(d.year, d.month, d.day, 12, 0, tzinfo=UTC)
+            dt = datetime(d.year, d.month, d.day, 12, 0, tzinfo=VN_TIMEZONE)
             log_meal_record(session, user.id, "lunch", "Bún chả Hà Nội", 300.0, dt)
 
         streak_res = calculate_user_streak(session, user.id, reference_date=today)
@@ -193,7 +194,7 @@ def test_02_seven_day_challenge_completion_and_badges():
         # Ghi đủ 7 ngày liên tiếp trong cửa sổ 7 ngày [today - 6, today]
         for offset in range(7):
             d = today - timedelta(days=offset)
-            dt = datetime(d.year, d.month, d.day, 8, 0, tzinfo=UTC)
+            dt = datetime(d.year, d.month, d.day, 8, 0, tzinfo=VN_TIMEZONE)
             log_meal_record(session, user.id, "breakfast", "Bánh mì ốp la", 200.0, dt)
 
         res = get_seven_day_challenge_status(session, user.id, reference_date=today)
@@ -225,7 +226,7 @@ def test_03_back_on_track_mode_zero_calorie_penalty():
         user_tdee = float(goal.tdee_calories or 2000.0)
 
         # Kịch bản 1: Hôm qua ăn vượt 800 kcal so với TDEE (nạp tổng cộng ~3200 kcal)
-        dt_yesterday = datetime(yesterday.year, yesterday.month, yesterday.day, 19, 0, tzinfo=UTC)
+        dt_yesterday = datetime(yesterday.year, yesterday.month, yesterday.day, 19, 0, tzinfo=VN_TIMEZONE)
         for _ in range(5):
             log_meal_record(session, user.id, "dinner", "Cơm tấm sườn nướng", 350.0, dt_yesterday)
 
@@ -244,7 +245,7 @@ def test_03_back_on_track_mode_zero_calorie_penalty():
 
         # Ghi 3 ngày trước nhưng hôm qua bỏ lỡ
         three_days_ago = today - timedelta(days=3)
-        dt_3days = datetime(three_days_ago.year, three_days_ago.month, three_days_ago.day, 12, 0, tzinfo=UTC)
+        dt_3days = datetime(three_days_ago.year, three_days_ago.month, three_days_ago.day, 12, 0, tzinfo=VN_TIMEZONE)
         log_meal_record(session, user.id, "lunch", "Phở gà", 300.0, dt_3days)
 
         res_missed = evaluate_back_on_track_mode(session, user.id, reference_date=today)
@@ -282,7 +283,7 @@ def test_04_monthly_report_aggregation_and_ema_weight():
         # Thêm 5 bữa ăn trong tháng
         for i in range(5):
             m_date = start_date + timedelta(days=i * 4)
-            dt = datetime(m_date.year, m_date.month, m_date.day, 12, 0, tzinfo=UTC)
+            dt = datetime(m_date.year, m_date.month, m_date.day, 12, 0, tzinfo=VN_TIMEZONE)
             log_meal_record(session, user.id, "lunch", "Phở bò tái", 350.0, dt)
         session.commit()
 
@@ -319,10 +320,10 @@ def test_05_monthly_report_strengths_deterministic_extraction():
         # Ghi 6 ngày có bữa sáng giàu đạm
         for i in range(6):
             m_date = start_date + timedelta(days=i)
-            dt_morning = datetime(m_date.year, m_date.month, m_date.day, 7, 30, tzinfo=UTC)
+            dt_morning = datetime(m_date.year, m_date.month, m_date.day, 7, 30, tzinfo=VN_TIMEZONE)
             log_meal_record(session, user.id, "breakfast", "Trứng ốp la", 200.0, dt_morning)
 
-            dt_lunch = datetime(m_date.year, m_date.month, m_date.day, 12, 0, tzinfo=UTC)
+            dt_lunch = datetime(m_date.year, m_date.month, m_date.day, 12, 0, tzinfo=VN_TIMEZONE)
             log_meal_record(session, user.id, "lunch", "Ức gà luộc", 300.0, dt_lunch)
 
         report = generate_monthly_report(
@@ -480,7 +481,7 @@ def test_10_zero_trust_cross_user_isolation_on_w6_apis():
     with Session(engine) as session:
         for i in range(10):
             d = base_date + timedelta(days=i)
-            dt = datetime(d.year, d.month, d.day, 12, 0, tzinfo=UTC)
+            dt = datetime(d.year, d.month, d.day, 12, 0, tzinfo=VN_TIMEZONE)
             log_meal_record(session, user_a.id, "lunch", "Phở bò tái", 350.0, dt)
             session.add(WeightLog(user_id=user_a.id, weight_kg=70.0 - (i * 0.2), logged_date=d))
         session.commit()

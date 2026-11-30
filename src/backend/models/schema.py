@@ -18,6 +18,22 @@ def get_vn_today() -> date:
     return datetime.now(VN_TIMEZONE).date()
 
 
+def to_vn(dt: datetime) -> datetime:
+    """Đổi một mốc thời gian sang giờ Việt Nam. Giá trị không có múi giờ (đọc từ CSDL) được hiểu là UTC."""
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=UTC)
+    return dt.astimezone(VN_TIMEZONE)
+
+
+def vn_date_of(dt: datetime | date | str) -> date:
+    """Ngày theo giờ Việt Nam của một mốc thời gian (bữa ăn ghi lúc 0h–7h sáng vẫn thuộc đúng ngày đó)."""
+    if isinstance(dt, datetime):
+        return to_vn(dt).date()
+    if isinstance(dt, date):
+        return dt
+    return vn_date_of(datetime.fromisoformat(str(dt)))
+
+
 def get_vn_now() -> datetime:
     """Trả về thời gian hiện tại theo múi giờ Việt Nam (UTC+7)."""
     return datetime.now(VN_TIMEZONE)
