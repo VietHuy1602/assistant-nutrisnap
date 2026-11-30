@@ -13,6 +13,7 @@ import { HabitStreakBadge } from '../components/habit/HabitStreakBadge';
 import { BackOnTrackBanner } from '../components/habit/BackOnTrackBanner';
 import { ChallengesPanel } from '../components/challenge/ChallengesPanel';
 import { BuddyPanel } from '../components/buddy/BuddyPanel';
+import { GroupChallengesPanel } from '../components/buddy/GroupChallengesPanel';
 import { currentMonthKey, todayDateKey, parseMonthKey } from '../utils/month';
 import type { CalendarMonth } from '../types/habit';
 
@@ -76,6 +77,8 @@ export const HabitPage: React.FC = () => {
       </Link>
 
       <BuddyPanel />
+
+      <GroupChallengesPanel />
 
       {/* Empty State Banner (nếu chưa có bất kỳ bữa ăn nào) */}
       {isCompletelyEmpty && (

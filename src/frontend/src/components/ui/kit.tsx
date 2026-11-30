@@ -7,6 +7,7 @@
 
 import React from 'react';
 import type { LucideIcon } from 'lucide-react';
+import { useBackClose } from '../../app/backStack';
 
 export const focusRing = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus focus-visible:ring-offset-2';
 
@@ -83,3 +84,15 @@ export const EmptyState: React.FC<{ icon: LucideIcon; title: string; description
     {action && <div className="mt-3 flex justify-center">{action}</div>}
   </div>
 );
+
+/** Bảng trượt từ dưới lên (hộp thoại) – nút Back Android đóng được. */
+export const Sheet: React.FC<{ label: string; onClose: () => void; children: React.ReactNode }> = ({ label, onClose, children }) => {
+  useBackClose(true, onClose);
+  return (
+    <div role="dialog" aria-modal="true" aria-label={label} className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/60 p-3 sm:items-center" onClick={onClose}>
+      <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl bg-white p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
+        {children}
+      </div>
+    </div>
+  );
+};

@@ -335,3 +335,40 @@ class WeeklyGoal(SQLModel, table=True):
     goal_key: str = Field(nullable=False, max_length=40)
     target: int = Field(nullable=False)
     created_at: datetime = Field(default_factory=utc_now, nullable=False)
+
+
+# Bạn đồng hành: lời cổ vũ có sẵn (tối đa 1 lần / người / ngày)
+class BuddyCheer(SQLModel, table=True):
+    __tablename__ = "buddy_cheers"
+
+    id: int | None = Field(default=None, primary_key=True)
+    from_user_id: int = Field(foreign_key="users.id", ondelete="CASCADE", index=True, nullable=False)
+    to_user_id: int = Field(foreign_key="users.id", ondelete="CASCADE", index=True, nullable=False)
+    kind: str = Field(nullable=False, max_length=30)
+    cheer_date: date = Field(default_factory=get_vn_today, nullable=False, index=True)
+    read: bool = Field(default=False, nullable=False)
+    created_at: datetime = Field(default_factory=utc_now, nullable=False)
+
+
+# Thử thách nhóm 7 ngày giữa những người là bạn đồng hành
+class GroupChallenge(SQLModel, table=True):
+    __tablename__ = "group_challenges"
+
+    id: int | None = Field(default=None, primary_key=True)
+    creator_id: int = Field(foreign_key="users.id", ondelete="CASCADE", index=True, nullable=False)
+    kind: str = Field(nullable=False, max_length=30)  # active_days | team_dishes
+    target: int = Field(nullable=False)
+    start_date: date = Field(nullable=False)
+    end_date: date = Field(nullable=False, index=True)
+    created_at: datetime = Field(default_factory=utc_now, nullable=False)
+
+
+class GroupChallengeMember(SQLModel, table=True):
+    __tablename__ = "group_challenge_members"
+    __table_args__ = (UniqueConstraint("challenge_id", "user_id", name="uq_group_member"),)
+
+    id: int | None = Field(default=None, primary_key=True)
+    challenge_id: int = Field(foreign_key="group_challenges.id", ondelete="CASCADE", index=True, nullable=False)
+    user_id: int = Field(foreign_key="users.id", ondelete="CASCADE", index=True, nullable=False)
+    left: bool = Field(default=False, nullable=False)
+    joined_at: datetime = Field(default_factory=utc_now, nullable=False)

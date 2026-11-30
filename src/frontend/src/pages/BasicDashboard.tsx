@@ -30,6 +30,7 @@ import { TodayPlanCard } from '../components/dashboard/TodayPlanCard';
 import { TomorrowPlanCard } from '../components/dashboard/TomorrowPlanCard';
 import { WeeklyCoachCard } from '../components/dashboard/WeeklyCoachCard';
 import { MemoryCard } from '../components/dashboard/MemoryCard';
+import { CheersCard } from '../components/dashboard/CheersCard';
 import { DashboardWeightTrend } from '../components/dashboard/DashboardWeightTrend';
 import { PatternInsightsPanel } from '../components/analytics/PatternInsightsPanel';
 import { useProgressAnalytics } from '../hooks/useProgressAnalytics';
@@ -174,6 +175,9 @@ export const BasicDashboard: React.FC = () => {
 
       {/* Từ 20h: gợi ý thực đơn ngày mai nếu chưa có (cùng gợi ý với thông báo) */}
       {selectedDate === toLocalISODate() && <TomorrowPlanCard />}
+
+      {/* Lời cổ vũ mới từ bạn đồng hành */}
+      {selectedDate === toLocalISODate() && <CheersCard />}
 
       {/* Coach tổng kết tuần & mục tiêu nhỏ của tuần */}
       {selectedDate === toLocalISODate() && <WeeklyCoachCard />}

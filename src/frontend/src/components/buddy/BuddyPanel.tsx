@@ -5,9 +5,10 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { Copy, RefreshCw, Users, UserMinus } from 'lucide-react';
+import { Copy, RefreshCw, Users, UserMinus, Heart } from 'lucide-react';
 import { buddyApi, type BuddiesResponse, type Buddy } from '../../api/buddyApi';
 import { normalizeAxiosError } from '../../utils/apiError';
+import { Sheet } from '../ui/kit';
 import { isNativeApp } from '../../export/saveNativeFile';
 import { useBackClose } from '../../app/backStack';
 
@@ -19,6 +20,7 @@ export const BuddyPanel: React.FC = () => {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [confirmRemove, setConfirmRemove] = useState<Buddy | null>(null);
+  const [cheering, setCheering] = useState<Buddy | null>(null);
   useBackClose(!!confirmRemove, () => setConfirmRemove(null));
 
   useEffect(() => {
@@ -68,6 +70,29 @@ export const BuddyPanel: React.FC = () => {
         Kết nối với bạn bè để thấy tiến độ tick món hằng ngày của nhau. Bạn đồng hành chỉ thấy tên và số món đã tick, không thấy ảnh, ghi chú, calo hay cân nặng.
       </p>
 
+      {data.cheers.length > 0 && (
+        <div className="mt-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-3" aria-label="Lời cổ vũ nhận được">
+          <div className="flex items-center justify-between gap-2">
+            <p className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
+              <Heart className="h-4 w-4 text-nutri-primary" aria-hidden="true" />
+              {data.unread_cheers > 0 ? `${data.unread_cheers} lời cổ vũ mới` : 'Lời cổ vũ gần đây'}
+            </p>
+            {data.unread_cheers > 0 && (
+              <button type="button" onClick={() => void run(async () => setData(await buddyApi.markCheersRead()))} className={`min-h-12 rounded-full px-3 text-sm font-semibold text-nutri-primary ${focus}`}>
+                Đã xem
+              </button>
+            )}
+          </div>
+          <ul className="mt-1 space-y-1">
+            {data.cheers.slice(0, 5).map((c) => (
+              <li key={c.id} className={`text-sm ${c.read ? 'text-slate-600' : 'font-semibold text-slate-900'}`}>
+                {c.from_name}: “{c.message}”
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       <div className="mt-3 flex flex-wrap items-center gap-2 rounded-2xl bg-nutri-selected p-3">
         <span className="text-xs font-semibold text-slate-600">Mã của bạn</span>
         <span className="rounded-xl bg-white px-3 py-1.5 font-mono text-lg font-bold tracking-widest text-slate-900 ring-1 ring-nutri-border" aria-label={`Mã mời ${data.my_code.split('').join(' ')}`}>
@@ -85,7 +110,7 @@ export const BuddyPanel: React.FC = () => {
             setMsg({ ok: true, text: 'Đã đổi mã mời, mã cũ không dùng được nữa.' });
           })}
           aria-label="Đổi mã mời"
-          className={`grid h-10 w-10 place-items-center rounded-full text-nutri-primary hover:bg-white ${focus}`}
+          className={`grid h-12 w-12 place-items-center rounded-full text-nutri-primary hover:bg-white ${focus}`}
         >
           <RefreshCw className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -139,6 +164,16 @@ export const BuddyPanel: React.FC = () => {
                     <div className="h-full rounded-full bg-nutri-primary" style={{ width: `${pct}%` }} />
                   </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setCheering(b)}
+                  disabled={b.cheered_today}
+                  aria-label={b.cheered_today ? `Đã cổ vũ ${b.name} hôm nay` : `Cổ vũ ${b.name}`}
+                  className={`inline-flex min-h-12 shrink-0 items-center gap-1 rounded-full px-3 text-sm font-semibold text-nutri-primary hover:bg-nutri-selected disabled:text-slate-400 disabled:hover:bg-transparent ${focus}`}
+                >
+                  <Heart className="h-4 w-4" aria-hidden="true" fill={b.cheered_today ? 'currentColor' : 'none'} />
+                  {b.cheered_today ? 'Đã cổ vũ' : 'Cổ vũ'}
+                </button>
                 <button type="button" onClick={() => setConfirmRemove(b)} aria-label={`Hủy kết nối ${b.name}`} className={`grid h-12 w-12 place-items-center rounded-full text-slate-400 hover:bg-rose-50 hover:text-rose-600 ${focus}`}>
                   <UserMinus className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -150,6 +185,33 @@ export const BuddyPanel: React.FC = () => {
         <p className="mt-4 rounded-2xl border border-dashed border-slate-200 p-4 text-center text-sm text-slate-500">
           Chưa có bạn đồng hành. Gửi mã của bạn cho một người bạn để cùng nhau giữ thói quen.
         </p>
+      )}
+
+      {cheering && (
+        <Sheet label={`Cổ vũ ${cheering.name}`} onClose={() => setCheering(null)}>
+          <h2 className="text-lg font-bold text-slate-900">Cổ vũ {cheering.name}</h2>
+          <p className="mt-1 text-sm text-slate-500">Chọn một lời động viên. Mỗi ngày bạn gửi được một lời cho mỗi người.</p>
+          <ul className="mt-3 flex flex-col gap-2">
+            {Object.entries(data.cheer_options).map(([kind, text]) => (
+              <li key={kind}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const target = cheering;
+                    setCheering(null);
+                    void run(async () => {
+                      setData(await buddyApi.cheer(target.link_id, kind));
+                      setMsg({ ok: true, text: `Đã gửi lời cổ vũ tới ${target.name}.` });
+                    });
+                  }}
+                  className={`flex min-h-12 w-full items-center gap-2 rounded-2xl border border-slate-200 px-4 text-left text-sm font-semibold text-slate-800 hover:border-emerald-300 hover:bg-emerald-50 ${focus}`}
+                >
+                  <Heart className="h-4 w-4 shrink-0 text-nutri-primary" aria-hidden="true" /> {text}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Sheet>
       )}
 
       {confirmRemove && (
