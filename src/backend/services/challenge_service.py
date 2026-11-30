@@ -42,7 +42,7 @@ class ChallengeOut(BaseModel):
     id: str
     title: str
     description: str
-    icon: str
+    icon: str  # tên biểu tượng (sunrise, salad, trophy, calendar, camera, award, pen)
     progress: int
     target: int
     completed: bool  # đang đạt ở thời điểm hiện tại (hoặc đã đạt với thử thách tích lũy)
@@ -120,19 +120,19 @@ def get_challenges(session: Session, user_id: int) -> ChallengesOut:
     today = get_vn_today()
     stats = _daily_stats(session, user_id)
     defs = [
-        ("breakfast7", "Bữa sáng đều đặn", "Chụp món bữa sáng 7 ngày liên tiếp", "🌅",
+        ("breakfast7", "Bữa sáng đều đặn", "Chụp món bữa sáng 7 ngày liên tiếp", "sunrise",
          _streak_challenge(stats, today, lambda s: s.breakfast, 7), 7),
-        ("veg5", "Rau mỗi ngày", "Ăn món rau trong thực đơn 5/7 ngày gần nhất", "🥦",
+        ("veg5", "Rau mỗi ngày", "Ăn món rau trong thực đơn 5/7 ngày gần nhất", "salad",
          _window_challenge(stats, today, lambda s: s.veg, 5, 7), 5),
-        ("perfect7", "Tuần hoàn hảo", "Chụp đủ món trong thực đơn 7 ngày liên tiếp", "🏆",
+        ("perfect7", "Tuần hoàn hảo", "Chụp đủ món trong thực đơn 7 ngày liên tiếp", "trophy",
          _streak_challenge(stats, today, lambda s: s.full, 7), 7),
-        ("plan21", "Theo thực đơn 21/30", "Chụp đủ món 21 ngày trong 30 ngày gần nhất", "📅",
+        ("plan21", "Theo thực đơn 21/30", "Chụp đủ món 21 ngày trong 30 ngày gần nhất", "calendar",
          _window_challenge(stats, today, lambda s: s.full, 21, 30), 21),
-        ("collector50", "Nhà sưu tầm món ngon", "Chụp tổng cộng 50 món", "📸",
+        ("collector50", "Nhà sưu tầm món ngon", "Chụp tổng cộng 50 món", "camera",
          _total_challenge(stats, lambda s: len(s.ticked), 50), 50),
-        ("collector200", "Đầu bếp nhiếp ảnh", "Chụp tổng cộng 200 món", "🎖️",
+        ("collector200", "Đầu bếp nhiếp ảnh", "Chụp tổng cộng 200 món", "award",
          _total_challenge(stats, lambda s: len(s.ticked), 200), 200),
-        ("notes20", "Cây bút chăm chỉ", "Viết 20 ghi chú khi chụp món", "✍️",
+        ("notes20", "Cây bút chăm chỉ", "Viết 20 ghi chú khi chụp món", "pen",
          _total_challenge(stats, lambda s: s.notes, 20), 20),
     ]
     challenges = [

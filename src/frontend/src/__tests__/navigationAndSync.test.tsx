@@ -58,8 +58,10 @@ describe('Step 7: Six-Section Navigation, Mobile BottomNav and Cross-Screen Sync
         </MemoryRouter>
       );
 
-      const habitText = screen.getByText('Thói quen');
-      expect(habitText.getAttribute('aria-current')).toBe('page');
+      const habitLink = screen.getAllByText('Thói quen').find((el) => el.closest('a[aria-current="page"]'));
+      expect(habitLink).toBeDefined();
+      // Thanh trên cùng (di động) hiện tên màn hình hiện tại
+      expect(screen.getAllByText('Thói quen').length).toBeGreaterThanOrEqual(2);
     });
 
     it('3. purges encrypted draftStore on logout before auth logout (ISC-15)', async () => {

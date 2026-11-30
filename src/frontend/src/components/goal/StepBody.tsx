@@ -4,8 +4,9 @@ import { GoalFormValues } from '../../schemas/goalSchemas';
 import { FormField } from '../FormField';
 import { ACTIVITY_LEVEL_LABELS } from '../../constants/copy';
 import { ActivityLevel, Gender } from '../../types/api';
+import { Bike, Dumbbell, Footprints, Sofa, Trophy, type LucideIcon } from 'lucide-react';
 
-// Tông màu pastel cho từng mức vận động (chỉ trang trí)
+// Nhãn kỹ thuật cho từng mức vận động (CSS không còn tô màu riêng từng thẻ)
 const ACTIVITY_TONES: Record<ActivityLevel, string> = {
   sedentary: 'sand',
   light: 'peach',
@@ -15,12 +16,12 @@ const ACTIVITY_TONES: Record<ActivityLevel, string> = {
 };
 
 // Biểu tượng minh họa, chỉ hiện ở thẻ đang được chọn
-const ACTIVITY_ICONS: Record<ActivityLevel, string> = {
-  sedentary: '🛋️',
-  light: '👟',
-  moderate: '🏃',
-  active: '🏋️',
-  very_active: '🏆',
+const ACTIVITY_ICONS: Record<ActivityLevel, LucideIcon> = {
+  sedentary: Sofa,
+  light: Footprints,
+  moderate: Bike,
+  active: Dumbbell,
+  very_active: Trophy,
 };
 
 interface StepBodyProps {
@@ -198,8 +199,8 @@ export const StepBody: React.FC<StepBodyProps> = ({ form }) => {
                   <span id={`activity-${opt.value}-description`} className="mt-1 block text-sm leading-5 text-nutri-muted">{opt.desc}</span>
                 </span>
                 {isSelected && (
-                  <span aria-hidden="true" className="absolute right-3 top-1/2 -translate-y-1/2 text-3xl drop-shadow-md motion-safe:animate-in motion-safe:zoom-in-50">
-                    {ACTIVITY_ICONS[opt.value]}
+                  <span aria-hidden="true" className="absolute right-3 top-1/2 -translate-y-1/2 text-nutri-primary">
+                    {React.createElement(ACTIVITY_ICONS[opt.value], { className: 'h-7 w-7', strokeWidth: 2 })}
                   </span>
                 )}
               </label>

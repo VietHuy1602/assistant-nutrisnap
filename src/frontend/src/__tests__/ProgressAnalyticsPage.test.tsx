@@ -45,7 +45,7 @@ describe('PatternInsightCard', () => {
     );
 
     expect(screen.getByText('Ăn khuya thường xuyên')).toBeInTheDocument();
-    expect(screen.getByText('WARNING')).toBeInTheDocument();
+    expect(screen.getByText('Cần chú ý')).toBeInTheDocument();
     expect(screen.getByText(/Nên ăn tối trước 19h/i)).toBeInTheDocument();
   });
 });

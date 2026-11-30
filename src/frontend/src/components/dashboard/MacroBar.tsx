@@ -77,7 +77,7 @@ export const MacroBar: React.FC<MacroBarProps> = ({ macros, className = '', pers
   return (
     <div className={`macro-summary p-6 bg-white rounded-3xl border border-slate-200/80 shadow-sm flex flex-col gap-4 ${className}`}>
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-bold uppercase tracking-wider text-slate-700">
+        <h3 className="text-sm font-bold text-slate-700">
           Dinh dưỡng
         </h3>
         <span className="text-sm text-nutri-muted">{personalized ? 'Mục tiêu ngày' : 'Giá trị tham khảo'}</span>

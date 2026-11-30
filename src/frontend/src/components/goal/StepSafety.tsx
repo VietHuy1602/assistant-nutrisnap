@@ -70,7 +70,7 @@ export const StepSafety: React.FC<StepSafetyProps> = ({ form }) => {
       <div className="p-4 rounded-2xl bg-gradient-to-br from-slate-50 via-white to-emerald-50 border border-slate-200/80 shadow-sm space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <label htmlFor="weekly_pace_kg" className="text-xs font-semibold uppercase tracking-wider text-slate-700 block">
+            <label htmlFor="weekly_pace_kg" className="text-xs font-semibold text-slate-700 block">
               Tốc độ thay đổi theo tuần
             </label>
             <p className="text-xs text-slate-500 mt-0.5">{paceConfig.label}</p>

@@ -25,7 +25,7 @@ export const WizardStepper: React.FC<WizardStepperProps> = ({
     <div className="w-full">
       {/* Hiển thị trên màn hình nhỏ (Mobile) */}
       <div className="md:hidden flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-100 mb-4">
-        <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+        <span className="text-xs font-semibold text-slate-500">
           Bước {currentStep}/{totalSteps}
         </span>
         <span className="text-sm font-bold text-slate-800">

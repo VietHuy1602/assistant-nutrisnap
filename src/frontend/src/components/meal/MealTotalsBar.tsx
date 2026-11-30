@@ -21,7 +21,7 @@ export const MealTotalsBar: React.FC<MealTotalsBarProps> = ({
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+          <span className="text-xs font-semibold text-slate-400">
             Tổng dinh dưỡng bữa ăn
           </span>
           <EstimatedBadge size="sm" showIcon={false} className="bg-slate-800 text-slate-300 border-slate-700" />
@@ -52,7 +52,7 @@ export const MealTotalsBar: React.FC<MealTotalsBarProps> = ({
       <div className="grid grid-cols-3 gap-2 pt-3 border-t border-slate-800 text-center">
         {/* Đạm */}
         <div className="flex flex-col items-center p-2 rounded-xl bg-slate-800/50">
-          <span className="text-xs font-semibold text-blue-400 uppercase">Đạm (Protein)</span>
+          <span className="text-xs font-semibold text-blue-400">Đạm (Protein)</span>
           {isCalculating ? (
             <div className="h-5 w-12 bg-slate-700 rounded mt-1 animate-pulse" />
           ) : (
@@ -64,7 +64,7 @@ export const MealTotalsBar: React.FC<MealTotalsBarProps> = ({
 
         {/* Tinh bột */}
         <div className="flex flex-col items-center p-2 rounded-xl bg-slate-800/50">
-          <span className="text-xs font-semibold text-amber-400 uppercase">Tinh bột (Carbs)</span>
+          <span className="text-xs font-semibold text-amber-400">Tinh bột (Carbs)</span>
           {isCalculating ? (
             <div className="h-5 w-12 bg-slate-700 rounded mt-1 animate-pulse" />
           ) : (
@@ -76,7 +76,7 @@ export const MealTotalsBar: React.FC<MealTotalsBarProps> = ({
 
         {/* Chất béo */}
         <div className="flex flex-col items-center p-2 rounded-xl bg-slate-800/50">
-          <span className="text-xs font-semibold text-purple-400 uppercase">Béo (Fat)</span>
+          <span className="text-xs font-semibold text-purple-400">Béo (Fat)</span>
           {isCalculating ? (
             <div className="h-5 w-12 bg-slate-700 rounded mt-1 animate-pulse" />
           ) : (

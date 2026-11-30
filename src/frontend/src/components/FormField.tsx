@@ -21,7 +21,7 @@ export const FormField: React.FC<FormFieldProps> = ({
 }) => {
   return (
     <div className={`space-y-1.5 ${className}`}>
-      <label htmlFor={id} className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+      <label htmlFor={id} className="block text-xs font-semibold text-slate-700">
         {label}
         {required && <span className="text-red-500 ml-1" aria-hidden="true">*</span>}
       </label>

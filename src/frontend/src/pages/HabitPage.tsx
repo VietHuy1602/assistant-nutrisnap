@@ -10,7 +10,6 @@ import { Camera, Calendar as CalendarIcon } from 'lucide-react';
 import { useHabitMonth } from '../hooks/useHabitMonth';
 import { HabitCalendar } from '../components/HabitCalendar';
 import { HabitStreakBadge } from '../components/habit/HabitStreakBadge';
-import { HabitMilestone } from '../components/habit/HabitMilestone';
 import { BackOnTrackBanner } from '../components/habit/BackOnTrackBanner';
 import { ChallengesPanel } from '../components/challenge/ChallengesPanel';
 import { BuddyPanel } from '../components/buddy/BuddyPanel';
@@ -38,9 +37,9 @@ export const HabitPage: React.FC = () => {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200/80 pb-5">
         <div>
-          <div className="flex items-center gap-2 text-nutri-primary font-semibold text-xs tracking-wider uppercase">
+          <div className="flex items-center gap-2 text-nutri-primary font-semibold text-xs">
             <CalendarIcon className="w-4 h-4" aria-hidden="true" />
-            <span>Habit Tracker</span>
+            <span>Theo dõi thói quen</span>
           </div>
           <h1 className="mt-1 text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
             Thói quen & Chuỗi ngày
@@ -54,14 +53,13 @@ export const HabitPage: React.FC = () => {
 
       {/* Cards Summary Grid */}
       {habitStatus && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <HabitStreakBadge streak={habitStatus.streak} />
-          <HabitMilestone challenge={habitStatus.sevenDayChallenge} />
           <BackOnTrackBanner backOnTrack={habitStatus.backOnTrack} />
         </div>
       )}
 
-      <ChallengesPanel />
+      <ChallengesPanel logChallenge={habitStatus?.sevenDayChallenge} />
 
       <BuddyPanel />
 

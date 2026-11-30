@@ -4,6 +4,7 @@ import { FoodSearchCombobox } from './FoodSearchCombobox';
 import type { DraftMealItem, MealDraftAction } from './mealDraftReducer';
 import type { FoodReferenceItem } from '../../types/api';
 import { MEAL_TYPES } from '../../constants/copy';
+import { MealIcon } from '../common/MealIcon';
 
 interface ManualEntryPanelProps {
   mealType: string;
@@ -42,7 +43,7 @@ export const ManualEntryPanel: React.FC<ManualEntryPanelProps> = ({
 
       {/* Chọn loại bữa */}
       <div>
-        <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">
+        <label className="block text-xs font-semibold text-slate-700 mb-2">
           Bữa ăn
         </label>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -60,7 +61,7 @@ export const ManualEntryPanel: React.FC<ManualEntryPanelProps> = ({
                     : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                 }`}
               >
-                <span>{type.icon}</span>
+                <MealIcon mealType={type.id} className="h-4 w-4" />
                 <span>{type.label}</span>
               </button>
             );
@@ -70,7 +71,7 @@ export const ManualEntryPanel: React.FC<ManualEntryPanelProps> = ({
 
       {/* Ô tìm kiếm món ăn */}
       <div>
-        <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+        <label className="block text-xs font-semibold text-slate-700 mb-1.5">
           Tìm kiếm món ăn
         </label>
         <FoodSearchCombobox

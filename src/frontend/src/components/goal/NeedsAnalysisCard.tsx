@@ -46,7 +46,7 @@ export const NeedsAnalysisCard: React.FC<{ autoRun?: boolean }> = ({ autoRun = f
       <div className="flex items-center gap-3 bg-nutri-primary hover:bg-nutri-dark p-4 text-white">
         <Mascot pose={state === 'loading' ? 'thinking' : 'celebrate'} size={64} className="shrink-0 -my-2" />
         <div className="min-w-0">
-          <p className="flex items-center gap-1 text-xs font-bold uppercase tracking-wide text-white/90"><Sparkles aria-hidden="true" className="h-3.5 w-3.5" /> AI phân tích nhu cầu</p>
+          <p className="flex items-center gap-1 text-xs font-bold text-white/90"><Sparkles aria-hidden="true" className="h-3.5 w-3.5" /> AI phân tích nhu cầu</p>
           <h3 id="needs-title" className="text-base font-bold leading-snug">
             {state === 'loading' ? 'Đang kết hợp khảo sát và mục tiêu của bạn…' : data?.headline || 'Phân tích nhu cầu của bạn'}
           </h3>

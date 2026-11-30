@@ -6,7 +6,7 @@
 
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { LayoutGrid, Camera, Target, UtensilsCrossed } from 'lucide-react';
+import { LayoutGrid, Camera, Flame, Sprout, Target, UtensilsCrossed } from 'lucide-react';
 
 type IconKind = 'grid' | 'flame' | 'target' | 'menu';
 
@@ -14,7 +14,7 @@ type IconKind = 'grid' | 'flame' | 'target' | 'menu';
 function NavIcon({ kind, active }: { kind: IconKind; active: boolean }) {
   const size = `h-7 w-7 transition-transform ${active ? 'scale-110' : ''}`;
   if (kind === 'flame') {
-    return <span aria-hidden="true" className={`grid place-items-center text-2xl leading-none ${size}`}>🔥</span>;
+    return <Flame aria-hidden="true" className={size} stroke="url(#navGradFlame)" fill="url(#navGradFlame)" fillOpacity={0.25} strokeWidth={2.2} />;
   }
   if (kind === 'grid') {
     return <LayoutGrid aria-hidden="true" className={size} stroke="url(#navGradBlue)" fill="url(#navGradBlue)" strokeWidth={1.5} />;
@@ -48,6 +48,10 @@ export const BottomNav: React.FC = () => {
             <stop offset="0%" stopColor="#0EA5E9" />
             <stop offset="100%" stopColor="#8B5CF6" />
           </linearGradient>
+          <linearGradient id="navGradFlame" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0%" stopColor="#EA580C" />
+            <stop offset="100%" stopColor="#F59E0B" />
+          </linearGradient>
           <linearGradient id="navGradViolet" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#6366F1" />
             <stop offset="100%" stopColor="#D946EF" />
@@ -71,7 +75,7 @@ export const BottomNav: React.FC = () => {
                   <>
                     {/* Nút chụp nổi lên giữa thanh, có mầm cây như logo */}
                     <span className="relative -mt-9 mb-0.5 grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-lime-300 via-green-400 to-emerald-500 shadow-lg shadow-green-500/40 ring-4 ring-white transition-transform group-active:scale-95">
-                      <span aria-hidden="true" className="absolute -top-4 text-xl leading-none">🌱</span>
+                      <Sprout aria-hidden="true" className="absolute -top-5 h-6 w-6 text-green-600" strokeWidth={2.4} />
                       <Camera aria-hidden="true" className="h-7 w-7 text-slate-900" strokeWidth={isActive ? 2.5 : 2.1} />
                     </span>
                     <span className="text-xs font-bold tracking-tight text-emerald-900">{item.label}</span>

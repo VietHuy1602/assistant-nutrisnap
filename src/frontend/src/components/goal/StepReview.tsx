@@ -38,7 +38,7 @@ export const StepReview: React.FC<StepReviewProps> = ({ form, onEditStep }) => {
         {/* Phần 1: Thông số cơ thể */}
         <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-xs">
           <div className="flex items-center justify-between pb-2 border-b border-slate-100 mb-3">
-            <span className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+            <span className="text-xs font-bold text-slate-900">
               1. Thông số cơ thể
             </span>
             <button
@@ -77,7 +77,7 @@ export const StepReview: React.FC<StepReviewProps> = ({ form, onEditStep }) => {
         {/* Phần 2: Mục tiêu */}
         <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-xs">
           <div className="flex items-center justify-between pb-2 border-b border-slate-100 mb-3">
-            <span className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+            <span className="text-xs font-bold text-slate-900">
               2. Mục tiêu vóc dáng
             </span>
             <button
@@ -110,7 +110,7 @@ export const StepReview: React.FC<StepReviewProps> = ({ form, onEditStep }) => {
         {/* Phần 3: Kế hoạch & Ngân sách */}
         <div className="p-4 rounded-xl border border-slate-200 bg-white shadow-xs">
           <div className="flex items-center justify-between pb-2 border-b border-slate-100 mb-3">
-            <span className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+            <span className="text-xs font-bold text-slate-900">
               3. Lộ trình & Ngân sách
             </span>
             <button

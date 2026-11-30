@@ -17,9 +17,9 @@ import { formatVNDate, toLocalISODate } from '../utils/date';
 import { formatMonthDisplay, shiftMonthKey } from '../utils/month';
 import { monthGrid } from '../utils/habitCalendar';
 import { normalizeAxiosError } from '../utils/apiError';
+import { MealIcon } from '../components/common/MealIcon';
 
 const WEEKDAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
-const MEAL_ICON: Record<ChecklistMealType, string> = { breakfast: '🌅', lunch: '☀️', snack: '🍎', dinner: '🌙' };
 const fmt = (n: number) => Math.round(n).toLocaleString('vi-VN');
 const errText = (err: unknown, fallback: string) => normalizeAxiosError(err).message || fallback;
 
@@ -201,7 +201,7 @@ export const MealDiaryPage: React.FC = () => {
       {day?.meals.map((meal) => (
         <section key={meal.meal_type} aria-label={meal.label} className="bg-white p-4 rounded-3xl border border-slate-200 shadow-sm">
           <h2 className="mb-2 flex items-center gap-2 text-base font-bold text-slate-900">
-            <span aria-hidden="true">{MEAL_ICON[meal.meal_type]}</span>
+            <MealIcon mealType={meal.meal_type} />
             {meal.label}
             <span className="ml-auto text-xs font-semibold text-slate-500">
               {meal.items.filter((i) => i.in_plan && i.entry).length}/{meal.items.filter((i) => i.in_plan).length}

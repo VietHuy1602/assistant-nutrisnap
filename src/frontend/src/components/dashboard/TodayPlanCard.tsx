@@ -12,11 +12,11 @@ import { diaryApi } from '../../api/diaryApi';
 import type { DailyDashboardMeal } from '../../types/api';
 import { Mascot } from '../common/Mascot';
 import { formatVNDate, toLocalISODate } from '../../utils/date';
+import { MealIcon } from '../common/MealIcon';
 
-const ICON: Record<string, string> = { breakfast: '🌅', lunch: '☀️', snack: '🍎', dinner: '🌙' };
 const fmt = (n: number) => Math.round(n).toLocaleString('vi-VN');
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase().trim();
-const captureBtn = 'inline-flex items-center justify-center gap-1.5 rounded-full bg-[#9ADA26] font-bold text-[#171717] shadow-sm transition-colors hover:bg-[#E0F1B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus focus-visible:ring-offset-2';
+const captureBtn = 'inline-flex items-center justify-center gap-1.5 rounded-full bg-nutri-primary font-semibold text-white shadow-sm transition-colors hover:bg-nutri-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus focus-visible:ring-offset-2';
 
 export interface MealCheck {
   meal: PlanMeal;
@@ -104,7 +104,7 @@ export const TodayPlanCard: React.FC<Props> = ({ date, meals }) => {
               <span>Kế hoạch {fmt(day.totals.calories)} kcal</span>
             </div>
             <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Tiến độ theo thực đơn">
-              <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-lime-400 transition-all duration-500 motion-reduce:transition-none" style={{ width: `${pct}%` }} />
+              <div className="h-full rounded-full bg-nutri-primary transition-all duration-500 motion-reduce:transition-none" style={{ width: `${pct}%` }} />
             </div>
           </div>
         ) : (
@@ -128,10 +128,10 @@ export const TodayPlanCard: React.FC<Props> = ({ date, meals }) => {
             {checks.map(({ meal, dishes, extras }) => {
               const mealDone = dishes.every((d) => d.done);
               return (
-                <li key={meal.meal_type} className={`rounded-2xl border p-3 transition-colors ${mealDone ? 'border-emerald-200 bg-emerald-50/60' : 'border-slate-100 bg-slate-50/60'}`}>
+                <li key={meal.meal_type} className={`rounded-2xl border p-3 transition-colors ${mealDone ? 'border-emerald-200 bg-emerald-50' : 'border-slate-200 bg-slate-50'}`}>
                   <div className="mb-1 flex items-center justify-between">
                     <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                      <span aria-hidden="true">{ICON[meal.meal_type]}</span>{meal.label}
+                      <MealIcon mealType={meal.meal_type} className="h-4 w-4" />{meal.label}
                     </h3>
                     <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${mealDone ? 'bg-nutri-primary text-white' : 'bg-white text-slate-500 ring-1 ring-slate-200'}`}>
                       {mealDone ? 'Hoàn thành' : `${dishes.filter((d) => d.done).length}/${dishes.length}`}
@@ -144,16 +144,16 @@ export const TodayPlanCard: React.FC<Props> = ({ date, meals }) => {
                           role="checkbox"
                           aria-checked={ok}
                           aria-label={item.food_name}
-                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${ok ? 'border-emerald-500 bg-nutri-primary text-white' : 'border-slate-300 bg-white'}`}
+                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${ok ? 'border-nutri-primary bg-nutri-primary text-white' : 'border-slate-300 bg-white'}`}
                         >
                           {ok && <Check aria-hidden="true" className="h-4 w-4" strokeWidth={3} />}
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className={`block truncate text-sm font-semibold ${ok ? 'text-slate-400 line-through decoration-emerald-400' : 'text-slate-800'}`}>{item.food_name}</span>
+                          <span className={`block truncate text-sm font-semibold ${ok ? 'text-slate-500 line-through decoration-slate-400' : 'text-slate-800'}`}>{item.food_name}</span>
                           <span className="block text-xs text-slate-500">{fmt(item.grams)} g · {fmt(item.calories)} kcal</span>
                         </span>
                         {ok ? (
-                          <span className="text-xs font-semibold text-emerald-700">Đã chụp</span>
+                          <span className="text-xs font-semibold text-nutri-primary">Đã chụp</span>
                         ) : (
                           <Link
                             to={`/capture?meal=${meal.meal_type}&food=${item.food_id}`}
@@ -177,7 +177,7 @@ export const TodayPlanCard: React.FC<Props> = ({ date, meals }) => {
             <Link to="/capture" className={`${captureBtn} min-h-12 px-4 text-xs`}>
               <Camera aria-hidden="true" className="h-4 w-4" /> Chụp món khác
             </Link>
-            <Link to="/meal-plan" className="inline-flex min-h-12 items-center gap-1 text-sm font-semibold text-emerald-700">
+            <Link to="/meal-plan" className="inline-flex min-h-12 items-center gap-1 text-sm font-semibold text-nutri-primary">
               Xem thực đơn <ChevronRight aria-hidden="true" className="h-4 w-4" />
             </Link>
           </div>

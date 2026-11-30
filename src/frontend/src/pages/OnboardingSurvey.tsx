@@ -137,7 +137,7 @@ export const OnboardingSurvey: React.FC = () => {
         <Mascot pose="celebrate" size={140} />
         <h1 className="text-2xl font-bold text-slate-900">Hồ sơ ăn uống của bạn đã sẵn sàng!</h1>
         <div className="w-full rounded-3xl border border-emerald-100 bg-white p-5 text-left shadow-sm">
-          <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-emerald-700">
+          <p className="mb-2 flex items-center gap-2 text-xs font-bold text-emerald-700">
             <Sparkles aria-hidden="true" className="h-4 w-4" /> {result.summary_source === 'ai' ? 'AI NutriSnap tổng hợp' : 'Tóm tắt hồ sơ'}
           </p>
           <p className="text-sm leading-6 text-slate-700">{result.summary}</p>
@@ -175,7 +175,7 @@ export const OnboardingSurvey: React.FC = () => {
       <div className="mt-5 flex items-end gap-3">
         <Mascot pose={q.pose} size={84} className="shrink-0" />
         <div className="relative mb-3 flex-1 rounded-3xl rounded-bl-md bg-white p-4 shadow-sm ring-1 ring-slate-100">
-          <p className="text-xs font-bold uppercase tracking-wide text-emerald-700">Câu {step + 1}{q.kind === 'choice' ? '' : ' · Tự trả lời'}</p>
+          <p className="text-xs font-bold text-emerald-700">Câu {step + 1}{q.kind === 'choice' ? '' : ' · Tự trả lời'}</p>
           <h1 className="mt-1 text-lg font-bold leading-snug text-slate-900">{q.title}</h1>
         </div>
       </div>

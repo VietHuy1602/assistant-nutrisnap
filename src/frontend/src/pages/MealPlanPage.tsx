@@ -6,19 +6,24 @@
 
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Ban, Camera, Check, ChefHat, ChevronDown, Clock, Heart, Minus, RefreshCw, Sparkles, ThumbsDown, X } from 'lucide-react';
+import { AlertTriangle, Ban, Beef, Camera, Check, ChefHat, ChevronDown, Clock, Droplets, Frown, Heart, Lightbulb, Minus, PenLine, RefreshCw, Repeat, Sparkles, ThumbsDown, Wallet, X, type LucideIcon } from 'lucide-react';
 import { Mascot } from '../components/common/Mascot';
 import { diaryApi, type ChecklistDay } from '../api/diaryApi';
 import { TickMark } from '../components/checklist/ChecklistParts';
 import { mealPlanApi, REPLACE_REASONS, type MealPlan, type MealType, type NoteInsight, type PlanItem, type Recipe, type ReplaceReason } from '../api/mealPlanApi';
 import { useBackClose } from '../app/backStack';
+import { MealIcon } from '../components/common/MealIcon';
 
 const DAY_OPTIONS = [
   { days: 1, label: 'Hôm nay' },
   { days: 3, label: '3 ngày' },
   { days: 7, label: '7 ngày' },
 ];
-const MEAL_ICON: Record<MealType, string> = { breakfast: '🌅', lunch: '☀️', snack: '🍎', dinner: '🌙' };
+// Biểu tượng cho lý do đổi món (thay emoji)
+const REASON_ICON: Record<ReplaceReason, LucideIcon> = {
+  taste: Frown, ingredient: Beef, allergy: AlertTriangle, too_heavy: Droplets,
+  too_expensive: Wallet, hard_to_cook: Clock, ate_recently: Repeat, other: PenLine,
+};
 const ROLE_LABEL: Record<PlanItem['role'], string> = {
   main: 'Món chính', rice: 'Cơm', protein: 'Món mặn', veg: 'Rau', soup: 'Canh', snack: 'Ăn nhẹ', side: 'Món kèm',
 };
@@ -199,7 +204,7 @@ export default function MealPlanPage() {
       <header className="flex items-center gap-3 rounded-3xl bg-gradient-to-br from-emerald-50 via-lime-50 to-amber-50 p-4 ring-1 ring-emerald-100">
         <Mascot pose={accepted ? 'celebrate' : 'eating'} size={76} />
         <div className="min-w-0">
-          <p className="text-xs font-bold uppercase tracking-wide text-emerald-700">Thực đơn gợi ý</p>
+          <p className="text-xs font-bold text-emerald-700">Thực đơn gợi ý</p>
           <h1 className="text-xl font-bold text-slate-900">Hôm nay ăn gì?</h1>
           <p className="text-sm text-slate-600">Bữa ăn kiểu Việt, hợp mục tiêu và khẩu vị của bạn. Mỗi bữa, mỗi ngày một món khác nhau.</p>
         </div>
@@ -299,15 +304,15 @@ export default function MealPlanPage() {
 
           <div className="grid grid-cols-3 gap-2 rounded-3xl bg-slate-900 p-4 text-white">
             <div>
-              <p className="text-xs uppercase tracking-wide text-slate-400">Năng lượng</p>
+              <p className="text-xs text-slate-400">Năng lượng</p>
               <p className="text-lg font-bold">{fmt(day.totals.calories)}<span className="text-xs font-medium text-slate-400"> / {fmt(plan.target_calories)} kcal</span></p>
             </div>
             <div>
-              <p className="text-xs uppercase tracking-wide text-slate-400">Đạm</p>
+              <p className="text-xs text-slate-400">Đạm</p>
               <p className="text-lg font-bold">{fmt(day.totals.protein_g)}<span className="text-xs font-medium text-slate-400"> / {fmt(plan.target_protein_g)} g</span></p>
             </div>
             <div>
-              <p className="text-xs uppercase tracking-wide text-slate-400">Chi phí ước tính</p>
+              <p className="text-xs text-slate-400">Chi phí ước tính</p>
               <p className="text-lg font-bold">{fmt(day.totals.price_vnd / 1000)}k<span className="text-xs font-medium text-slate-400"> đ</span></p>
             </div>
           </div>
@@ -330,7 +335,7 @@ export default function MealPlanPage() {
               <li key={meal.meal_type} className="rounded-3xl border border-slate-100 bg-white p-4 shadow-sm">
                 <div className="mb-2 flex items-center justify-between">
                   <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-                    <span aria-hidden="true">{MEAL_ICON[meal.meal_type]}</span>
+                    <MealIcon mealType={meal.meal_type} />
                     {meal.label}
                   </h2>
                   <span className="flex items-center gap-2">
@@ -427,7 +432,7 @@ export default function MealPlanPage() {
           <div className="w-full max-w-md rounded-3xl bg-white p-5 shadow-xl">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wide text-emerald-700">Đổi món</p>
+                <p className="text-xs font-bold text-emerald-700">Đổi món</p>
                 <h2 className="text-lg font-bold text-slate-900">Vì sao bạn không chọn “{asking.item.food_name}”?</h2>
                 <p className="text-sm text-slate-500">NutriSnap sẽ đề xuất món mới dựa trên phản hồi của bạn.</p>
               </div>
@@ -445,7 +450,7 @@ export default function MealPlanPage() {
                   onClick={() => setReason(opt.key)}
                   className={`flex min-h-12 items-center gap-3 rounded-2xl border px-3 text-left text-sm font-semibold ${reason === opt.key ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : 'border-slate-200 text-slate-700'}`}
                 >
-                  <span aria-hidden="true" className="text-lg">{opt.icon}</span>
+                  {(() => { const Icon = REASON_ICON[opt.key]; return <Icon aria-hidden="true" className="h-5 w-5 shrink-0 text-nutri-muted" />; })()}
                   {opt.label}
                 </button>
               ))}
@@ -504,7 +509,7 @@ function RecipePanel({ state, onRetry }: { state?: Recipe | 'loading' | 'error';
           {state.steps.map((st, i) => <li key={i}>{st}</li>)}
         </ol>
       </div>
-      {state.tip && <p className="text-xs text-emerald-800">💡 {state.tip}</p>}
+      {state.tip && <p className="flex items-start gap-1.5 text-xs text-emerald-800"><Lightbulb aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0" />{state.tip}</p>}
     </div>
   );
 }
