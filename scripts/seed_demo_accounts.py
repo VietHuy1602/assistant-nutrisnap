@@ -10,8 +10,10 @@ Tính lũy đẳng (Idempotent): Xóa sạch dữ liệu cũ của 3 tài khoả
 """
 
 import sys
-from datetime import UTC, datetime, time, timedelta
+from datetime import datetime, time, timedelta
 from pathlib import Path
+
+from src.backend.models.schema import VN_TIMEZONE  # giờ bữa ăn mẫu theo giờ Việt Nam
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -289,7 +291,7 @@ def seed_demo_data() -> dict[str, int]:
                         continue
 
                     meal_time = MEAL_TIMES.get(meal_type, time(12, 0))
-                    logged_dt = datetime.combine(log_date, meal_time, tzinfo=UTC)
+                    logged_dt = datetime.combine(log_date, meal_time, tzinfo=VN_TIMEZONE)
 
                     # Tăng khẩu phần ngày hôm qua của gym_user để calo > 3000 kcal
                     multiplier = 2.0 if is_yesterday_gym_feast else 1.0

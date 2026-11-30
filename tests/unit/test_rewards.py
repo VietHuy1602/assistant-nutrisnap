@@ -7,12 +7,37 @@ from sqlalchemy.pool import StaticPool
 from sqlmodel import Session, SQLModel, create_engine, select
 
 from src.backend.models.schema import (
-    BuddyLink, LeafTransaction, Meal, MealChecklistEntry, MealPlan, OwnedItem, RewardProfile, StreakFreezeDay, User,
+    BuddyLink,
+    LeafTransaction,
+    Meal,
+    MealChecklistEntry,
+    MealPlan,
+    OwnedItem,
+    RewardProfile,
+    StreakFreezeDay,
+    User,
 )
-from src.backend.services import challenge_service, diary_service, group_challenge_service, habit_service, rewards_service
+from src.backend.services import (
+    challenge_service,
+    diary_service,
+    group_challenge_service,
+    habit_service,
+    rewards_service,
+)
 from src.backend.services.rewards_service import (
-    balance, buy_item, claim_rewards, daily_quest_keys, equip_item, get_prizes, get_shop, get_summary, gift_leaves,
-    group_leaderboard, level_for, redeem_prize, set_leaderboard_opt_in,
+    balance,
+    buy_item,
+    claim_rewards,
+    daily_quest_keys,
+    equip_item,
+    get_prizes,
+    get_shop,
+    get_summary,
+    gift_leaves,
+    group_leaderboard,
+    level_for,
+    redeem_prize,
+    set_leaderboard_opt_in,
 )
 
 TODAY = date(2026, 11, 30)

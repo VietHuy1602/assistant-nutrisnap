@@ -23,7 +23,7 @@ Bao gồm các kịch bản kiểm thử:
 """
 
 import uuid
-from datetime import UTC, datetime, time, timedelta
+from datetime import datetime, time, timedelta
 
 import pytest
 from sqlmodel import Session, select
@@ -41,6 +41,7 @@ from src.ai.voice_modifier import (
 )
 from src.backend.models.database import engine, init_db
 from src.backend.models.schema import (
+    VN_TIMEZONE,  # giờ bữa ăn mẫu theo giờ Việt Nam
     FoodReference,
     Meal,
     MealItem,
@@ -307,10 +308,10 @@ def test_10_behavioral_patterns_loaded_into_user_profile_context():
         for i in range(7):
             d = today - timedelta(days=i)
             # Bữa trưa: Dưa leo (rất ít đạm)
-            t_lunch = datetime.combine(d, time(12, 0), tzinfo=UTC)
+            t_lunch = datetime.combine(d, time(12, 0), tzinfo=VN_TIMEZONE)
             add_test_meal(session, user.id, "Trưa", "Rau cải luộc", 150.0, t_lunch)
             # Bữa tối: Cơm trắng (ít đạm)
-            t_dinner = datetime.combine(d, time(19, 0), tzinfo=UTC)
+            t_dinner = datetime.combine(d, time(19, 0), tzinfo=VN_TIMEZONE)
             add_test_meal(session, user.id, "Tối", "Cơm trắng", 150.0, t_dinner)
 
     with Session(engine) as session:
@@ -366,7 +367,7 @@ def test_12_orchestrator_advice_addresses_user_behavior_patterns():
         # Nạp 7 ngày ăn khuya sau 21:30
         for i in range(7):
             d = today - timedelta(days=i)
-            t_night = datetime.combine(d, time(22, 15), tzinfo=UTC)
+            t_night = datetime.combine(d, time(22, 15), tzinfo=VN_TIMEZONE)
             add_test_meal(session, user.id, "Tối", "Phở gà", 350.0, t_night)
 
     with Session(engine) as session:

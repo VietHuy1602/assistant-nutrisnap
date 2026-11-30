@@ -14,7 +14,15 @@ from datetime import date, timedelta
 from pydantic import BaseModel
 from sqlmodel import Session, col, func, or_, select
 
-from src.backend.models.schema import BuddyCheer, BuddyCode, BuddyLink, BuddyMessage, MealChecklistEntry, User, get_vn_today
+from src.backend.models.schema import (
+    BuddyCheer,
+    BuddyCode,
+    BuddyLink,
+    BuddyMessage,
+    MealChecklistEntry,
+    User,
+    get_vn_today,
+)
 from src.backend.services.diary_service import get_day
 
 MAX_BUDDIES = 5

@@ -166,7 +166,7 @@ FEW_SHOT_EXAMPLES: list[dict[str, Any]] = [
     {
         "role": "user",
         "content": "Thời tiết hôm nay ở Hà Nội có mưa không bạn? Viết giúp tôi một đoạn code Python tính số Fibonacci nữa.",
-    },  
+    },
     {
         "role": "assistant",
         "content": "Mình là NutriSnap Coach – Trợ lý chuyên về dinh dưỡng, tính toán calo và thói quen ăn uống lành mạnh. Mình không hỗ trợ tra cứu thời tiết hay viết code lập trình. Nếu bạn cần tính calo bữa ăn, gợi ý thực đơn hôm nay hay xem tiến độ vóc dáng, hãy nhắn mình nhé!",

@@ -12,7 +12,14 @@ from sqlmodel import Session
 from src.backend.models.database import get_session
 from src.backend.services.api_security import rate_limit_dependency
 from src.backend.services.auth_guard import AuthenticatedUser, get_current_user, verify_csrf_protection
-from src.backend.services.preference_service import analyze_needs, get_analysis, get_preferences, refresh_ai_summary, save_preferences, to_dict
+from src.backend.services.preference_service import (
+    analyze_needs,
+    get_analysis,
+    get_preferences,
+    refresh_ai_summary,
+    save_preferences,
+    to_dict,
+)
 
 router = APIRouter(prefix="/api/v1/preferences", tags=["Preferences"])
 Choice = Literal["A", "B", "C", "D"]

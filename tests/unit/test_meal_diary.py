@@ -8,7 +8,14 @@ from sqlmodel import Session, SQLModel, create_engine
 
 from src.backend.models.schema import MealChecklistEntry, MealPlan, User
 from src.backend.services import diary_service
-from src.backend.services.diary_service import delete_today_entry, get_day, get_entry, get_month, save_today_photo, update_note
+from src.backend.services.diary_service import (
+    delete_today_entry,
+    get_day,
+    get_entry,
+    get_month,
+    save_today_photo,
+    update_note,
+)
 
 TODAY = date(2026, 11, 30)
 

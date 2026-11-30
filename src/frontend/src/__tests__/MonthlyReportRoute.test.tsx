@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { App } from '../App';
@@ -28,7 +28,8 @@ describe('Monthly report application route', () => {
     expect(await screen.findByRole('heading', { level: 1, name: /Báo cáo/ })).toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'Chọn tháng báo cáo' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Báo cáo tháng' })).toHaveAttribute('aria-current', 'page');
-    expect(get).toHaveBeenCalled();
+    // Trang gọi API trong useEffect ngay sau khi hiện tiêu đề: chờ thay vì kiểm tra tức thì
+    await waitFor(() => expect(get).toHaveBeenCalled());
   });
 
   it('redirects the old /reports address to the monthly report', async () => {

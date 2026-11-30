@@ -13,7 +13,7 @@ Bao gồm đủ 9 kịch bản kiểm thử theo đặc tả:
 9. test_zero_trust_data_isolation_monthly_report: Kiểm tra cách ly dữ liệu tuyệt đối giữa User A và User B (Zero-Trust).
 """
 
-from datetime import UTC, date, datetime, timedelta
+from datetime import date, datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
@@ -22,6 +22,7 @@ from sqlmodel import Session, select
 from src.backend.main import app
 from src.backend.models.database import engine, init_db
 from src.backend.models.schema import (
+    VN_TIMEZONE,  # giờ bữa ăn mẫu theo giờ Việt Nam
     FoodReference,
     Goal,
     Meal,
@@ -148,7 +149,7 @@ def test_streak_calculation_consecutive_and_gap_days():
         # 5 ngày liên tiếp: 2026-05-01 đến 2026-05-05
         for day_offset in range(5):
             d = base_date + timedelta(days=day_offset)
-            dt = datetime(d.year, d.month, d.day, 12, 0, tzinfo=UTC)
+            dt = datetime(d.year, d.month, d.day, 12, 0, tzinfo=VN_TIMEZONE)
             add_meal_helper(session, user.id, "lunch", "Cơm tấm sườn nướng", 250.0, dt)
 
         # Nghỉ 2 ngày (Day 6: 05-06, Day 7: 05-07)
@@ -156,7 +157,7 @@ def test_streak_calculation_consecutive_and_gap_days():
         # 3 ngày tiếp theo: 2026-05-08 đến 2026-05-10
         for day_offset in [7, 8, 9]:
             d = base_date + timedelta(days=day_offset)
-            dt = datetime(d.year, d.month, d.day, 12, 0, tzinfo=UTC)
+            dt = datetime(d.year, d.month, d.day, 12, 0, tzinfo=VN_TIMEZONE)
             add_meal_helper(session, user.id, "lunch", "Phở bò tái", 350.0, dt)
 
         ref_date = base_date + timedelta(days=9)  # 2026-05-10
@@ -194,7 +195,7 @@ def test_seven_day_challenge_progress_and_badges():
         # Tạo đủ 7 ngày liên tiếp trong cửa sổ [2026-06-01, 2026-06-07]
         for offset in range(7):
             d = ref_date - timedelta(days=offset)
-            dt = datetime(d.year, d.month, d.day, 8, 0, tzinfo=UTC)
+            dt = datetime(d.year, d.month, d.day, 8, 0, tzinfo=VN_TIMEZONE)
             add_meal_helper(session, user.id, "breakfast", "Bánh mì ốp la", 180.0, dt)
 
         status_7 = get_seven_day_challenge_status(session, user.id, reference_date=ref_date)
@@ -254,7 +255,7 @@ def test_back_on_track_mode_no_calorie_penalty():
         session.commit()
 
         # Kịch bản A: Hôm qua ăn vượt TDEE (nạp 3000 kcal > user_tdee)
-        dt_yesterday = datetime(yesterday.year, yesterday.month, yesterday.day, 19, 0, tzinfo=UTC)
+        dt_yesterday = datetime(yesterday.year, yesterday.month, yesterday.day, 19, 0, tzinfo=VN_TIMEZONE)
         # Thêm 4 phần cơm tấm sườn nướng (~600 kcal mỗi phần -> > 2400 kcal)
         for _ in range(5):
             add_meal_helper(session, user.id, "dinner", "Cơm tấm sườn nướng", 300.0, dt_yesterday)
@@ -274,7 +275,7 @@ def test_back_on_track_mode_no_calorie_penalty():
 
         # Ghi 2 ngày trước (2026-07-08), nhưng bỏ lỡ hôm qua (2026-07-09)
         two_days_ago = today - timedelta(days=2)
-        dt_2days = datetime(two_days_ago.year, two_days_ago.month, two_days_ago.day, 12, 0, tzinfo=UTC)
+        dt_2days = datetime(two_days_ago.year, two_days_ago.month, two_days_ago.day, 12, 0, tzinfo=VN_TIMEZONE)
         add_meal_helper(session, user.id, "lunch", "Phở bò tái", 350.0, dt_2days)
 
         res_missed = evaluate_back_on_track_mode(session, user.id, reference_date=today)
@@ -317,8 +318,8 @@ def test_monthly_report_logging_and_nutrition_aggregation():
 
         for i in range(10):
             d = ref_date - timedelta(days=i * 2)
-            dt_morning = datetime(d.year, d.month, d.day, 7, 30, tzinfo=UTC)
-            dt_noon = datetime(d.year, d.month, d.day, 12, 15, tzinfo=UTC)
+            dt_morning = datetime(d.year, d.month, d.day, 7, 30, tzinfo=VN_TIMEZONE)
+            dt_noon = datetime(d.year, d.month, d.day, 12, 15, tzinfo=VN_TIMEZONE)
             add_meal_helper(session, user.id, "breakfast", "Bánh mì ốp la", 180.0, dt_morning)
             add_meal_helper(session, user.id, "lunch", "Phở bò tái", 350.0, dt_noon)
 
@@ -418,9 +419,9 @@ def test_monthly_report_strengths_extraction():
         # Lượng calo nạp khoảng ~ target_tdee (+/- 15%)
         for i in range(6):
             d = ref_date - timedelta(days=5 - i)
-            dt_bf = datetime(d.year, d.month, d.day, 7, 0, tzinfo=UTC)
-            dt_lu = datetime(d.year, d.month, d.day, 12, 0, tzinfo=UTC)
-            dt_di = datetime(d.year, d.month, d.day, 18, 30, tzinfo=UTC)
+            dt_bf = datetime(d.year, d.month, d.day, 7, 0, tzinfo=VN_TIMEZONE)
+            dt_lu = datetime(d.year, d.month, d.day, 12, 0, tzinfo=VN_TIMEZONE)
+            dt_di = datetime(d.year, d.month, d.day, 18, 30, tzinfo=VN_TIMEZONE)
 
             add_meal_helper(session, active_user.id, "breakfast", "Bánh mì ốp la", 200.0, dt_bf)
             add_meal_helper(session, active_user.id, "lunch", "Cơm tấm sườn nướng", 300.0, dt_lu)
@@ -534,7 +535,7 @@ def test_zero_trust_data_isolation_monthly_report():
         today = get_vn_today()
         for i in range(5):
             d = today - timedelta(days=i)
-            dt = datetime(d.year, d.month, d.day, 12, 0, tzinfo=UTC)
+            dt = datetime(d.year, d.month, d.day, 12, 0, tzinfo=VN_TIMEZONE)
             add_meal_helper(session, user_a.id, "lunch", "Cơm tấm sườn nướng", 250.0, dt)
             session.add(WeightLog(user_id=user_a.id, weight_kg=75.0 - i * 0.2, logged_date=d))
         session.commit()

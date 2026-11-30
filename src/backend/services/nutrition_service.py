@@ -23,6 +23,7 @@ from src.backend.models.schema import (
     MealItem,
     get_vn_today,
     utc_now,
+    vn_date_of,
 )
 from src.backend.services.validators import validate_portion_gram
 
@@ -473,9 +474,9 @@ def get_daily_dashboard_data(
 
     meals_for_day: list[Meal] = []
     for m in all_user_meals:
-        meal_date = m.logged_at.date() if hasattr(m.logged_at, "date") else str(m.logged_at)[:10]
+        # Ngày theo giờ Việt Nam (logged_at lưu UTC)
         query_date_str = query_date.isoformat() if hasattr(query_date, "isoformat") else str(query_date)
-        if str(meal_date) == query_date_str:
+        if vn_date_of(m.logged_at).isoformat() == query_date_str:
             meals_for_day.append(m)
 
     # 3. Tổng hợp chi tiết dinh dưỡng từng bữa ăn

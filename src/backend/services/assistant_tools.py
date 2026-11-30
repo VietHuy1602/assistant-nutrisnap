@@ -39,6 +39,7 @@ from src.backend.models.schema import (
     WeightLog,
     get_vn_today,
     utc_now,
+    vn_date_of,
 )
 from src.backend.schemas.assistant_tools import (
     GetDailyNutritionArgs,
@@ -1066,9 +1067,7 @@ def exec_get_progress_summary(
 
     for meal in all_user_meals:
         m_date = (
-            meal.logged_at.date()
-            if hasattr(meal.logged_at, "date")
-            else date.fromisoformat(str(meal.logged_at)[:10])
+            vn_date_of(meal.logged_at)
         )
         if start_date <= m_date <= today:
             unique_dates.add(m_date)

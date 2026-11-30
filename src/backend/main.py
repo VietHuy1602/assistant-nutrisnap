@@ -22,21 +22,21 @@ from src.ai.config import is_live_ai_available
 from src.backend.core.config import settings
 from src.backend.models.database import get_session, init_db
 from src.backend.routers.admin_router import router as admin_router
-from src.backend.routers.meal_plan_router import router as meal_plan_router
-from src.backend.routers.preference_router import router as preference_router
 from src.backend.routers.analytics_router import router as analytics_router
 from src.backend.routers.assistant_router import router as assistant_router
-from src.backend.routers.chat import router as chat_router
 from src.backend.routers.auth_goal_router import router as auth_goal_router
-from src.backend.routers.meal_router import router as meal_router
-from src.backend.routers.diary_router import router as diary_router
-from src.backend.routers.challenge_router import router as challenge_router
 from src.backend.routers.buddy_router import router as buddy_router
+from src.backend.routers.challenge_router import router as challenge_router
+from src.backend.routers.chat import router as chat_router
 from src.backend.routers.coach_router import router as coach_router
-from src.backend.routers.journey_router import router as journey_router
+from src.backend.routers.diary_router import router as diary_router
 from src.backend.routers.health_router import router as health_router
-from src.backend.routers.rewards_router import router as rewards_router
+from src.backend.routers.journey_router import router as journey_router
+from src.backend.routers.meal_plan_router import router as meal_plan_router
+from src.backend.routers.meal_router import router as meal_router
+from src.backend.routers.preference_router import router as preference_router
 from src.backend.routers.report_router import router as report_router
+from src.backend.routers.rewards_router import router as rewards_router
 from src.backend.schemas.api_contract import (
     RESPONSIBLE_NUTRITION_DISCLAIMER,
     HealthCheckResponse,
@@ -59,8 +59,6 @@ from src.backend.services.auth_guard import (
     verify_csrf_protection,
 )
 from src.backend.services.nutrition_service import get_daily_dashboard_data
-
-
 
 logger = logging.getLogger("nutrisnap.api")
 

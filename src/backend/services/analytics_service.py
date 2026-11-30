@@ -9,7 +9,7 @@ Tuân thủ chuẩn y khoa và nguyên tắc Zero-Hallucination:
 5. Bảo mật Zero-Trust: Chỉ truy vấn dữ liệu của authenticated_user_id.
 """
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any
 
 from sqlmodel import Session, select
@@ -20,6 +20,8 @@ from src.backend.models.schema import (
     Meal,
     MealItem,
     get_vn_today,
+    to_vn,
+    vn_date_of,
 )
 from src.backend.services.nutrition_service import (
     DISCLAIMER_TEXT,
@@ -185,9 +187,7 @@ def analyze_user_patterns(
     meals_by_date: dict[date, list[Meal]] = {}
     for m in all_meals:
         m_date = (
-            m.logged_at.date()
-            if hasattr(m.logged_at, "date")
-            else date.fromisoformat(str(m.logged_at)[:10])
+            vn_date_of(m.logged_at)
         )
         if start_date <= m_date <= end_date:
             meals_by_date.setdefault(m_date, []).append(m)
@@ -230,7 +230,7 @@ def analyze_user_patterns(
                 has_breakfast = True
 
             # Kiểm tra ăn khuya (sau 21:00)
-            m_hour = m.logged_at.hour if hasattr(m.logged_at, "hour") else 12
+            m_hour = to_vn(m.logged_at).hour if isinstance(m.logged_at, datetime) else 12  # giờ Việt Nam
             if m_hour >= 21:
                 has_late_night = True
 

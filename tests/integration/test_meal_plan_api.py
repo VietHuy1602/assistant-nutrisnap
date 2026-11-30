@@ -18,6 +18,8 @@ ORIGIN = {"Origin": "http://localhost:5173"}
 FOODS = [
     ("Cơm trắng", 130, 2.7, 28, 0.3), ("Phở bò tái", 115, 8.5, 14, 2.8), ("Bún bò Huế", 135, 8, 15, 4), ("Bánh mì thịt nướng", 230, 10, 30, 8),
     ("Xôi gà", 180, 7, 30, 4), ("Cháo cá", 120, 7, 15, 3), ("Hủ tiếu mực", 120, 8, 16, 3),
+    # thêm món một đĩa để bữa trưa dạng "món một đĩa" luôn có món khác để đổi
+    ("Cơm tấm sườn nướng", 245, 14.5, 25, 9.8), ("Bún chả", 180, 10, 20, 7), ("Mì Quảng", 150, 8, 20, 4),
     ("Ức gà luộc", 165, 31, 0, 3.6), ("Thịt heo luộc", 240, 27, 0, 14), ("Bò xào cần tây", 175, 20, 4, 9), ("Cá lóc kho tộ", 145, 20, 3, 6),
     ("Tôm hấp", 100, 21, 0, 1.5), ("Đậu hũ sốt cà chua", 110, 9, 6, 6), ("Cá basa hấp gừng", 120, 18, 1, 5),
     ("Rau muống xào tỏi", 85, 3, 8, 5), ("Bông cải xanh hấp", 35, 3, 7, 0.4), ("Rau cải luộc", 25, 2, 4, 0.3), ("Su su xào tỏi", 60, 1, 7, 3),
@@ -52,7 +54,9 @@ def client_fixture(db: Session):
 
 def _login(client: TestClient, db: Session) -> User:
     u = User(username="plan_user", email="plan@example.com", password_hash=hash_password("ValidPassword123!"), created_at=utc_now())
-    db.add(u); db.commit(); db.refresh(u)
+    db.add(u)
+    db.commit()
+    db.refresh(u)
     db.add(Goal(user_id=u.id, target_weight=60, tdee_calories=2100, target_calories=1800, target_protein_g=110, goal_type="lose_weight", daily_budget_vnd=0))
     db.commit()
     token, _ = create_access_token(subject=str(u.id), extra_claims={"username": u.username})
@@ -139,7 +143,8 @@ def test_recipe_is_cached(client: TestClient, db: Session, monkeypatch):
 def test_regenerate_one_day_keeps_other_days(client: TestClient, db: Session):
     _login(client, db)
     plan = client.post("/api/v1/meal-plan/generate", json={"days": 3}, headers=ORIGIN).json()
-    ids = lambda d: [i["food_id"] for m in d["meals"] for i in m["items"]]
+    def ids(d):
+        return [i["food_id"] for m in d["meals"] for i in m["items"]]
     res = client.post("/api/v1/meal-plan/regenerate-days", json={"plan": plan, "day_indexes": [1]}, headers=ORIGIN)
     assert res.status_code == 200
     new = res.json()
@@ -148,3 +153,24 @@ def test_regenerate_one_day_keeps_other_days(client: TestClient, db: Session):
     assert ids(new["plan"][1]) != ids(plan["plan"][1])
     bad = client.post("/api/v1/meal-plan/regenerate-days", json={"plan": plan, "day_indexes": [5]}, headers=ORIGIN)
     assert bad.status_code == 422
+
+
+def test_replace_still_changes_dish_when_no_new_dish_left(client: TestClient, db: Session):
+    """Mọi món cùng loại đều đã có trong tuần: Đổi món vẫn phải đổi (cho phép món đã xuất hiện), không trả lại món cũ."""
+    from src.backend.services.meal_plan_service import Planner
+
+    user = _login(client, db)
+    plan = client.post("/api/v1/meal-plan/generate", json={"days": 1}, headers=ORIGIN).json()
+    lunch = next(m for m in plan["plan"][0]["meals"] if m["meal_type"] == "lunch")
+    target = next(i for i in lunch["items"] if i["role"] != "rice")  # bữa trưa có thể là cơm + món mặn hoặc món một đĩa
+    pool_role = {"main": "one_plate", "protein": "protein", "veg": "veg", "soup": "soup", "side": "snack"}[target["role"]]
+    # Thêm một ngày chứa toàn bộ món cùng loại để không còn món "mới" nào
+    pool = Planner(db, user.id).pools[pool_role]
+    plan["plan"].append({"date": "2099-01-01", "meals": [{"meal_type": "lunch", "items": [
+        {"food_id": f.id, "food_name": f.food_name, "role": target["role"]} for f in pool]}]})
+    res = client.post("/api/v1/meal-plan/replace", headers=ORIGIN,
+                      json={"plan": plan, "day_index": 0, "meal_type": "lunch", "food_id": target["food_id"], "reason": "ate_recently"})
+    assert res.status_code == 200
+    new_lunch = next(m for m in res.json()["plan"][0]["meals"] if m["meal_type"] == "lunch")
+    ids = [i["food_id"] for i in new_lunch["items"]]
+    assert target["food_id"] not in ids and len(ids) == len(set(ids))

@@ -8,14 +8,14 @@ from http.cookies import SimpleCookie
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.pool import StaticPool
-from sqlmodel import SQLModel, Session, create_engine
+from sqlmodel import Session, SQLModel, create_engine
 
-from src.backend.core.config import settings, Settings
+from src.backend.core.config import Settings, settings
 from src.backend.main import app
 from src.backend.models.database import get_session
 from src.backend.models.schema import User
-from src.backend.services.auth_service import hash_password
 from src.backend.services.api_security import reset_rate_limiter
+from src.backend.services.auth_service import hash_password
 
 
 @pytest.fixture

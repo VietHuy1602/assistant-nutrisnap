@@ -392,7 +392,7 @@ def log_weight_endpoint(
             logged_date=target_date,
         )
     except ValueError as exc:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     return WeightLogResponse(
         id=weight_entry.id or 1,
         user_id=current_user.id,
