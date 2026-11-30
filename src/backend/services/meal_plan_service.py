@@ -14,15 +14,14 @@ Nguyên tắc:
 
 from __future__ import annotations
 
+import json
 import random
 import unicodedata
 from collections import Counter
 from datetime import date, timedelta
 from typing import Any
 
-from sqlmodel import Session, col, select
-
-import json
+from sqlmodel import Session, select
 
 from src.backend.models.schema import FoodDislike, FoodReference, Goal, Meal, MealItem, MealPlan
 
@@ -238,10 +237,11 @@ class Planner:
         return s
 
     def _pick(self, role: str, exclude: set[int] = frozenset(), avoid_groups: set[str] = frozenset(),
-              accept=None) -> FoodReference | None:
-        """Chọn món chưa dùng trong tuần. Cơm trắng là món nền nên được lặp lại."""
+              accept=None, allow_repeat: bool = False) -> FoodReference | None:
+        """Chọn món chưa dùng trong tuần. Cơm trắng là món nền nên được lặp lại.
+        allow_repeat: hết món mới thì cho chọn món đã có trong tuần (dùng khi người dùng bấm Đổi món)."""
         base = [f for f in self.pools[role] if f.id not in exclude and (accept is None or accept(f))]
-        fresh = base if role == "rice" else [f for f in base if not self.used[f.id] and f.id not in self.recent]
+        fresh = base if role == "rice" or allow_repeat else [f for f in base if not self.used[f.id] and f.id not in self.recent]
         pool = [f for f in fresh if role != "protein" or protein_group(f) not in avoid_groups] or fresh
         if not pool and role in ("snack",):
             pool = [f for f in base if not self.used[f.id]]  # món phụ ít lựa chọn: cho phép trùng tuần trước
@@ -308,9 +308,11 @@ class Planner:
         fixed = 0.0
         small = kcal < 550
         if veg:
-            items.append(_item(veg, 120 if small else 150, "veg")); fixed += items[-1]["calories"]
+            items.append(_item(veg, 120 if small else 150, "veg"))
+            fixed += items[-1]["calories"]
         if soup:
-            items.append(_item(soup, 200 if small else 250, "soup")); fixed += items[-1]["calories"]
+            items.append(_item(soup, 200 if small else 250, "soup"))
+            fixed += items[-1]["calories"]
         rest = max(kcal - fixed, kcal * 0.5)
         if prot:
             cap = max(prot.default_serving_g, 100) * 1.6
@@ -524,6 +526,10 @@ def replace_item(session: Session, user_id: int, plan: dict[str, Any], day_index
         accept = lambda f: protein_group(f) != avoid_group  # noqa: E731
 
     new = pl._pick(pool_role, {food_id}, avoid, accept) or pl._pick(pool_role, {food_id}, avoid)
+    if not new:
+        # Hết món mới cùng loại: cho phép món đã xuất hiện trong tuần, nhưng không trùng món đang có trong bữa này
+        in_meal = {it["food_id"] for it in meal["items"]} | {food_id}
+        new = pl._pick(pool_role, in_meal, avoid, accept, allow_repeat=True) or pl._pick(pool_role, in_meal, avoid, allow_repeat=True)
     if not new:
         plan["replace_message"] = "Chưa tìm được món khác phù hợp cho bữa này."
         return plan
