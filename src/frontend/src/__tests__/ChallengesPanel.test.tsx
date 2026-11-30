@@ -1,0 +1,27 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, render, screen } from '@testing-library/react';
+import { ChallengesPanel } from '../components/challenge/ChallengesPanel';
+import { challengeApi } from '../api/challengeApi';
+
+describe('ChallengesPanel', () => {
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  it('shows progress for each challenge and earned badges', async () => {
+    vi.spyOn(challengeApi, 'list').mockResolvedValue({
+      today: '2026-11-30', badges_earned: 1,
+      challenges: [
+        { id: 'breakfast7', title: 'Bữa sáng đều đặn', description: '7 ngày', icon: '🌅', progress: 7, target: 7, completed: true, badge_earned_on: '2026-11-28' },
+        { id: 'collector50', title: 'Nhà sưu tầm món ngon', description: '50 món', icon: '📸', progress: 16, target: 50, completed: false, badge_earned_on: null },
+      ],
+    });
+    render(<ChallengesPanel />);
+    expect(await screen.findByText('Đã đạt 1/2 huy hiệu. Hoàn thành bằng cách chụp món theo thực đơn.')).toBeInTheDocument();
+    expect(screen.getByText('16/50')).toBeInTheDocument();
+    expect(screen.getByText('Đạt ✓')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Huy hiệu Bữa sáng đều đặn, đạt ngày 28/11/2026' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Huy hiệu Nhà sưu tầm món ngon, chưa đạt' })).toBeInTheDocument();
+  });
+});

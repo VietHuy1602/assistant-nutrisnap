@@ -12,6 +12,7 @@ import { HabitCalendar } from '../components/HabitCalendar';
 import { HabitStreakBadge } from '../components/habit/HabitStreakBadge';
 import { HabitMilestone } from '../components/habit/HabitMilestone';
 import { BackOnTrackBanner } from '../components/habit/BackOnTrackBanner';
+import { ChallengesPanel } from '../components/challenge/ChallengesPanel';
 import { currentMonthKey, todayDateKey, parseMonthKey } from '../utils/month';
 import type { CalendarMonth } from '../types/habit';
 
@@ -58,6 +59,8 @@ export const HabitPage: React.FC = () => {
           <BackOnTrackBanner backOnTrack={habitStatus.backOnTrack} />
         </div>
       )}
+
+      <ChallengesPanel />
 
       {/* Empty State Banner (nếu chưa có bất kỳ bữa ăn nào) */}
       {isCompletelyEmpty && (
