@@ -17,7 +17,7 @@ const SCREEN_TITLES: Record<string, string> = {
   '/admin': 'Quản trị',
   '/shopping': 'Đi chợ',
   '/journey': 'Hành trình',
-  '/health': 'Kết nối sức khỏe',
+  '/health': 'Sức khỏe',
 };
 const PARENT_PATH: Record<string, string> = {
   '/weekly-recap': '/capture',
@@ -72,10 +72,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenChat }) => {
 
   return (
     <header className="sticky top-0 z-30 bg-white border-b border-slate-200/80 shadow-xs">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 flex flex-wrap items-center justify-between gap-3 py-3 lg:flex-nowrap lg:py-0">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 flex flex-nowrap items-center justify-between gap-3 py-3 lg:py-0">
         {/* Di động: tên màn hình (kèm nút quay lại ở trang con) thay cho logo */}
         {screenTitle && (
-          <div className="flex min-w-0 items-center gap-1 lg:hidden">
+          <div className="flex min-w-0 flex-1 items-center gap-1 lg:hidden">
             {parentPath ? (
               <button
                 type="button"
@@ -102,10 +102,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenChat }) => {
             aria-hidden="true"
             width={52}
             height={52}
-            className="h-[52px] w-[52px] shrink-0 -rotate-6 object-contain drop-shadow-md"
+            className="h-11 w-11 shrink-0 -rotate-6 object-contain drop-shadow-md lg:h-[52px] lg:w-[52px]"
           />
           <div>
-            <span className="text-xl font-bold tracking-tight text-slate-900">
+            <span className="whitespace-nowrap text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
               Nutri<span className="text-nutri-primary">Snap</span>
             </span>
             <span className="hidden sm:inline-block ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-emerald-100 text-nutri-primary">
@@ -116,9 +116,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenChat }) => {
 
         <div className="flex shrink-0 items-center gap-2 lg:hidden">
           <button type="button" onClick={onOpenChat} aria-label="Mở trợ lý ảo AI" aria-haspopup="dialog" aria-controls="assistant-title"
-            className="relative flex min-h-12 items-center gap-1.5 rounded-full bg-nutri-primary hover:bg-nutri-dark pl-3 pr-4 text-sm font-bold text-white shadow-md shadow-emerald-600/30 transition-transform hover:scale-[1.03] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus focus-visible:ring-offset-2 motion-reduce:transition-none">
+            className={`relative flex min-h-12 min-w-12 items-center justify-center gap-1.5 rounded-full bg-nutri-primary hover:bg-nutri-dark ${screenTitle ? 'px-3' : 'pl-3 pr-4'} text-sm font-bold text-white shadow-md shadow-emerald-600/30 transition-transform hover:scale-[1.03] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus focus-visible:ring-offset-2 motion-reduce:transition-none`}>
             <Sparkles aria-hidden="true" className="h-5 w-5" />
-            <span aria-hidden="true">AI Coach</span>
+            {/* Ở màn con, thanh trên hiện tên màn hình: chỉ giữ icon để tên không bị cắt (vẫn có aria-label) */}
+            <span aria-hidden="true" className={screenTitle ? 'hidden' : ''}>AI Coach</span>
             <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-white bg-lime-300" />
           </button>
           <MobileAccountMenu username={user?.username} isAdmin={Boolean(user?.is_admin)} onLogout={handleLogout} />

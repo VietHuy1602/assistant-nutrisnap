@@ -93,6 +93,8 @@ export const HealthConnectPage: React.FC = () => {
 
       {notice && <Notice kind={notice.kind}>{notice.text}</Notice>}
 
+      {availability === null && <p className="py-4 text-center text-sm text-slate-500">Đang kiểm tra Health Connect…</p>}
+
       {availability === 'unsupported' && (
         <Notice kind="info">Health Connect chỉ có trên ứng dụng NutriSnap cho Android. Mở app trên điện thoại để kết nối.</Notice>
       )}
