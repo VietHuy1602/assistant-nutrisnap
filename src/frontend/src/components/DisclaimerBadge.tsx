@@ -12,7 +12,7 @@ export const DisclaimerBadge: React.FC<DisclaimerBadgeProps> = ({
 }) => {
   return (
     <div
-      className={`flex items-center gap-2 text-xs text-slate-500 bg-slate-100/80 px-3 py-1.5 rounded-lg border border-slate-200/60 ${className}`}
+      className={`flex items-center gap-2 text-xs text-slate-500 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200/60 ${className}`}
     >
       <Info className="w-3.5 h-3.5 text-slate-400 shrink-0" />
       <span>{text}</span>
