@@ -31,7 +31,7 @@ from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 from sqlmodel import Session, select  # noqa: E402
 
 from src.backend.models.database import engine, init_db  # noqa: E402
-from src.backend.models.schema import MealChecklistEntry, MealPlan, User, UserPreference, WeightLog, get_vn_today, utc_now  # noqa: E402
+from src.backend.models.schema import BuddyLink, MealChecklistEntry, MealPlan, User, UserPreference, WeightLog, get_vn_today, utc_now  # noqa: E402
 from src.backend.services.auth_service import hash_password  # noqa: E402
 from src.backend.services.goal_service import GoalPlanInput, save_or_update_user_goal  # noqa: E402
 from src.backend.services.meal_plan_service import generate_plan  # noqa: E402
@@ -41,6 +41,9 @@ from src.backend.services.preference_service import _rule_extract, _rule_summary
 USERNAME = "tester"
 EMAIL = "tester@nutrisnap.vn"
 PASSWORD = "NutriSnap123"
+# Tài khoản thứ 2 đã kết nối "bạn đồng hành" với tài khoản test
+BUDDY_USERNAME = "lan_test"
+BUDDY_EMAIL = "lan@nutrisnap.vn"
 PAST_DAYS = 45
 FUTURE_DAYS = 2
 
@@ -48,7 +51,7 @@ MEAL_LABEL_DB = {"breakfast": "Sáng", "lunch": "Trưa", "snack": "Phụ", "dinn
 MEAL_LABEL_VI = {"breakfast": "Bữa sáng", "lunch": "Bữa trưa", "snack": "Bữa phụ", "dinner": "Bữa tối"}
 MEAL_TIME = {"breakfast": time(0, 30), "lunch": time(5, 15), "snack": time(8, 30), "dinner": time(12, 0)}  # UTC (= 7:30/12:15/15:30/19:00 VN)
 NOTES = [
-    "Ăn hết, vừa miệng", "Hơi mặn", "Chỉ ăn được một nửa", "Thêm nhiều rau", "Ngon, sẽ ăn lại",
+    "Ăn hết, vừa miệng", "Thêm chút nước chấm", "Chỉ ăn được một nửa", "Thêm nhiều rau", "Ngon, sẽ ăn lại",
     "Ăn ở quán gần công ty", "Tự nấu ở nhà", "Hơi nhiều dầu mỡ", "Ít cơm hơn bình thường", "No lâu",
 ]
 PLATE_COLORS = ["#f59e0b", "#10b981", "#0ea5e9", "#f43f5e", "#8b5cf6", "#84cc16", "#ec4899"]
@@ -80,12 +83,56 @@ def make_photo(dish: str, meal: str, day: str, seed: int) -> bytes:
     return buf.getvalue()
 
 
+SWEET_WORDS = ("sinh tố", "chè", "sữa", "nước", "trái", "bánh flan", "kem", "trà")
+
+
+def note_for(food_id: int, food_name: str, rnd: random.Random) -> str | None:
+    """Ghi chú lặp lại theo món để mục "NutriSnap hiểu bạn" có dữ liệu (chê mặn / ăn không hết / khen ngon)."""
+    name = food_name.lower()
+    if name.startswith("cơm trắng"):
+        return None
+    sweet = any(w in name for w in SWEET_WORDS)
+    fixed = {0: "Hơi ngọt" if sweet else "Hơi mặn", 1: "Ngon, sẽ ăn lại", 2: "Chỉ ăn được một nửa"}
+    if food_id % 9 in fixed:
+        return fixed[food_id % 9]
+    return rnd.choice(NOTES[:1] + NOTES[2:]) if rnd.random() < 0.5 else None
+
+
+def seed_buddy(session: Session, tester_id: int, today) -> None:
+    buddy = User(username=BUDDY_USERNAME, email=BUDDY_EMAIL, password_hash=hash_password(PASSWORD), full_name="Lan", created_at=utc_now())
+    session.add(buddy)
+    session.flush()
+    bid = buddy.id
+    assert bid is not None
+    save_or_update_user_goal(
+        session=session, authenticated_user_id=bid,
+        plan_input=GoalPlanInput(gender="female", age=23, height_cm=158.0, current_weight_kg=55.0, target_weight_kg=55.0,
+                                 goal_type="maintain", weekly_pace_kg=0.0, activity_level="light", daily_budget_vnd=60000),
+    )
+    start = today - timedelta(days=6)
+    plan = generate_plan(session, bid, start, 7, seed=999)
+    session.add(MealPlan(user_id=bid, start_date=start.isoformat(), days=7, plan_json=json.dumps(plan, ensure_ascii=False)))
+    for i, day in enumerate(plan["plan"]):
+        if i in (2,):
+            continue
+        d = start + timedelta(days=i)
+        for meal in day["meals"]:
+            if d == today and meal["meal_type"] not in ("breakfast", "lunch"):
+                continue
+            for item in meal["items"]:
+                session.add(MealChecklistEntry(user_id=bid, entry_date=d, meal_type=meal["meal_type"], food_id=item["food_id"],
+                                               food_name=item["food_name"], photo=make_photo(item["food_name"], meal["meal_type"], d.strftime("%d/%m/%Y"), i)))
+    low, high = sorted((tester_id, bid))
+    session.add(BuddyLink(user_low_id=low, user_high_id=high))
+    session.commit()
+
+
 def main() -> None:
     init_db()
     today = get_vn_today()
     rnd = random.Random(2026)
     with Session(engine) as session:
-        for old in session.exec(select(User).where((User.username == USERNAME) | (User.email == EMAIL))).all():
+        for old in session.exec(select(User).where(User.username.in_([USERNAME, BUDDY_USERNAME]) | User.email.in_([EMAIL, BUDDY_EMAIL]))).all():
             session.delete(old)
         session.commit()
 
@@ -162,13 +209,15 @@ def main() -> None:
                         continue  # ngày chụp thiếu vài món
                     session.add(MealChecklistEntry(
                         user_id=uid, entry_date=day, meal_type=mt, food_id=item["food_id"], food_name=item["food_name"],
-                        note=rnd.choice(NOTES) if rnd.random() < 0.6 else None,
+                        note=note_for(item["food_id"], item["food_name"], rnd),
                         photo=make_photo(item["food_name"], mt, day.strftime("%d/%m/%Y"), offset * 10 + k + len(mt)),
                         photo_content_type="image/jpeg",
                         created_at=datetime.combine(day, MEAL_TIME[mt], tzinfo=UTC) + timedelta(minutes=k * 2),
                     ))
                     photos += 1
             session.commit()
+
+        seed_buddy(session, uid, today)
 
     print("=" * 60)
     print("Đã nạp tài khoản test:")
@@ -177,6 +226,7 @@ def main() -> None:
     print(f"  {PAST_DAYS} ngày dữ liệu · {block} thực đơn đã đồng ý (tới {end.strftime('%d/%m')})")
     print(f"  {meals_logged} bữa ăn có calo · {photos} ảnh món kèm ghi chú")
     print("  Hôm nay: đã chụp các món bữa sáng, còn trưa/phụ/tối để tự chụp thử")
+    print(f"  Bạn đồng hành đã kết nối: {BUDDY_EMAIL} (mật khẩu như trên)")
     print("=" * 60)
 
 
