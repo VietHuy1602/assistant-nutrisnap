@@ -1,14 +1,17 @@
 /**
  * src/frontend/src/components/buddy/BuddyPanel.tsx
- * Bạn đồng hành: chia sẻ mã mời, nhập mã của bạn bè, xem số món đã tick hôm nay của nhau.
+ * Bạn đồng hành (trang Bạn bè): chia sẻ mã mời, nhập mã của bạn bè, xem số món đã tick hôm nay của nhau,
+ * nhắn tin, cổ vũ / tặng Lá và hủy kết nối.
  * Chỉ hiển thị tên và số món – không có ảnh, ghi chú, calo hay cân nặng.
  */
 
 import React, { useEffect, useState } from 'react';
-import { Copy, RefreshCw, Users, UserMinus, Heart } from 'lucide-react';
-import { buddyApi, type BuddiesResponse, type Buddy } from '../../api/buddyApi';
+import { Link } from 'react-router-dom';
+import { Copy, RefreshCw, Users, UserMinus, Heart, MessageCircle } from 'lucide-react';
+import { BUDDY_UNREAD_EVENT, buddyApi, type BuddiesResponse, type Buddy } from '../../api/buddyApi';
 import { normalizeAxiosError } from '../../utils/apiError';
 import { Sheet } from '../ui/kit';
+import { rewardsApi } from '../../api/rewardsApi';
 import { isNativeApp } from '../../export/saveNativeFile';
 import { useBackClose } from '../../app/backStack';
 
@@ -78,7 +81,10 @@ export const BuddyPanel: React.FC = () => {
               {data.unread_cheers > 0 ? `${data.unread_cheers} lời cổ vũ mới` : 'Lời cổ vũ gần đây'}
             </p>
             {data.unread_cheers > 0 && (
-              <button type="button" onClick={() => void run(async () => setData(await buddyApi.markCheersRead()))} className={`min-h-12 rounded-full px-3 text-sm font-semibold text-nutri-primary ${focus}`}>
+              <button type="button" onClick={() => void run(async () => {
+                setData(await buddyApi.markCheersRead());
+                window.dispatchEvent(new Event(BUDDY_UNREAD_EVENT));
+              })} className={`min-h-12 rounded-full px-3 text-sm font-semibold text-nutri-primary ${focus}`}>
                 Đã xem
               </button>
             )}
@@ -151,32 +157,50 @@ export const BuddyPanel: React.FC = () => {
           {data.buddies.map((b) => {
             const pct = b.today_total ? Math.round((b.today_done / b.today_total) * 100) : 0;
             return (
-              <li key={b.link_id} className="flex items-center gap-3 rounded-2xl border border-slate-200 p-3">
-                <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-nutri-selected text-sm font-bold text-nutri-primary ring-1 ring-nutri-border">
-                  {b.name.charAt(0).toUpperCase()}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-slate-900">{b.name}</p>
-                  <p className="text-xs text-slate-500">
-                    {b.today_total ? `Hôm nay ${b.today_done}/${b.today_total} món` : 'Hôm nay chưa có thực đơn'} · {b.days_active_7}/7 ngày tuần này
-                  </p>
-                  <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
-                    <div className="h-full rounded-full bg-nutri-primary" style={{ width: `${pct}%` }} />
+              <li key={b.link_id} className="rounded-2xl border border-slate-200 p-3">
+                <div className="flex items-center gap-3">
+                  <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-nutri-selected text-sm font-bold text-nutri-primary ring-1 ring-nutri-border">
+                    {b.name.charAt(0).toUpperCase()}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold text-slate-900">
+                      {b.name}
+                      {b.level_name && <span className="ml-2 rounded-full bg-nutri-selected px-2 py-0.5 text-xs font-medium text-nutri-primary">{b.level_name}</span>}
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      {b.today_total ? `Hôm nay ${b.today_done}/${b.today_total} món` : 'Hôm nay chưa có thực đơn'} · {b.days_active_7}/7 ngày tuần này
+                    </p>
+                    <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
+                      <div className="h-full rounded-full bg-nutri-primary" style={{ width: `${pct}%` }} />
+                    </div>
                   </div>
+                  <button type="button" onClick={() => setConfirmRemove(b)} aria-label={`Hủy kết nối ${b.name}`} className={`grid h-12 w-12 shrink-0 place-items-center rounded-full text-slate-400 hover:bg-rose-50 hover:text-rose-600 ${focus}`}>
+                    <UserMinus className="h-4 w-4" aria-hidden="true" />
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setCheering(b)}
-                  disabled={b.cheered_today}
-                  aria-label={b.cheered_today ? `Đã cổ vũ ${b.name} hôm nay` : `Cổ vũ ${b.name}`}
-                  className={`inline-flex min-h-12 shrink-0 items-center gap-1 rounded-full px-3 text-sm font-semibold text-nutri-primary hover:bg-nutri-selected disabled:text-slate-400 disabled:hover:bg-transparent ${focus}`}
-                >
-                  <Heart className="h-4 w-4" aria-hidden="true" fill={b.cheered_today ? 'currentColor' : 'none'} />
-                  {b.cheered_today ? 'Đã cổ vũ' : 'Cổ vũ'}
-                </button>
-                <button type="button" onClick={() => setConfirmRemove(b)} aria-label={`Hủy kết nối ${b.name}`} className={`grid h-12 w-12 place-items-center rounded-full text-slate-400 hover:bg-rose-50 hover:text-rose-600 ${focus}`}>
-                  <UserMinus className="h-4 w-4" aria-hidden="true" />
-                </button>
+                <div className="mt-2 flex gap-2">
+                  <Link
+                    to={`/friends/chat?id=${b.link_id}`}
+                    aria-label={b.unread_messages ? `Nhắn tin với ${b.name}, ${b.unread_messages} tin chưa đọc` : `Nhắn tin với ${b.name}`}
+                    className={`flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-full bg-nutri-selected px-4 text-sm font-semibold text-nutri-primary hover:bg-emerald-100 ${focus}`}
+                  >
+                    <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span className="min-w-0 flex-1 truncate">{b.last_message ? b.last_message.split('\n')[0] : 'Nhắn tin'}</span>
+                    {!!b.unread_messages && (
+                      <span aria-hidden="true" className="grid h-6 min-w-6 shrink-0 place-items-center rounded-full bg-rose-600 px-1.5 text-xs font-bold text-white">{b.unread_messages}</span>
+                    )}
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setCheering(b)}
+                    disabled={b.cheered_today}
+                    aria-label={b.cheered_today ? `Đã cổ vũ ${b.name} hôm nay` : `Cổ vũ ${b.name}`}
+                    className={`inline-flex min-h-12 shrink-0 items-center gap-1 rounded-full border border-nutri-border px-4 text-sm font-semibold text-nutri-primary hover:bg-nutri-selected disabled:border-slate-200 disabled:text-slate-400 disabled:hover:bg-transparent ${focus}`}
+                  >
+                    <Heart className="h-4 w-4" aria-hidden="true" fill={b.cheered_today ? 'currentColor' : 'none'} />
+                    {b.cheered_today ? 'Đã cổ vũ' : 'Cổ vũ'}
+                  </button>
+                </div>
               </li>
             );
           })}
@@ -211,6 +235,27 @@ export const BuddyPanel: React.FC = () => {
               </li>
             ))}
           </ul>
+          <h3 className="mt-5 text-sm font-semibold text-slate-800">Hoặc tặng Lá</h3>
+          <p className="text-xs text-slate-500">Mỗi ngày tặng tối đa 100 Lá. Lá được tặng không tính vào cấp độ.</p>
+          <div className="mt-2 grid grid-cols-3 gap-2">
+            {[10, 20, 50].map((amount) => (
+              <button
+                key={amount}
+                type="button"
+                onClick={() => {
+                  const target = cheering;
+                  setCheering(null);
+                  void run(async () => {
+                    await rewardsApi.gift(target.link_id, amount);
+                    setMsg({ ok: true, text: `Đã tặng ${amount} Lá cho ${target.name}.` });
+                  });
+                }}
+                className={`min-h-12 rounded-full border border-nutri-border text-sm font-semibold text-nutri-primary hover:bg-nutri-selected ${focus}`}
+              >
+                {amount} Lá
+              </button>
+            ))}
+          </div>
         </Sheet>
       )}
 

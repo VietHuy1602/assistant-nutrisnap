@@ -154,6 +154,22 @@ html.dark [class~="bg-teal-50/60"],
 html.dark [class~="bg-teal-50/70"],
 html.dark [class~="bg-teal-50/80"] { background-color: #12301f !important; }
 
+/* Các biến thể độ mờ còn thiếu (thẻ kết quả mục tiêu, v.v.) */
+html.dark [class~="bg-emerald-50/40"], html.dark [class~="bg-emerald-50/60"], html.dark [class~="bg-emerald-50/70"],
+html.dark [class~="bg-emerald-50/80"], html.dark [class~="bg-emerald-100"] { background-color: #0f2e25 !important; }
+html.dark [class~="bg-amber-50/30"], html.dark [class~="bg-amber-50/40"], html.dark [class~="bg-amber-50/60"], html.dark [class~="bg-amber-50/70"],
+html.dark [class~="bg-orange-50/30"], html.dark [class~="bg-orange-50/40"] { background-color: #33260f !important; }
+html.dark [class~="bg-blue-50/30"], html.dark [class~="bg-blue-50/40"], html.dark [class~="bg-sky-50/70"] { background-color: #10263f !important; }
+html.dark [class~="bg-purple-50/30"], html.dark [class~="bg-purple-50/40"] { background-color: #221a3f !important; }
+html.dark [class~="bg-red-50/20"], html.dark [class~="bg-rose-50/60"] { background-color: #3a1626 !important; }
+html.dark [class~="border-orange-200"] { border-color: #6b3d1d !important; }
+html.dark [class~="border-blue-200"] { border-color: #1e3a66 !important; }
+html.dark [class~="border-purple-200"] { border-color: #3f2d6b !important; }
+html.dark .text-orange-700, html.dark .text-orange-600, html.dark [class~="text-orange-600/80"] { color: #fdba74 !important; }
+html.dark .text-blue-700, html.dark .text-blue-600, html.dark [class~="text-blue-600/80"] { color: #93c5fd !important; }
+html.dark .text-purple-700, html.dark .text-purple-600, html.dark [class~="text-purple-600/80"] { color: #c4b5fd !important; }
+html.dark .text-amber-700, html.dark .text-amber-600, html.dark [class~="text-amber-600/80"] { color: #fcd34d !important; }
+
 html.dark [class~="from-emerald-50"],
 html.dark [class~="from-sky-50"],
 html.dark [class~="from-rose-50"],
@@ -213,3 +229,16 @@ html.dark [class*="dashboard"] { color: #eef3fa; }
 html.dark .divide-slate-100 > :not(:last-child),
 html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
 html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: #26344d !important; }
+
+/* ==========================================================================
+   Giao diện phần thưởng (mua bằng Lá): đổi màu chủ đạo thay cho xanh thương hiệu
+   ========================================================================== */
+html.theme-ocean { --reward-main: #0E7490; --reward-dark: #155E75; --reward-tint: #ECFEFF; }
+html.theme-sunset { --reward-main: #C2410C; --reward-dark: #9A3412; --reward-tint: #FFF7ED; }
+html.theme-royal { --reward-main: #A16207; --reward-dark: #854D0E; --reward-tint: #FEFCE8; }
+html:is(.theme-ocean, .theme-sunset, .theme-royal) .bg-nutri-primary { background-color: var(--reward-main) !important; }
+html:is(.theme-ocean, .theme-sunset, .theme-royal) .hover\:bg-nutri-dark:hover { background-color: var(--reward-dark) !important; }
+html:is(.theme-ocean, .theme-sunset, .theme-royal) .text-nutri-primary { color: var(--reward-main) !important; }
+html:is(.theme-ocean, .theme-sunset, .theme-royal):not(.dark) .bg-nutri-selected { background-color: var(--reward-tint) !important; }
+html:is(.theme-ocean, .theme-sunset, .theme-royal) .bg-nutri-primary\/60 { background-color: var(--reward-main) !important; opacity: 0.7; }
+html.dark:is(.theme-ocean, .theme-sunset, .theme-royal) .text-nutri-primary { filter: brightness(1.6); }

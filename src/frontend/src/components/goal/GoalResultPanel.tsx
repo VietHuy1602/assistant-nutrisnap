@@ -46,7 +46,7 @@ export const GoalResultPanel: React.FC<GoalResultPanelProps> = ({ data, onResetT
       </div>
 
       {/* Thẻ TDEE nổi bật nhất */}
-      <div className="p-6 rounded-2xl bg-gradient-to-br from-emerald-50/80 via-white to-emerald-50/40 border-2 border-emerald-300/80 shadow-xs relative overflow-hidden">
+      <div className="p-6 rounded-2xl bg-gradient-to-br from-emerald-50 via-white to-emerald-50/40 border-2 border-emerald-300/80 shadow-xs relative overflow-hidden">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-nutri-primary text-xs font-bold mb-2">

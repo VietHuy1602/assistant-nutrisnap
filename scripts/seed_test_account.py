@@ -32,7 +32,7 @@ from sqlmodel import Session, select  # noqa: E402
 
 from src.backend.models.database import engine, init_db  # noqa: E402
 from src.backend.models.schema import (  # noqa: E402
-    BuddyCheer, BuddyLink, DailySteps, GroupChallenge, GroupChallengeMember, MealChecklistEntry, MealPlan, User,
+    BuddyCheer, BuddyLink, BuddyMessage, DailySteps, LeafTransaction, GroupChallenge, GroupChallengeMember, MealChecklistEntry, MealPlan, User,
     UserPreference, WeeklyGoal, WeightLog, get_vn_today, utc_now,
 )
 from src.backend.services.coach_service import goal_week_start  # noqa: E402
@@ -127,7 +127,18 @@ def seed_buddy(session: Session, tester_id: int, today) -> None:
                 session.add(MealChecklistEntry(user_id=bid, entry_date=d, meal_type=meal["meal_type"], food_id=item["food_id"],
                                                food_name=item["food_name"], photo=make_photo(item["food_name"], meal["meal_type"], d.strftime("%d/%m/%Y"), i)))
     low, high = sorted((tester_id, bid))
-    session.add(BuddyLink(user_low_id=low, user_high_id=high))
+    link = BuddyLink(user_low_id=low, user_high_id=high)
+    session.add(link)
+    session.flush()
+    # Vài tin nhắn mẫu (2 tin cuối của Lan chưa đọc)
+    now = datetime.now(UTC)
+    for minutes_ago, sender, body, read in [
+        (180, tester_id, "Chào Lan, mình mới tham gia NutriSnap nè!", True),
+        (170, bid, "Hay quá! Mình đang làm thử thách 5/7 ngày, làm chung nha.", True),
+        (35, bid, "Trưa nay mình ăn đúng thực đơn rồi đó 😄", False),
+        (30, bid, "Mai đi chợ chung không?", False),
+    ]:
+        session.add(BuddyMessage(link_id=link.id, from_user_id=sender, body=body, read=read, created_at=now - timedelta(minutes=minutes_ago)))
     # Lan cổ vũ tester hôm nay (chưa đọc) + thử thách nhóm 7 ngày đang chạy
     session.add(BuddyCheer(from_user_id=bid, to_user_id=tester_id, kind="keep_going", cheer_date=today))
     group = GroupChallenge(creator_id=bid, kind="active_days", target=5, start_date=today - timedelta(days=2), end_date=today + timedelta(days=4))
@@ -235,6 +246,9 @@ def main() -> None:
         for i in range(14):
             session.add(DailySteps(user_id=uid, day=today - timedelta(days=i), steps=4200 + (i * 937) % 6000))
         session.commit()
+        # Lá thử nghiệm để thử cửa hàng và đổi quà ngay (huy hiệu/nhiệm vụ sẽ được cộng thêm khi mở app)
+        session.add(LeafTransaction(user_id=uid, amount=1000, kind="quest", ref="seed:welcome", note="Lá thử nghiệm (dữ liệu mẫu)"))
+        session.commit()
 
     print("=" * 60)
     print("Đã nạp tài khoản test:")
@@ -244,7 +258,7 @@ def main() -> None:
     print(f"  {meals_logged} bữa ăn có calo · {photos} ảnh món kèm ghi chú")
     print("  Hôm nay: đã chụp các món bữa sáng, còn trưa/phụ/tối để tự chụp thử")
     print(f"  Bạn đồng hành đã kết nối: {BUDDY_EMAIL} (mật khẩu như trên), có lời cổ vũ và thử thách nhóm")
-    print("  Ngày mai chưa có thực đơn (thử gợi ý 20h); có mục tiêu tuần và số bước chân mẫu")
+    print("  Ngày mai chưa có thực đơn (thử gợi ý 20h); có mục tiêu tuần, số bước chân mẫu và 1.000 Lá thử nghiệm")
     print("=" * 60)
 
 

@@ -132,9 +132,12 @@ def create_group(session: Session, user_id: int, kind: str, link_ids: list[int])
             raise ValueError("Chỉ mời được người đang là bạn đồng hành của bạn.")
         others.append(link.user_high_id if link.user_low_id == user_id else link.user_low_id)
     today = get_vn_today()
+    from src.backend.services.rewards_service import max_active_groups, user_level
+
     for uid in [user_id, *others]:
-        if _active_count(session, uid, today) >= MAX_ACTIVE_GROUPS:
-            raise ValueError(f"Mỗi người tham gia tối đa {MAX_ACTIVE_GROUPS} thử thách nhóm cùng lúc.")
+        limit = max_active_groups(user_level(session, uid)[0])  # cấp 4 trở lên: 5 thử thách cùng lúc
+        if _active_count(session, uid, today) >= limit:
+            raise ValueError(f"Mỗi người tham gia tối đa {limit} thử thách nhóm cùng lúc (tùy cấp độ).")
     ch = GroupChallenge(creator_id=user_id, kind=kind, target=GROUP_KINDS[kind]["target"], start_date=today,
                         end_date=today + timedelta(days=DURATION_DAYS - 1))
     session.add(ch)

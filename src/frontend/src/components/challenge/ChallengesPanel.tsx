@@ -6,7 +6,8 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { Award, CalendarCheck, Camera, NotebookPen, PenLine, Salad, Sunrise, Trophy, type LucideIcon } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Award, CalendarCheck, Camera, NotebookPen, PenLine, Salad, Sunrise, Trophy, type LucideIcon, ChevronRight } from 'lucide-react';
 import { challengeApi, type ChallengesResponse } from '../../api/challengeApi';
 import type { SevenDayChallenge } from '../../api/habitContract';
 import { Mascot } from '../common/Mascot';
@@ -69,6 +70,9 @@ export const ChallengesPanel: React.FC<ChallengesPanelProps> = ({ logChallenge }
         <div>
           <h2 className="text-base font-bold text-slate-900">Thử thách & huy hiệu</h2>
           <p className="text-sm text-slate-500">Đã đạt {earned}/{totalBadges} huy hiệu. Hoàn thành bằng cách ghi bữa và chụp món theo thực đơn.</p>
+          <Link to="/rewards" className="mt-1 inline-flex min-h-12 items-center gap-1 text-sm font-semibold text-nutri-primary">
+            Huy hiệu thưởng Lá và vật phẩm · Xem phần thưởng <ChevronRight aria-hidden="true" className="h-4 w-4" />
+          </Link>
         </div>
       </div>
 

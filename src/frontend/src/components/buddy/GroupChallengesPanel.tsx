@@ -7,6 +7,7 @@ import React, { useEffect, useState } from 'react';
 import { Flag, Plus, Trophy, Users } from 'lucide-react';
 import { buddyApi, GROUP_KINDS, type Buddy, type GroupChallenge } from '../../api/buddyApi';
 import { normalizeAxiosError } from '../../utils/apiError';
+import { rewardsApi } from '../../api/rewardsApi';
 import { Card, CardHeader, Notice, Sheet, btn, focusRing } from '../ui/kit';
 
 function Progress({ value, max, label }: { value: number; max: number; label: string }) {
@@ -17,6 +18,30 @@ function Progress({ value, max, label }: { value: number; max: number; label: st
     </div>
   );
 }
+
+/** Bảng xếp hạng Lá tuần này – chỉ những thành viên đã bật ở cuối trang Bạn bè. */
+const GroupLeaderboard: React.FC<{ groupId: number }> = ({ groupId }) => {
+  const [rows, setRows] = useState<Array<{ name: string; is_me: boolean; leaves: number }>>([]);
+  useEffect(() => {
+    const controller = new AbortController();
+    rewardsApi.leaderboard(groupId, controller.signal).then(setRows).catch(() => setRows([]));
+    return () => controller.abort();
+  }, [groupId]);
+  if (rows.length < 2) return null;
+  return (
+    <div className="mt-3 rounded-2xl bg-slate-50 px-3 py-2" aria-label="Bảng xếp hạng Lá tuần này">
+      <p className="text-xs font-semibold text-slate-500">Bảng xếp hạng Lá tuần này</p>
+      <ol className="mt-1 space-y-0.5">
+        {rows.map((r, i) => (
+          <li key={`${r.name}-${i}`} className={`flex justify-between text-sm ${r.is_me ? 'font-semibold text-slate-900' : 'text-slate-700'}`}>
+            <span>{i + 1}. {r.is_me ? `${r.name} (bạn)` : r.name}</span>
+            <span className="tabular-nums">{r.leaves} Lá</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+};
 
 export const GroupChallengesPanel: React.FC = () => {
   const [groups, setGroups] = useState<GroupChallenge[] | null>(null);
@@ -66,7 +91,7 @@ export const GroupChallengesPanel: React.FC = () => {
       <CardHeader
         icon={Users}
         title="Thử thách nhóm"
-        description="Cùng bạn đồng hành hoàn thành một mục tiêu trong 7 ngày. Mọi người chỉ thấy con số tiến độ."
+        description="Cùng bạn đồng hành hoàn thành một mục tiêu trong 7 ngày: cả nhóm xong thì mỗi người +50 Lá. Mọi người chỉ thấy con số tiến độ."
         action={
           buddies.length > 0 ? (
             <button type="button" onClick={() => setCreating(true)} className={btn.ghost} aria-label="Tạo thử thách nhóm">
@@ -107,6 +132,7 @@ export const GroupChallengesPanel: React.FC = () => {
                   </li>
                 ))}
               </ul>
+              <GroupLeaderboard groupId={g.id} />
               {g.active && (
                 <button type="button" onClick={() => setLeaving(g)} className={`${btn.ghost} mt-2 -ml-3 text-slate-500`}>
                   Rời thử thách

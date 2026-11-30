@@ -30,11 +30,11 @@ import { TodayPlanCard } from '../components/dashboard/TodayPlanCard';
 import { TomorrowPlanCard } from '../components/dashboard/TomorrowPlanCard';
 import { WeeklyCoachCard } from '../components/dashboard/WeeklyCoachCard';
 import { MemoryCard } from '../components/dashboard/MemoryCard';
-import { CheersCard } from '../components/dashboard/CheersCard';
 import { StepsCard } from '../components/dashboard/StepsCard';
 import { DashboardWeightTrend } from '../components/dashboard/DashboardWeightTrend';
 import { PatternInsightsPanel } from '../components/analytics/PatternInsightsPanel';
 import { useProgressAnalytics } from '../hooks/useProgressAnalytics';
+import { DailyQuestsCard } from '../components/dashboard/DailyQuestsCard';
 
 export const BasicDashboard: React.FC = () => {
   const { user, hasGoal } = useAuth();
@@ -171,19 +171,7 @@ export const BasicDashboard: React.FC = () => {
 
       </div>
 
-      {/* Thông báo nếu chưa tạo mục tiêu cá nhân */}
-      {!hasGoal && <NoGoalNotice target={data.target_calories} />}
-
-      {/* Từ 20h: gợi ý thực đơn ngày mai nếu chưa có (cùng gợi ý với thông báo) */}
-      {selectedDate === toLocalISODate() && <TomorrowPlanCard />}
-
-      {/* Lời cổ vũ mới từ bạn đồng hành */}
-      {selectedDate === toLocalISODate() && <CheersCard />}
-
-      {/* Coach tổng kết tuần & mục tiêu nhỏ của tuần */}
-      {selectedDate === toLocalISODate() && <WeeklyCoachCard />}
-
-      {/* Khối chính 2 cột: Vòng Calo & 3 Thanh Macro */}
+      {/* Trên đầu: Tổng calo đã nạp, Dinh dưỡng, Xu hướng cân nặng */}
       <div className="dashboard-summary grid grid-cols-1 gap-4 items-stretch">
         <CalorieRing
           personalized={hasGoal}
@@ -194,24 +182,33 @@ export const BasicDashboard: React.FC = () => {
           progressPercent={data.calories_progress_percent}
         />
 
-
         <MacroBar macros={data.macros} personalized={hasGoal} />
 
         <DashboardWeightTrend analytics={analytics} />
+      </div>
 
+      {/* Ngay sau đó: Coach tổng kết tuần & mục tiêu nhỏ của tuần */}
+      {selectedDate === toLocalISODate() && <WeeklyCoachCard />}
+
+      {/* Thông báo nếu chưa tạo mục tiêu cá nhân */}
+      {!hasGoal && <NoGoalNotice target={data.target_calories} />}
+
+      {/* Từ 20h: gợi ý thực đơn ngày mai nếu chưa có (cùng gợi ý với thông báo) */}
+      {selectedDate === toLocalISODate() && <TomorrowPlanCard />}
+
+      {/* Lối tắt: nội dung đã có trang riêng (Chụp ảnh, Phần thưởng, Kết nối sức khỏe, Hành trình)
+          chỉ hiện tóm tắt một dòng, bấm để mở trang đó */}
+      <div role="group" aria-label="Lối tắt" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <TodayPlanCard date={selectedDate} meals={meals} />
+        {selectedDate === toLocalISODate() && <DailyQuestsCard />}
         {selectedDate === toLocalISODate() && <StepsCard />}
+        {selectedDate === toLocalISODate() && <MemoryCard />}
       </div>
 
       {/* Danh sách các bữa ăn trong ngày */}
       <div>
         {hasMeals && <MealTimeline meals={meals} onDeleteMeal={requestDeleteMeal} />}
       </div>
-
-      {/* Thực đơn + chụp ảnh: checklist từng món, cuối trang */}
-      <TodayPlanCard date={selectedDate} meals={meals} />
-
-      {/* Ngày này tháng trước (chỉ khi có ảnh cũ) */}
-      {selectedDate === toLocalISODate() && <MemoryCard />}
 
       {/* Nhận diện thói quen & xu hướng: cuối trang */}
       <PatternInsightsPanel data={analytics.insightsData} loading={analytics.insightsStatus === 'loading' && !analytics.insightsData} />

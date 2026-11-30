@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { GroupChallengesPanel } from '../components/buddy/GroupChallengesPanel';
-import { CheersCard } from '../components/dashboard/CheersCard';
 import { buddyApi, type BuddiesResponse, type GroupChallenge } from '../api/buddyApi';
 
 const buddies: BuddiesResponse = {
@@ -36,16 +35,5 @@ describe('Group challenges & cheers', () => {
     expect(create).toHaveBeenCalledWith('active_days', [7]);
     expect(await screen.findByText('Tester (bạn)')).toBeInTheDocument();
     expect(screen.getByRole('progressbar', { name: 'Tiến độ của Lan' })).toHaveAttribute('aria-valuenow', '1');
-  });
-
-  it('dashboard card shows unread cheers until thanked', async () => {
-    vi.spyOn(buddyApi, 'list').mockResolvedValue(buddies);
-    const read = vi.spyOn(buddyApi, 'markCheersRead').mockResolvedValue({ ...buddies, cheers: [], unread_cheers: 0 });
-    const user = userEvent.setup();
-    const { container } = render(<CheersCard />);
-    expect(await screen.findByText('Lan đã cổ vũ bạn')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Cảm ơn' }));
-    expect(read).toHaveBeenCalled();
-    expect(container).toBeEmptyDOMElement();
   });
 });

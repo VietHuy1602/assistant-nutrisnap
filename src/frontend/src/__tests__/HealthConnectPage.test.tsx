@@ -57,7 +57,7 @@ describe('Health Connect', () => {
   it('dashboard steps card appears only when connected', async () => {
     const spy = vi.spyOn(healthApi, 'summary').mockResolvedValue(summary);
     const view = render(<MemoryRouter><StepsCard /></MemoryRouter>);
-    expect(await screen.findByText('6.500 bước hôm nay')).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: /6\.500 bước hôm nay/ })).toHaveAttribute('href', '/health');
     view.unmount();
     spy.mockResolvedValue({ ...summary, connected: false });
     const { container } = render(<MemoryRouter><StepsCard /></MemoryRouter>);

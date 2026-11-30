@@ -56,7 +56,8 @@ function AppShellInner() {
 
           <Outlet context={{ openChat, mealRevision } satisfies AppShellContext} />
         </main>
-      <BottomNav />
+      {/* Màn trò chuyện có ô nhập riêng ở đáy, ẩn thanh điều hướng như các ứng dụng nhắn tin */}
+      {location.pathname !== '/friends/chat' && <BottomNav />}
       </div>
 
       <AssistantChatDrawer

@@ -1,6 +1,6 @@
 /**
  * src/frontend/src/api/buddyApi.ts
- * Bạn đồng hành: mã mời, kết nối và tiến độ tick món hôm nay của nhau.
+ * Bạn bè (bạn đồng hành): mã mời, kết nối, tiến độ tick món hôm nay của nhau, cổ vũ và trò chuyện.
  */
 
 import { apiClient } from './client';
@@ -12,7 +12,26 @@ export interface Buddy {
   today_total: number;
   days_active_7: number;
   cheered_today: boolean;
+  level_name?: string;
+  unread_messages?: number;
+  last_message?: string | null;
 }
+
+export interface ChatMessage {
+  id: number;
+  is_me: boolean;
+  body: string;
+  created_at: string;
+}
+
+export interface Chat {
+  link_id: number;
+  name: string;
+  messages: ChatMessage[];
+}
+
+/** Phát khi đã đọc tin nhắn / lời cổ vũ để menu cập nhật số chưa đọc */
+export const BUDDY_UNREAD_EVENT = 'nutrisnap:buddy-unread';
 
 export interface Cheer {
   id: number;
@@ -49,6 +68,7 @@ export interface BuddiesResponse {
   buddies: Buddy[];
   cheers: Cheer[];
   unread_cheers: number;
+  unread_messages?: number;
   cheer_options: Record<string, string>;
 }
 
@@ -92,6 +112,18 @@ export const buddyApi = {
   async leaveGroup(id: number): Promise<GroupChallenge[]> {
     const { data } = await apiClient.post<GroupChallenge[]>(`/buddies/groups/${id}/leave`);
     return data;
+  },
+  async unread(signal?: AbortSignal): Promise<{ cheers: number; messages: number }> {
+    const { data } = await apiClient.get<{ cheers: number; messages: number }>('/buddies/unread', { signal });
+    return { cheers: data?.cheers ?? 0, messages: data?.messages ?? 0 };
+  },
+  async messages(linkId: number, afterId?: number, signal?: AbortSignal): Promise<Chat> {
+    const { data } = await apiClient.get<Chat>(`/buddies/${linkId}/messages`, { params: afterId ? { after_id: afterId } : undefined, signal });
+    return { ...data, messages: Array.isArray(data?.messages) ? data.messages : [] };
+  },
+  async sendMessage(linkId: number, body: string): Promise<Chat> {
+    const { data } = await apiClient.post<Chat>(`/buddies/${linkId}/messages`, { body });
+    return { ...data, messages: Array.isArray(data?.messages) ? data.messages : [] };
   },
   async remove(linkId: number): Promise<void> {
     await apiClient.delete(`/buddies/${linkId}`);

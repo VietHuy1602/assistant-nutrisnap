@@ -13,6 +13,11 @@ from src.backend.services.api_security import rate_limit_dependency
 from src.backend.services.auth_guard import AuthenticatedUser, get_current_user, verify_csrf_protection
 from src.backend.services.buddy_service import (
     BuddiesOut,
+    ChatOut,
+    UnreadOut,
+    get_chat,
+    send_message,
+    unread_counts,
     join_by_code,
     list_buddies,
     mark_cheers_read,
@@ -31,6 +36,10 @@ class JoinRequest(BaseModel):
 
 class CheerRequest(BaseModel):
     kind: str = Field(..., max_length=30)
+
+
+class MessageRequest(BaseModel):
+    body: str = Field(..., min_length=1, max_length=500)
 
 
 class GroupRequest(BaseModel):
@@ -73,6 +82,37 @@ def reset_code_endpoint(current_user: AuthenticatedUser = Depends(get_current_us
 )
 def cheers_read_endpoint(current_user: AuthenticatedUser = Depends(get_current_user), session: Session = Depends(get_session)):
     return mark_cheers_read(session, current_user.id)
+
+
+@router.get("/unread", response_model=UnreadOut, summary="Số lời cổ vũ và tin nhắn chưa đọc")
+def unread_endpoint(current_user: AuthenticatedUser = Depends(get_current_user), session: Session = Depends(get_session)):
+    return unread_counts(session, current_user.id)
+
+
+@router.get("/{link_id}/messages", response_model=ChatOut, summary="Tin nhắn với một bạn đồng hành (đánh dấu đã đọc)")
+def messages_endpoint(link_id: int, after_id: int | None = None, current_user: AuthenticatedUser = Depends(get_current_user),
+                      session: Session = Depends(get_session)):
+    try:
+        return get_chat(session, current_user.id, link_id, after_id)
+    except LookupError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
+@router.post(
+    "/{link_id}/messages",
+    response_model=ChatOut,
+    status_code=status.HTTP_201_CREATED,
+    summary="Gửi tin nhắn cho bạn đồng hành",
+    dependencies=[Depends(verify_csrf_protection), Depends(rate_limit_dependency("buddy_message", max_requests=30, window_seconds=60))],
+)
+def send_message_endpoint(link_id: int, req: MessageRequest, current_user: AuthenticatedUser = Depends(get_current_user),
+                          session: Session = Depends(get_session)):
+    try:
+        return send_message(session, current_user.id, link_id, req.body)
+    except LookupError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
 
 @router.get("/groups", response_model=list[GroupChallengeOut], summary="Thử thách nhóm đang tham gia")
