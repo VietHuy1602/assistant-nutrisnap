@@ -81,8 +81,8 @@ export const NoteSheet: React.FC<{
 
   return (
     <Sheet label={`Ghi chú cho ${dishName}`} onClose={saving ? () => undefined : onCancel}>
-      <p className="text-xs font-bold text-emerald-700">Đã chụp</p>
       <h2 className="text-lg font-bold text-slate-900">{dishName}</h2>
+      <p className="text-sm text-slate-500">Thêm ghi chú nếu muốn, rồi lưu để tick món này.</p>
       {preview && <img src={preview} alt={`Ảnh ${dishName}`} className="mt-3 aspect-square w-full rounded-2xl object-cover" />}
       <label htmlFor="dish-note" className="mt-3 block text-sm font-semibold text-slate-800">Ghi chú</label>
       <textarea

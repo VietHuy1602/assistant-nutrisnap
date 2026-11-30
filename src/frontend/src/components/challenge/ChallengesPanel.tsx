@@ -63,11 +63,11 @@ export const ChallengesPanel: React.FC<ChallengesPanelProps> = ({ logChallenge }
   const totalBadges = challenges.length + (logChallenge ? 1 : 0);
 
   return (
-    <section aria-label="Thử thách và huy hiệu" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <section aria-label="Thử thách và huy hiệu" className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
       <div className="flex items-center gap-3">
         <Mascot pose={earned ? 'celebrate' : 'running'} size={56} />
         <div>
-          <h2 className="text-lg font-bold text-slate-900">Thử thách & huy hiệu</h2>
+          <h2 className="text-base font-bold text-slate-900">Thử thách & huy hiệu</h2>
           <p className="text-sm text-slate-500">Đã đạt {earned}/{totalBadges} huy hiệu. Hoàn thành bằng cách ghi bữa và chụp món theo thực đơn.</p>
         </div>
       </div>

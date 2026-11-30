@@ -226,10 +226,9 @@ export default function MealPlanPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4 px-4 py-4 pb-28">
-      <header className="flex items-center gap-3 rounded-3xl bg-gradient-to-br from-emerald-50 via-lime-50 to-amber-50 p-4 ring-1 ring-emerald-100">
+      <header className="flex items-center gap-3 rounded-3xl bg-nutri-selected p-4 ring-1 ring-nutri-border/60">
         <Mascot pose={accepted ? 'celebrate' : 'eating'} size={76} />
         <div className="min-w-0">
-          <p className="text-xs font-bold text-emerald-700">Thực đơn gợi ý</p>
           <h1 className="text-xl font-bold text-slate-900">Hôm nay ăn gì?</h1>
           <p className="text-sm text-slate-600">Bữa ăn kiểu Việt, hợp mục tiêu và khẩu vị của bạn. Mỗi bữa, mỗi ngày một món khác nhau.</p>
         </div>
@@ -462,7 +461,6 @@ export default function MealPlanPage() {
           <div className="w-full max-w-md rounded-3xl bg-white p-5 shadow-xl">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-bold text-emerald-700">Đổi món</p>
                 <h2 className="text-lg font-bold text-slate-900">Vì sao bạn không chọn “{asking.item.food_name}”?</h2>
                 <p className="text-sm text-slate-500">NutriSnap sẽ đề xuất món mới dựa trên phản hồi của bạn.</p>
               </div>

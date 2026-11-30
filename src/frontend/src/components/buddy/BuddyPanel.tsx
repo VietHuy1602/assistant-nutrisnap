@@ -61,12 +61,12 @@ export const BuddyPanel: React.FC = () => {
   const full = data.buddies.length >= data.max_buddies;
 
   return (
-    <section aria-label="Bạn đồng hành" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <section aria-label="Bạn đồng hành" className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
       <div className="flex items-center gap-2">
         <Users className="h-5 w-5 text-nutri-primary" aria-hidden="true" />
-        <h2 className="text-lg font-bold text-slate-900">Bạn đồng hành</h2>
+        <h2 className="text-base font-bold text-slate-900">Bạn đồng hành</h2>
       </div>
-      <p className="mt-1 text-xs text-slate-500">
+      <p className="mt-1 text-sm text-slate-500">
         Kết nối với bạn bè để thấy tiến độ tick món hằng ngày của nhau. Bạn đồng hành chỉ thấy tên và số món đã tick, không thấy ảnh, ghi chú, calo hay cân nặng.
       </p>
 
@@ -189,7 +189,7 @@ export const BuddyPanel: React.FC = () => {
 
       {cheering && (
         <Sheet label={`Cổ vũ ${cheering.name}`} onClose={() => setCheering(null)}>
-          <h2 className="text-lg font-bold text-slate-900">Cổ vũ {cheering.name}</h2>
+          <h2 className="text-base font-bold text-slate-900">Cổ vũ {cheering.name}</h2>
           <p className="mt-1 text-sm text-slate-500">Chọn một lời động viên. Mỗi ngày bạn gửi được một lời cho mỗi người.</p>
           <ul className="mt-3 flex flex-col gap-2">
             {Object.entries(data.cheer_options).map(([kind, text]) => (

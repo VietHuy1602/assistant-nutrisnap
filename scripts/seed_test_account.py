@@ -31,7 +31,11 @@ from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 from sqlmodel import Session, select  # noqa: E402
 
 from src.backend.models.database import engine, init_db  # noqa: E402
-from src.backend.models.schema import BuddyLink, MealChecklistEntry, MealPlan, User, UserPreference, WeightLog, get_vn_today, utc_now  # noqa: E402
+from src.backend.models.schema import (  # noqa: E402
+    BuddyCheer, BuddyLink, DailySteps, GroupChallenge, GroupChallengeMember, MealChecklistEntry, MealPlan, User,
+    UserPreference, WeeklyGoal, WeightLog, get_vn_today, utc_now,
+)
+from src.backend.services.coach_service import goal_week_start  # noqa: E402
 from src.backend.services.auth_service import hash_password  # noqa: E402
 from src.backend.services.goal_service import GoalPlanInput, save_or_update_user_goal  # noqa: E402
 from src.backend.services.meal_plan_service import generate_plan  # noqa: E402
@@ -45,7 +49,7 @@ PASSWORD = "NutriSnap123"
 BUDDY_USERNAME = "lan_test"
 BUDDY_EMAIL = "lan@nutrisnap.vn"
 PAST_DAYS = 45
-FUTURE_DAYS = 2
+FUTURE_DAYS = 0  # ngày mai CHƯA có thực đơn -> thử được gợi ý 20h
 
 MEAL_LABEL_DB = {"breakfast": "Sáng", "lunch": "Trưa", "snack": "Phụ", "dinner": "Tối"}
 MEAL_LABEL_VI = {"breakfast": "Bữa sáng", "lunch": "Bữa trưa", "snack": "Bữa phụ", "dinner": "Bữa tối"}
@@ -124,6 +128,13 @@ def seed_buddy(session: Session, tester_id: int, today) -> None:
                                                food_name=item["food_name"], photo=make_photo(item["food_name"], meal["meal_type"], d.strftime("%d/%m/%Y"), i)))
     low, high = sorted((tester_id, bid))
     session.add(BuddyLink(user_low_id=low, user_high_id=high))
+    # Lan cổ vũ tester hôm nay (chưa đọc) + thử thách nhóm 7 ngày đang chạy
+    session.add(BuddyCheer(from_user_id=bid, to_user_id=tester_id, kind="keep_going", cheer_date=today))
+    group = GroupChallenge(creator_id=bid, kind="active_days", target=5, start_date=today - timedelta(days=2), end_date=today + timedelta(days=4))
+    session.add(group)
+    session.flush()
+    for uid in (bid, tester_id):
+        session.add(GroupChallengeMember(challenge_id=group.id, user_id=uid))
     session.commit()
 
 
@@ -219,6 +230,12 @@ def main() -> None:
 
         seed_buddy(session, uid, today)
 
+        # Mục tiêu tuần (Coach) + số bước chân 14 ngày như đã đồng bộ Health Connect
+        session.add(WeeklyGoal(user_id=uid, week_start=goal_week_start(today), goal_key="veg", target=5))
+        for i in range(14):
+            session.add(DailySteps(user_id=uid, day=today - timedelta(days=i), steps=4200 + (i * 937) % 6000))
+        session.commit()
+
     print("=" * 60)
     print("Đã nạp tài khoản test:")
     print(f"  Email / tên đăng nhập : {EMAIL}  (hoặc {USERNAME})")
@@ -226,7 +243,8 @@ def main() -> None:
     print(f"  {PAST_DAYS} ngày dữ liệu · {block} thực đơn đã đồng ý (tới {end.strftime('%d/%m')})")
     print(f"  {meals_logged} bữa ăn có calo · {photos} ảnh món kèm ghi chú")
     print("  Hôm nay: đã chụp các món bữa sáng, còn trưa/phụ/tối để tự chụp thử")
-    print(f"  Bạn đồng hành đã kết nối: {BUDDY_EMAIL} (mật khẩu như trên)")
+    print(f"  Bạn đồng hành đã kết nối: {BUDDY_EMAIL} (mật khẩu như trên), có lời cổ vũ và thử thách nhóm")
+    print("  Ngày mai chưa có thực đơn (thử gợi ý 20h); có mục tiêu tuần và số bước chân mẫu")
     print("=" * 60)
 
 

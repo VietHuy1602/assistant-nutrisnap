@@ -36,18 +36,13 @@ export const HabitPage: React.FC = () => {
   return (
     <div className="space-y-6 max-w-6xl mx-auto px-4 sm:px-6 py-4">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200/80 pb-5">
+      <div className="flex items-start gap-3">
+        <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-nutri-selected text-nutri-primary">
+          <CalendarIcon className="h-5 w-5" />
+        </span>
         <div>
-          <div className="flex items-center gap-2 text-nutri-primary font-semibold text-xs">
-            <CalendarIcon className="w-4 h-4" aria-hidden="true" />
-            <span>Theo dõi thói quen</span>
-          </div>
-          <h1 className="mt-1 text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Thói quen & Chuỗi ngày
-          </h1>
-          <p className="mt-1 text-xs sm:text-sm text-slate-500">
-            Duy trì thói quen ghi nhật ký dinh dưỡng đều đặn mỗi ngày (Asia/Ho_Chi_Minh).
-          </p>
+          <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">Thói quen & Chuỗi ngày</h1>
+          <p className="mt-0.5 text-sm text-slate-500">Ghi nhật ký đều đặn mỗi ngày, theo nhịp của riêng bạn.</p>
         </div>
 
       </div>

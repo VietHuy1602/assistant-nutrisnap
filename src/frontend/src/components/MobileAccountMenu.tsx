@@ -74,7 +74,7 @@ export function MobileAccountMenu({ username, isAdmin = false, onLogout }: Props
             </span>
             Chế độ tối
           </span>
-          <span aria-hidden="true" className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${isDark ? 'bg-indigo-500' : 'bg-slate-300'}`}>
+          <span aria-hidden="true" className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${isDark ? 'bg-nutri-primary' : 'bg-slate-300'}`}>
             <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${isDark ? 'left-[22px]' : 'left-0.5'}`} />
           </span>
         </button>
