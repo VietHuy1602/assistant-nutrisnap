@@ -9,6 +9,7 @@
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications, type LocalNotificationSchema } from '@capacitor/local-notifications';
 import type { ShoppingList, TomorrowSuggestion } from '../api/mealPlanApi';
+import type { WeeklyCheckin } from '../api/coachApi';
 
 export const SUGGEST_HOUR = 20;
 export const SHOPPING_HOUR = 6;
@@ -17,14 +18,18 @@ const CHANNEL_ID = 'plan-reminders';
 export const KIND_SUGGEST = 'nutrisnap-plan-suggest';
 export const KIND_SHOPPING = 'nutrisnap-shopping';
 export const ACTION_TYPE_SUGGEST = 'PLAN_SUGGEST';
+export const KIND_COACH = 'nutrisnap-weekly-coach';
+export const COACH_SUNDAY_HOUR = 19;
+export const COACH_MIDWEEK_HOUR = 12;
 
 const pad = (n: number) => String(n).padStart(2, '0');
 export const dayKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const MEAL_SHORT: Record<string, string> = { breakfast: 'Sáng', lunch: 'Trưa', snack: 'Phụ', dinner: 'Tối' };
 
 /** ID cố định theo loại + ngày (vd 7 + 11 + 30 -> 71130) để lên lịch lại không bị trùng. */
-export function planReminderId(kind: 'suggest' | 'shopping', date: Date): number {
-  return Number(`${kind === 'suggest' ? 7 : 8}${date.getMonth() + 1}${pad(date.getDate())}`);
+export function planReminderId(kind: 'suggest' | 'shopping' | 'coach', date: Date): number {
+  const prefix = kind === 'suggest' ? 7 : kind === 'shopping' ? 8 : 9;
+  return Number(`${prefix}${date.getMonth() + 1}${pad(date.getDate())}`);
 }
 
 function listNames(names: string[], max = 4): string {
@@ -36,6 +41,7 @@ export interface PlanScheduleInput {
   tomorrow: TomorrowSuggestion | null; // gợi ý cho ngày mai (so với `now`)
   coveredDates: Set<string>; // các ngày đã có thực đơn đồng ý
   shopping: Record<string, ShoppingList | undefined>; // danh sách đi chợ đã biết theo ngày
+  coach?: WeeklyCheckin | null; // Coach tổng kết tuần (Chủ nhật 19h) và hỏi thăm giữa tuần (thứ Tư 12h)
 }
 
 const base = (at: Date) => ({
@@ -95,6 +101,43 @@ export function buildPlanSchedule(now: Date, input: PlanScheduleInput): LocalNot
       });
     }
   }
+  out.push(...buildCoachSchedule(now, input.coach ?? null));
+  return out;
+}
+
+/** Chủ nhật 19h: Coach tổng kết tuần (nếu chưa chọn mục tiêu tuần tới). Thứ Tư 12h: hỏi thăm tiến độ mục tiêu. */
+export function buildCoachSchedule(now: Date, coach: WeeklyCheckin | null): LocalNotificationSchema[] {
+  const out: LocalNotificationSchema[] = [];
+  const daysToSunday = (7 - now.getDay()) % 7;
+  let sunday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysToSunday, COACH_SUNDAY_HOUR, 0);
+  if (sunday.getTime() <= now.getTime()) sunday = new Date(sunday.getFullYear(), sunday.getMonth(), sunday.getDate() + 7, COACH_SUNDAY_HOUR, 0);
+  const pickedForNextWeek = Boolean(coach?.starts_tomorrow && coach.goal) && sunday.getDate() === now.getDate();
+  if (!pickedForNextWeek) {
+    out.push({
+      ...base(sunday),
+      id: planReminderId('coach', sunday),
+      title: 'Coach đã tổng kết tuần của bạn',
+      body: 'Xem lại 7 ngày qua và chọn một mục tiêu nhỏ cho tuần tới.',
+      largeBody: 'Xem lại 7 ngày qua và chọn một mục tiêu nhỏ cho tuần tới.',
+      largeIcon: 'notif_mascot_thinking',
+      extra: { kind: KIND_COACH, date: dayKey(sunday) },
+    });
+  }
+  if (coach?.goal && !coach.goal.done) {
+    const [y, m, d] = coach.goal_week_start.split('-').map(Number);
+    const wednesday = new Date(y, m - 1, d + 2, COACH_MIDWEEK_HOUR, 0);
+    if (wednesday.getTime() > now.getTime()) {
+      out.push({
+        ...base(wednesday),
+        id: planReminderId('coach', wednesday),
+        title: 'Giữa tuần rồi!',
+        body: `Mục tiêu “${coach.goal.title}”: cố lên, bạn làm được mà.`,
+        largeBody: `Mục tiêu “${coach.goal.title}”. Mở app để xem bạn đã đi được bao xa.`,
+        largeIcon: 'notif_mascot_running',
+        extra: { kind: KIND_COACH, date: dayKey(wednesday) },
+      });
+    }
+  }
   return out;
 }
 
@@ -128,7 +171,7 @@ async function cancelOurs(): Promise<void> {
   const { notifications } = await LocalNotifications.getPending();
   const ours = notifications.filter((n) => {
     const kind = (n.extra as { kind?: string } | undefined)?.kind;
-    return kind === KIND_SUGGEST || kind === KIND_SHOPPING;
+    return kind === KIND_SUGGEST || kind === KIND_SHOPPING || kind === KIND_COACH;
   });
   if (ours.length) await LocalNotifications.cancel({ notifications: ours.map((n) => ({ id: n.id })) });
 }
@@ -154,7 +197,10 @@ export async function cancelPlanReminders(): Promise<void> {
   }
 }
 
-export type PlanReminderTap = { kind: 'suggest'; action: 'accept' | 'view'; date: string } | { kind: 'shopping'; date: string };
+export type PlanReminderTap =
+  | { kind: 'suggest'; action: 'accept' | 'view'; date: string }
+  | { kind: 'shopping'; date: string }
+  | { kind: 'coach'; date: string };
 
 export function onPlanReminderTapped(handler: (tap: PlanReminderTap) => void): () => void {
   if (!isPlanRemindersSupported()) return () => {};
@@ -162,6 +208,7 @@ export function onPlanReminderTapped(handler: (tap: PlanReminderTap) => void): (
     const extra = event.notification.extra as { kind?: string; date?: string } | undefined;
     if (extra?.kind === KIND_SUGGEST) handler({ kind: 'suggest', action: event.actionId === 'accept' ? 'accept' : 'view', date: extra.date ?? '' });
     else if (extra?.kind === KIND_SHOPPING) handler({ kind: 'shopping', date: extra.date ?? '' });
+    else if (extra?.kind === KIND_COACH) handler({ kind: 'coach', date: extra.date ?? '' });
   });
   return () => {
     void sub.then((s) => s.remove());

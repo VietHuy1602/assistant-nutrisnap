@@ -28,6 +28,7 @@ import { MealDeleteDialog } from '../components/dashboard/MealDeleteDialog';
 import { Mascot } from '../components/common/Mascot';
 import { TodayPlanCard } from '../components/dashboard/TodayPlanCard';
 import { TomorrowPlanCard } from '../components/dashboard/TomorrowPlanCard';
+import { WeeklyCoachCard } from '../components/dashboard/WeeklyCoachCard';
 import { DashboardWeightTrend } from '../components/dashboard/DashboardWeightTrend';
 import { PatternInsightsPanel } from '../components/analytics/PatternInsightsPanel';
 import { useProgressAnalytics } from '../hooks/useProgressAnalytics';
@@ -172,6 +173,9 @@ export const BasicDashboard: React.FC = () => {
 
       {/* Từ 20h: gợi ý thực đơn ngày mai nếu chưa có (cùng gợi ý với thông báo) */}
       {selectedDate === toLocalISODate() && <TomorrowPlanCard />}
+
+      {/* Coach tổng kết tuần & mục tiêu nhỏ của tuần */}
+      {selectedDate === toLocalISODate() && <WeeklyCoachCard />}
 
       {/* Khối chính 2 cột: Vòng Calo & 3 Thanh Macro */}
       <div className="dashboard-summary grid grid-cols-1 gap-4 items-stretch">

@@ -7,6 +7,7 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { mealPlanApi, type ShoppingList } from '../api/mealPlanApi';
+import { coachApi } from '../api/coachApi';
 import { onMealLogged } from '../utils/mealEvents';
 import { dayKey, isPlanRemindersSupported, onPlanReminderTapped, syncPlanReminders, SHOPPING_HOUR } from './planReminders';
 
@@ -30,7 +31,8 @@ export function usePlanReminders(enabled: boolean): void {
         const tmr = dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
         if (now.getHours() < SHOPPING_HOUR && covered.has(today)) shopping[today] = await mealPlanApi.shoppingList(today);
         if (covered.has(tmr)) shopping[tmr] = await mealPlanApi.shoppingList(tmr);
-        if (!cancelled) await syncPlanReminders({ tomorrow, coveredDates: covered, shopping }, now);
+        const coach = await coachApi.weekly().catch(() => null);
+        if (!cancelled) await syncPlanReminders({ tomorrow, coveredDates: covered, shopping, coach }, now);
       } catch {
         // Mất mạng: giữ lịch thông báo hiện có
       }
@@ -48,6 +50,10 @@ export function usePlanReminders(enabled: boolean): void {
     const offTap = onPlanReminderTapped((tap) => {
       if (tap.kind === 'shopping') {
         navigate('/shopping');
+        return;
+      }
+      if (tap.kind === 'coach') {
+        navigate('/');
         return;
       }
       if (tap.action === 'accept') {

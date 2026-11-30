@@ -61,3 +61,36 @@ describe('buildPlanSchedule', () => {
     expect(planReminderId('shopping', new Date(2026, 10, 30))).toBe(81130);
   });
 });
+
+import { buildCoachSchedule, KIND_COACH } from '../notifications/planReminders';
+import type { WeeklyCheckin } from '../api/coachApi';
+
+const checkin = (over: Partial<WeeklyCheckin> = {}): WeeklyCheckin => ({
+  today: '2026-12-01', goal_week_start: '2026-11-30', goal_week_end: '2026-12-06', stage: 'tracking', starts_tomorrow: false,
+  summary: [], options: [], midweek: false, message: '',
+  goal: { key: 'veg', title: 'Ăn món rau 5/7 ngày', target: 5, value: 1, unit: 'ngày', done: false },
+  ...over,
+});
+
+describe('buildCoachSchedule', () => {
+  it('schedules Sunday 19h summary and Wednesday 12h check-in for an unfinished goal', () => {
+    const list = buildCoachSchedule(new Date(2026, 11, 1, 9, 0), checkin()); // thứ Ba
+    expect(list.map((n) => [n.schedule?.at?.getDay(), n.schedule?.at?.getHours()])).toEqual([[0, 19], [3, 12]]);
+    expect(list.every((n) => (n.extra as { kind: string }).kind === KIND_COACH)).toBe(true);
+    expect(list[1].body).toContain('Ăn món rau 5/7 ngày');
+  });
+
+  it('skips the midweek check-in when the goal is done or there is none', () => {
+    expect(buildCoachSchedule(new Date(2026, 11, 1, 9, 0), checkin({ goal: null, stage: 'pick' }))).toHaveLength(1);
+    const done = checkin({ goal: { key: 'veg', title: 'x', target: 5, value: 5, unit: 'ngày', done: true }, stage: 'done' });
+    expect(buildCoachSchedule(new Date(2026, 11, 1, 9, 0), done)).toHaveLength(1);
+  });
+
+  it('on Sunday after picking next week goal, does not nag tonight', () => {
+    const sundayMorning = new Date(2026, 11, 6, 10, 0);
+    const picked = checkin({ starts_tomorrow: true, goal_week_start: '2026-12-07', goal: { key: 'notes', title: 'Viết ghi chú', target: 10, value: 0, unit: 'món', done: false } });
+    const list = buildCoachSchedule(sundayMorning, picked);
+    expect(list.some((n) => n.schedule?.at?.getDate() === 6)).toBe(false);
+    expect(list.some((n) => n.schedule?.at?.getDate() === 9 && n.schedule?.at?.getHours() === 12)).toBe(true);
+  });
+});

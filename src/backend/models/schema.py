@@ -322,3 +322,16 @@ class BuddyLink(SQLModel, table=True):
     user_low_id: int = Field(foreign_key="users.id", ondelete="CASCADE", index=True, nullable=False)
     user_high_id: int = Field(foreign_key="users.id", ondelete="CASCADE", index=True, nullable=False)
     created_at: datetime = Field(default_factory=utc_now, nullable=False)
+
+
+# Mục tiêu nhỏ mỗi tuần do Coach đề xuất và người dùng chọn (một mục tiêu / tuần)
+class WeeklyGoal(SQLModel, table=True):
+    __tablename__ = "weekly_goals"
+    __table_args__ = (UniqueConstraint("user_id", "week_start", name="uq_weekly_goal_user_week"),)
+
+    id: int | None = Field(default=None, primary_key=True)
+    user_id: int = Field(foreign_key="users.id", ondelete="CASCADE", index=True, nullable=False)
+    week_start: date = Field(nullable=False, index=True)  # thứ Hai của tuần áp dụng
+    goal_key: str = Field(nullable=False, max_length=40)
+    target: int = Field(nullable=False)
+    created_at: datetime = Field(default_factory=utc_now, nullable=False)
