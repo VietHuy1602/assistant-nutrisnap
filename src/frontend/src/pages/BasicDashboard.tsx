@@ -29,6 +29,7 @@ import { Mascot } from '../components/common/Mascot';
 import { TodayPlanCard } from '../components/dashboard/TodayPlanCard';
 import { TomorrowPlanCard } from '../components/dashboard/TomorrowPlanCard';
 import { WeeklyCoachCard } from '../components/dashboard/WeeklyCoachCard';
+import { MemoryCard } from '../components/dashboard/MemoryCard';
 import { DashboardWeightTrend } from '../components/dashboard/DashboardWeightTrend';
 import { PatternInsightsPanel } from '../components/analytics/PatternInsightsPanel';
 import { useProgressAnalytics } from '../hooks/useProgressAnalytics';
@@ -201,6 +202,9 @@ export const BasicDashboard: React.FC = () => {
 
       {/* Thực đơn + chụp ảnh: checklist từng món, cuối trang */}
       <TodayPlanCard date={selectedDate} meals={meals} />
+
+      {/* Ngày này tháng trước (chỉ khi có ảnh cũ) */}
+      {selectedDate === toLocalISODate() && <MemoryCard />}
 
       {/* Nhận diện thói quen & xu hướng: cuối trang */}
       <PatternInsightsPanel data={analytics.insightsData} loading={analytics.insightsStatus === 'loading' && !analytics.insightsData} />
