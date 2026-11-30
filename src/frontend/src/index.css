@@ -213,3 +213,16 @@ html.dark [class*="dashboard"] { color: #eef3fa; }
 html.dark .divide-slate-100 > :not(:last-child),
 html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
 html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: #26344d !important; }
+
+/* ==========================================================================
+   Giao diện phần thưởng (mua bằng Lá): đổi màu chủ đạo thay cho xanh thương hiệu
+   ========================================================================== */
+html.theme-ocean { --reward-main: #0E7490; --reward-dark: #155E75; --reward-tint: #ECFEFF; }
+html.theme-sunset { --reward-main: #C2410C; --reward-dark: #9A3412; --reward-tint: #FFF7ED; }
+html.theme-royal { --reward-main: #A16207; --reward-dark: #854D0E; --reward-tint: #FEFCE8; }
+html:is(.theme-ocean, .theme-sunset, .theme-royal) .bg-nutri-primary { background-color: var(--reward-main) !important; }
+html:is(.theme-ocean, .theme-sunset, .theme-royal) .hover\:bg-nutri-dark:hover { background-color: var(--reward-dark) !important; }
+html:is(.theme-ocean, .theme-sunset, .theme-royal) .text-nutri-primary { color: var(--reward-main) !important; }
+html:is(.theme-ocean, .theme-sunset, .theme-royal):not(.dark) .bg-nutri-selected { background-color: var(--reward-tint) !important; }
+html:is(.theme-ocean, .theme-sunset, .theme-royal) .bg-nutri-primary\/60 { background-color: var(--reward-main) !important; opacity: 0.7; }
+html.dark:is(.theme-ocean, .theme-sunset, .theme-royal) .text-nutri-primary { filter: brightness(1.6); }

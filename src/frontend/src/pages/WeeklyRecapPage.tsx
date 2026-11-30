@@ -12,6 +12,7 @@ import { DishPhoto, focusRing } from '../components/checklist/ChecklistParts';
 import { Mascot } from '../components/common/Mascot';
 import { toLocalISODate } from '../utils/date';
 import { isNativeApp, saveAndShareNativeFile } from '../export/saveNativeFile';
+import { savedFrame } from '../api/rewardsApi';
 
 const ddmm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 function shiftDays(iso: string, n: number): string {
@@ -38,6 +39,7 @@ async function renderRecapImage(recap: WeeklyRecap): Promise<Blob> {
   canvas.height = H;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Thiết bị không hỗ trợ tạo ảnh.');
+  const frame = savedFrame(); // khung ảnh mua/mở khóa bằng Lá
   const grad = ctx.createLinearGradient(0, 0, W, H);
   grad.addColorStop(0, '#ecfccb');
   grad.addColorStop(1, '#d1fae5');
@@ -91,6 +93,23 @@ async function renderRecapImage(recap: WeeklyRecap): Promise<Blob> {
     ctx.font = '500 26px Inter, sans-serif';
     ctx.fillText(label, x + 28, 1270);
   });
+
+  if (frame) {
+    const colors: Record<string, [string, string]> = {
+      frame_leaf: ['#16A34A', '#65A30D'],
+      frame_sunset: ['#F97316', '#EC4899'],
+      frame_gold: ['#CA8A04', '#FDE047'],
+    };
+    const [c1, c2] = colors[frame] ?? colors.frame_leaf;
+    const fg = ctx.createLinearGradient(0, 0, W, H);
+    fg.addColorStop(0, c1);
+    fg.addColorStop(1, c2);
+    ctx.strokeStyle = fg;
+    ctx.lineWidth = 28;
+    ctx.beginPath();
+    ctx.roundRect(14, 14, W - 28, H - 28, 40);
+    ctx.stroke();
+  }
 
   return await new Promise<Blob>((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Không tạo được ảnh.'))), 'image/png'),

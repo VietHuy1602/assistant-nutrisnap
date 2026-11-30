@@ -9,6 +9,7 @@ import { Copy, RefreshCw, Users, UserMinus, Heart } from 'lucide-react';
 import { buddyApi, type BuddiesResponse, type Buddy } from '../../api/buddyApi';
 import { normalizeAxiosError } from '../../utils/apiError';
 import { Sheet } from '../ui/kit';
+import { rewardsApi } from '../../api/rewardsApi';
 import { isNativeApp } from '../../export/saveNativeFile';
 import { useBackClose } from '../../app/backStack';
 
@@ -156,7 +157,10 @@ export const BuddyPanel: React.FC = () => {
                   {b.name.charAt(0).toUpperCase()}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-slate-900">{b.name}</p>
+                  <p className="truncate text-sm font-semibold text-slate-900">
+                    {b.name}
+                    {b.level_name && <span className="ml-2 rounded-full bg-nutri-selected px-2 py-0.5 text-xs font-medium text-nutri-primary">{b.level_name}</span>}
+                  </p>
                   <p className="text-xs text-slate-500">
                     {b.today_total ? `Hôm nay ${b.today_done}/${b.today_total} món` : 'Hôm nay chưa có thực đơn'} · {b.days_active_7}/7 ngày tuần này
                   </p>
@@ -211,6 +215,27 @@ export const BuddyPanel: React.FC = () => {
               </li>
             ))}
           </ul>
+          <h3 className="mt-5 text-sm font-semibold text-slate-800">Hoặc tặng Lá</h3>
+          <p className="text-xs text-slate-500">Mỗi ngày tặng tối đa 100 Lá. Lá được tặng không tính vào cấp độ.</p>
+          <div className="mt-2 grid grid-cols-3 gap-2">
+            {[10, 20, 50].map((amount) => (
+              <button
+                key={amount}
+                type="button"
+                onClick={() => {
+                  const target = cheering;
+                  setCheering(null);
+                  void run(async () => {
+                    await rewardsApi.gift(target.link_id, amount);
+                    setMsg({ ok: true, text: `Đã tặng ${amount} Lá cho ${target.name}.` });
+                  });
+                }}
+                className={`min-h-12 rounded-full border border-nutri-border text-sm font-semibold text-nutri-primary hover:bg-nutri-selected ${focus}`}
+              >
+                {amount} Lá
+              </button>
+            ))}
+          </div>
         </Sheet>
       )}
 

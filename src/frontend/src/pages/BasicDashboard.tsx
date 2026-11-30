@@ -35,6 +35,7 @@ import { StepsCard } from '../components/dashboard/StepsCard';
 import { DashboardWeightTrend } from '../components/dashboard/DashboardWeightTrend';
 import { PatternInsightsPanel } from '../components/analytics/PatternInsightsPanel';
 import { useProgressAnalytics } from '../hooks/useProgressAnalytics';
+import { DailyQuestsCard } from '../components/dashboard/DailyQuestsCard';
 
 export const BasicDashboard: React.FC = () => {
   const { user, hasGoal } = useAuth();
@@ -176,6 +177,9 @@ export const BasicDashboard: React.FC = () => {
 
       {/* Từ 20h: gợi ý thực đơn ngày mai nếu chưa có (cùng gợi ý với thông báo) */}
       {selectedDate === toLocalISODate() && <TomorrowPlanCard />}
+
+      {/* Nhiệm vụ hôm nay + vườn + Lá */}
+      {selectedDate === toLocalISODate() && <DailyQuestsCard />}
 
       {/* Lời cổ vũ mới từ bạn đồng hành */}
       {selectedDate === toLocalISODate() && <CheersCard />}

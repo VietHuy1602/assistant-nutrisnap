@@ -12,6 +12,7 @@ export interface Buddy {
   today_total: number;
   days_active_7: number;
   cheered_today: boolean;
+  level_name?: string;
 }
 
 export interface Cheer {
