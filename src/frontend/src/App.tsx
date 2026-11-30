@@ -47,6 +47,8 @@ const MonthlyReportPage = React.lazy(() => import('./pages/MonthlyReportPage'));
 const MealPlanPage = React.lazy(() => import('./pages/MealPlanPage'));
 const OnboardingSurvey = React.lazy(() => import('./pages/OnboardingSurvey'));
 const AdminPage = React.lazy(() => import('./pages/AdminPage'));
+const FriendsPage = React.lazy(() => import('./pages/FriendsPage'));
+const FriendChatPage = React.lazy(() => import('./pages/FriendChatPage'));
 
 
 // Chỉ import ApiStatusBadge trong môi trường phát triển (DEV)
@@ -87,6 +89,8 @@ export const App: React.FC = () => {
               <Route path="/health" element={<HealthConnectPage />} />
               <Route path="/rewards" element={<RewardsPage />} />
               <Route path="/gifts" element={<GiftsPage />} />
+              <Route path="/friends" element={<FriendsPage />} />
+              <Route path="/friends/chat" element={<FriendChatPage />} />
               <Route path="/progress" element={<Navigate to="/" replace />} />
               <Route path="/goal-setup" element={<GoalPlannerWizard />} />
               <Route path="/habits" element={<HabitPage />} />

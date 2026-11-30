@@ -30,7 +30,6 @@ import { TodayPlanCard } from '../components/dashboard/TodayPlanCard';
 import { TomorrowPlanCard } from '../components/dashboard/TomorrowPlanCard';
 import { WeeklyCoachCard } from '../components/dashboard/WeeklyCoachCard';
 import { MemoryCard } from '../components/dashboard/MemoryCard';
-import { CheersCard } from '../components/dashboard/CheersCard';
 import { StepsCard } from '../components/dashboard/StepsCard';
 import { DashboardWeightTrend } from '../components/dashboard/DashboardWeightTrend';
 import { PatternInsightsPanel } from '../components/analytics/PatternInsightsPanel';
@@ -205,9 +204,6 @@ export const BasicDashboard: React.FC = () => {
         {selectedDate === toLocalISODate() && <StepsCard />}
         {selectedDate === toLocalISODate() && <MemoryCard />}
       </div>
-
-      {/* Lời cổ vũ mới từ bạn đồng hành */}
-      {selectedDate === toLocalISODate() && <CheersCard />}
 
       {/* Danh sách các bữa ăn trong ngày */}
       <div>

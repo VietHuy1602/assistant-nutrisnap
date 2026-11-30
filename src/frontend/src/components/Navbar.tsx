@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink, Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Sparkles, Target, LayoutDashboard, LogOut, Camera, FileText, Flame } from 'lucide-react';
+import { ArrowLeft, Sparkles, Target, LayoutDashboard, LogOut, Camera, FileText, Flame, Users } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { draftStore } from '../storage/draftStore';
 import { MobileAccountMenu } from './MobileAccountMenu';
@@ -20,6 +20,8 @@ const SCREEN_TITLES: Record<string, string> = {
   '/health': 'Sức khỏe',
   '/rewards': 'Phần thưởng',
   '/gifts': 'Đổi quà',
+  '/friends': 'Bạn bè',
+  '/friends/chat': 'Trò chuyện',
 };
 const PARENT_PATH: Record<string, string> = {
   '/weekly-recap': '/capture',
@@ -30,6 +32,8 @@ const PARENT_PATH: Record<string, string> = {
   '/health': '/',
   '/rewards': '/',
   '/gifts': '/rewards',
+  '/friends': '/',
+  '/friends/chat': '/friends',
 };
 
 interface NavbarProps {
@@ -199,6 +203,25 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenChat }) => {
               <>
                 <Flame className="w-4 h-4" aria-hidden="true" />
                 <span className="hidden sm:inline" aria-current={isActive ? 'page' : undefined}>Thói quen</span>
+              </>
+            )}
+          </NavLink>
+
+          <NavLink
+            to="/friends"
+            aria-label="Bạn bè"
+            className={({ isActive }) =>
+              `flex min-h-12 min-w-11 items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus ${
+                isActive
+                  ? 'bg-emerald-50 text-nutri-primary font-semibold'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              }`
+            }
+          >
+            {({ isActive }) => (
+              <>
+                <Users className="w-4 h-4" aria-hidden="true" />
+                <span className="hidden sm:inline" aria-current={isActive ? 'page' : undefined}>Bạn bè</span>
               </>
             )}
           </NavLink>

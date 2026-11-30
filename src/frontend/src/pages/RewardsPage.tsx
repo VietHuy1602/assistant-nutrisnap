@@ -10,7 +10,7 @@ import { Award, Check, Gift, Leaf, Lock, ShieldCheck, Sparkles, Trophy } from 'l
 import { rememberEquipped, rewardsApi, type RewardsSummary, type Shop, type ShopItem } from '../api/rewardsApi';
 import { mealPlanApi, type NoteInsight } from '../api/mealPlanApi';
 import { normalizeAxiosError } from '../utils/apiError';
-import { Card, CardHeader, Notice, Sheet, btn, focusRing } from '../components/ui/kit';
+import { Card, CardHeader, Notice, Sheet, btn } from '../components/ui/kit';
 import { GardenPlant } from '../components/rewards/GardenPlant';
 import { LeafCount, LevelBar, QuestList } from '../components/rewards/RewardParts';
 
@@ -206,25 +206,6 @@ export const RewardsPage: React.FC = () => {
           )}
         </Card>
       )}
-
-      <Card label="Bảng xếp hạng nhóm">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-base font-bold text-slate-900">Bảng xếp hạng trong thử thách nhóm</p>
-            <p className="text-sm text-slate-500">Chỉ hiện số Lá kiếm được trong tuần, không hiện cân nặng hay calo.</p>
-          </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={data.leaderboard_opt_in}
-            aria-label="Tham gia bảng xếp hạng nhóm"
-            onClick={() => void run(async () => setData(await rewardsApi.setLeaderboard(!data.leaderboard_opt_in)))}
-            className={`relative h-8 w-14 shrink-0 rounded-full transition-colors ${data.leaderboard_opt_in ? 'bg-nutri-primary' : 'bg-slate-300'} ${focusRing}`}
-          >
-            <span className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all ${data.leaderboard_opt_in ? 'left-7' : 'left-1'}`} />
-          </button>
-        </div>
-      </Card>
 
       {data.history.length > 0 && (
         <Card label="Lịch sử Lá">

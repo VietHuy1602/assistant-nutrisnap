@@ -19,7 +19,7 @@ function Progress({ value, max, label }: { value: number; max: number; label: st
   );
 }
 
-/** Bảng xếp hạng Lá tuần này – chỉ những thành viên đã bật trong mục Phần thưởng. */
+/** Bảng xếp hạng Lá tuần này – chỉ những thành viên đã bật ở cuối trang Bạn bè. */
 const GroupLeaderboard: React.FC<{ groupId: number }> = ({ groupId }) => {
   const [rows, setRows] = useState<Array<{ name: string; is_me: boolean; leaves: number }>>([]);
   useEffect(() => {
