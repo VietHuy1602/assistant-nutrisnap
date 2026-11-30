@@ -7,7 +7,7 @@ import json
 from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlmodel import Session, col, select
 
@@ -61,7 +61,7 @@ class AcceptRequest(BaseModel):
 def _check_plan(plan: dict[str, Any]) -> None:
     days = plan.get("plan")
     if not isinstance(days, list) or not 1 <= len(days) <= 7:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Thực đơn không hợp lệ.")
+        raise HTTPException(status_code=422, detail="Thực đơn không hợp lệ.")
 
 
 @router.post("/generate", summary="Tạo thực đơn gợi ý (chưa lưu)",
@@ -77,7 +77,7 @@ def replace(req: ReplaceRequest, user: AuthenticatedUser = Depends(get_current_u
     try:
         return replace_item(session, user.id, req.plan, req.day_index, req.meal_type, req.food_id, reason=req.reason, note=req.note)
     except (StopIteration, IndexError, KeyError) as exc:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Không tìm thấy món cần đổi.") from exc
+        raise HTTPException(status_code=422, detail="Không tìm thấy món cần đổi.") from exc
 
 
 @router.post("/regenerate-days", summary="Tạo lại một hoặc vài ngày, giữ nguyên các ngày khác",
@@ -87,7 +87,7 @@ def regenerate(req: RegenerateDaysRequest, user: AuthenticatedUser = Depends(get
     try:
         return regenerate_days(session, user.id, req.plan, req.day_indexes)
     except (IndexError, KeyError, ValueError) as exc:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Ngày cần đổi không hợp lệ.") from exc
+        raise HTTPException(status_code=422, detail="Ngày cần đổi không hợp lệ.") from exc
 
 
 @router.post("/accept", summary="Lưu thực đơn người dùng đã đồng ý", status_code=201,

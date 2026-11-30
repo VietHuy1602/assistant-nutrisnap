@@ -68,20 +68,20 @@ async def register_endpoint(
 
         if len(clean_username) < 3:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                status_code=422,
                 detail="Tên đăng nhập phải có ít nhất 3 ký tự.",
             )
 
         is_valid_pwd, pwd_msg = validate_password(pwd)
         if not is_valid_pwd:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                status_code=422,
                 detail=pwd_msg,
             )
 
         if not validate_email(clean_email):
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                status_code=422,
                 detail="Định dạng email không hợp lệ.",
             )
 
@@ -152,7 +152,7 @@ async def login_endpoint(
     if "username_or_email" in body:
         if "password" not in body or not body.get("password"):
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                status_code=422,
                 detail="Mật khẩu là bắt buộc.",
             )
         ident = str(body["username_or_email"]).strip()
