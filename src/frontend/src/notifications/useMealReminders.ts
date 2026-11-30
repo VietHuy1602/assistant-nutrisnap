@@ -10,6 +10,13 @@ import { dashboardApi } from '../api/dashboardApi';
 import { onMealLogged } from '../utils/mealEvents';
 import { isRemindersSupported, onReminderTapped, syncMealReminders } from './mealReminders';
 
+const MEAL_SLOT: Record<string, string> = {
+  sáng: 'breakfast', sang: 'breakfast', breakfast: 'breakfast',
+  trưa: 'lunch', trua: 'lunch', lunch: 'lunch',
+  tối: 'dinner', toi: 'dinner', dinner: 'dinner',
+  phụ: 'snack', phu: 'snack', snack: 'snack',
+};
+
 export function useMealReminders(enabled: boolean): void {
   const navigate = useNavigate();
 
@@ -21,7 +28,8 @@ export function useMealReminders(enabled: boolean): void {
       try {
         const data = await dashboardApi.getDailyDashboard();
         if (cancelled) return;
-        const logged = (data.meals_summary || []).map((meal) => meal.meal_type);
+        // Backend lưu loại bữa bằng tiếng Việt ("Sáng"...): đổi về mã của lịch nhắc
+        const logged = (data.meals_summary || []).map((meal) => MEAL_SLOT[meal.meal_type.trim().toLowerCase()] ?? meal.meal_type);
         await syncMealReminders(logged);
       } catch {
         // Mất mạng: giữ lịch nhắc hiện có

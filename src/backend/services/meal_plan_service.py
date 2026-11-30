@@ -551,7 +551,7 @@ def replace_item(session: Session, user_id: int, plan: dict[str, Any], day_index
 def recent_plan_food_ids(session: Session, user_id: int, days: int = 7) -> set[int]:
     since = (date.today() - timedelta(days=days)).isoformat()
     ids: set[int] = set()
-    for row in session.exec(select(MealPlan).where(MealPlan.user_id == user_id, MealPlan.start_date >= since)).all():
+    for row in session.exec(select(MealPlan).where(MealPlan.user_id == user_id, MealPlan.status == "accepted", MealPlan.start_date >= since)).all():
         try:
             plan = json.loads(row.plan_json)
             ids |= {it["food_id"] for d in plan.get("plan", []) for m in d.get("meals", []) for it in m.get("items", []) if it.get("role") != "rice"}

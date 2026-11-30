@@ -5,14 +5,15 @@
  */
 
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { AlertTriangle, Ban, Beef, Camera, Check, ChefHat, ChevronDown, Clock, Droplets, Frown, Heart, Lightbulb, Minus, PenLine, RefreshCw, Repeat, Sparkles, ThumbsDown, Wallet, X, type LucideIcon } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { AlertTriangle, Ban, Beef, Camera, Check, ChefHat, ChevronDown, Clock, Droplets, Frown, Heart, Lightbulb, Minus, PenLine, RefreshCw, Repeat, Sparkles, ShoppingBasket, ThumbsDown, Wallet, X, type LucideIcon } from 'lucide-react';
 import { Mascot } from '../components/common/Mascot';
 import { diaryApi, type ChecklistDay } from '../api/diaryApi';
 import { TickMark } from '../components/checklist/ChecklistParts';
 import { mealPlanApi, REPLACE_REASONS, type MealPlan, type MealType, type NoteInsight, type PlanItem, type Recipe, type ReplaceReason } from '../api/mealPlanApi';
 import { useBackClose } from '../app/backStack';
 import { MealIcon } from '../components/common/MealIcon';
+import { emitPlanChanged } from '../notifications/usePlanReminders';
 
 const DAY_OPTIONS = [
   { days: 1, label: 'Hôm nay' },
@@ -79,8 +80,31 @@ export default function MealPlanPage() {
     mealPlanApi.insights().then(setInsights).catch(() => setInsights([]));
   }, []);
 
+  const [searchParams] = useSearchParams();
+  const editTomorrow = searchParams.get('tomorrow') === '1';
+
   useEffect(() => {
     let alive = true;
+    if (editTomorrow) {
+      // Mở từ thông báo 20h / thẻ "Thực đơn ngày mai": gợi ý ngày mai để đổi món rồi đồng ý
+      mealPlanApi
+        .tomorrow()
+        .then((t) => {
+          if (!alive) return;
+          if (!t.covered && t.plan) {
+            setPlan(t.plan);
+            setAccepted(false);
+            setDays(1);
+            setDayIndex(0);
+            setSwapped('Đây là gợi ý cho ngày mai. Đổi món nếu chưa ưng rồi bấm “Đồng ý tất cả”.');
+          }
+        })
+        .catch(() => undefined)
+        .finally(() => alive && setLoading(false));
+      return () => {
+        alive = false;
+      };
+    }
     mealPlanApi
       .current()
       .then((saved) => {
@@ -99,7 +123,7 @@ export default function MealPlanPage() {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [editTomorrow]);
 
   const generate = async (n = days) => {
     setLoading(true);
@@ -174,6 +198,7 @@ export default function MealPlanPage() {
     try {
       await mealPlanApi.accept(plan);
       setAccepted(true);
+      emitPlanChanged();
       setSwapped(null);
     } catch (err) {
       setError(errorText(err));
@@ -327,6 +352,11 @@ export default function MealPlanPage() {
                 <div className="h-full rounded-full bg-nutri-primary transition-all" style={{ width: `${checklist.total ? (checklist.done / checklist.total) * 100 : 0}%` }} />
               </div>
               <p className="mt-2 text-xs text-slate-500">{day.date === todayIso ? 'Chụp ảnh từng món sau khi ăn để tick vào checklist.' : day.date < todayIso ? 'Xem lại các món đã chụp trong ngày.' : 'Đến ngày này bạn có thể chụp ảnh để tick.'}</p>
+              {day.date >= todayIso && checklist.done < checklist.total && (
+                <Link to="/shopping" className="mt-2 inline-flex min-h-12 items-center gap-1.5 rounded-full px-3 -ml-3 text-sm font-semibold text-nutri-primary hover:bg-nutri-selected focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus">
+                  <ShoppingBasket aria-hidden="true" className="h-4 w-4" /> Danh sách đi chợ
+                </Link>
+              )}
             </div>
           )}
 

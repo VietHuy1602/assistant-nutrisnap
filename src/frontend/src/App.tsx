@@ -21,6 +21,9 @@ const MealDiaryPage = React.lazy(() =>
 const WeeklyRecapPage = React.lazy(() =>
   import('./pages/WeeklyRecapPage').then((m) => ({ default: m.WeeklyRecapPage })),
 );
+const ShoppingListPage = React.lazy(() =>
+  import('./pages/ShoppingListPage').then((m) => ({ default: m.ShoppingListPage })),
+);
 const ManualMealPage = React.lazy(() =>
   import('./pages/ManualMealPage').then((m) => ({ default: m.ManualMealPage })),
 );
@@ -67,6 +70,7 @@ export const App: React.FC = () => {
               <Route path="/capture" element={<MealDiaryPage />} />
               <Route path="/log-meal" element={<ManualMealPage />} />
               <Route path="/weekly-recap" element={<WeeklyRecapPage />} />
+              <Route path="/shopping" element={<ShoppingListPage />} />
               <Route path="/progress" element={<Navigate to="/" replace />} />
               <Route path="/goal-setup" element={<GoalPlannerWizard />} />
               <Route path="/habits" element={<HabitPage />} />

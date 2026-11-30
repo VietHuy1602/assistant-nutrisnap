@@ -11,6 +11,7 @@ import { UNAUTHORIZED_EVENT } from '../api/client';
 import { AuthResponse, LoginRequest, RegisterRequest, UserPublic } from '../types/api';
 import { isApiError } from '../utils/apiError';
 import { cancelMealReminders } from '../notifications/mealReminders';
+import { cancelPlanReminders } from '../notifications/planReminders';
 
 export type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated' | 'unreachable';
 
@@ -183,6 +184,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       // Dù API thất bại (ví dụ mất mạng), vẫn dọn sạch trạng thái đăng nhập cục bộ
     } finally {
       void cancelMealReminders();
+      void cancelPlanReminders();
       setUser(null);
       setHasGoal(false);
       setStatus('unauthenticated');

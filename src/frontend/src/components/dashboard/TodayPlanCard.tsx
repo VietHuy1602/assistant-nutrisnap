@@ -6,7 +6,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Camera, Check, ChevronRight, Sparkles } from 'lucide-react';
+import { Camera, Check, ChevronRight, Sparkles, ShoppingBasket } from 'lucide-react';
 import { mealPlanApi, type MealPlan, type PlanItem, type PlanMeal } from '../../api/mealPlanApi';
 import { diaryApi } from '../../api/diaryApi';
 import type { DailyDashboardMeal } from '../../types/api';
@@ -177,9 +177,16 @@ export const TodayPlanCard: React.FC<Props> = ({ date, meals }) => {
             <Link to="/capture" className={`${captureBtn} min-h-12 px-4 text-xs`}>
               <Camera aria-hidden="true" className="h-4 w-4" /> Chụp món khác
             </Link>
-            <Link to="/meal-plan" className="inline-flex min-h-12 items-center gap-1 text-sm font-semibold text-nutri-primary">
-              Xem thực đơn <ChevronRight aria-hidden="true" className="h-4 w-4" />
-            </Link>
+            <span className="flex items-center">
+              {isToday && done < total && (
+                <Link to="/shopping" className="inline-flex min-h-12 items-center gap-1 rounded-full px-3 text-sm font-semibold text-nutri-primary hover:bg-nutri-selected">
+                  <ShoppingBasket aria-hidden="true" className="h-4 w-4" /> Đi chợ
+                </Link>
+              )}
+              <Link to="/meal-plan" className="inline-flex min-h-12 items-center gap-1 rounded-full px-3 text-sm font-semibold text-nutri-primary hover:bg-nutri-selected">
+                Thực đơn <ChevronRight aria-hidden="true" className="h-4 w-4" />
+              </Link>
+            </span>
           </div>
         </>
       )}

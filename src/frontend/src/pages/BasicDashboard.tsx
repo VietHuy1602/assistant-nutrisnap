@@ -27,6 +27,7 @@ import { formatVNDate, toLocalISODate } from '../utils/date';
 import { MealDeleteDialog } from '../components/dashboard/MealDeleteDialog';
 import { Mascot } from '../components/common/Mascot';
 import { TodayPlanCard } from '../components/dashboard/TodayPlanCard';
+import { TomorrowPlanCard } from '../components/dashboard/TomorrowPlanCard';
 import { DashboardWeightTrend } from '../components/dashboard/DashboardWeightTrend';
 import { PatternInsightsPanel } from '../components/analytics/PatternInsightsPanel';
 import { useProgressAnalytics } from '../hooks/useProgressAnalytics';
@@ -168,6 +169,9 @@ export const BasicDashboard: React.FC = () => {
 
       {/* Thông báo nếu chưa tạo mục tiêu cá nhân */}
       {!hasGoal && <NoGoalNotice target={data.target_calories} />}
+
+      {/* Từ 20h: gợi ý thực đơn ngày mai nếu chưa có (cùng gợi ý với thông báo) */}
+      {selectedDate === toLocalISODate() && <TomorrowPlanCard />}
 
       {/* Khối chính 2 cột: Vòng Calo & 3 Thanh Macro */}
       <div className="dashboard-summary grid grid-cols-1 gap-4 items-stretch">
