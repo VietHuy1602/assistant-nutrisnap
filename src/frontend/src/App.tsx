@@ -14,8 +14,11 @@ const RegisterPage = React.lazy(() =>
 const BasicDashboard = React.lazy(() =>
   import('./pages/BasicDashboard').then((m) => ({ default: m.BasicDashboard })),
 );
-const MealCaptureFlow = React.lazy(() =>
-  import('./pages/MealCaptureFlow').then((m) => ({ default: m.MealCaptureFlow })),
+const MealDiaryPage = React.lazy(() =>
+  import('./pages/MealDiaryPage').then((m) => ({ default: m.MealDiaryPage })),
+);
+const ManualMealPage = React.lazy(() =>
+  import('./pages/ManualMealPage').then((m) => ({ default: m.ManualMealPage })),
 );
 const GoalPlannerWizard = React.lazy(() =>
   import('./pages/GoalPlannerWizard').then((m) => ({ default: m.GoalPlannerWizard })),
@@ -56,7 +59,8 @@ export const App: React.FC = () => {
             <Route path="/onboarding" element={<OnboardingSurvey />} />
             <Route element={<AppShell />}>
               <Route path="/" element={<BasicDashboard />} />
-              <Route path="/capture" element={<MealCaptureFlow />} />
+              <Route path="/capture" element={<MealDiaryPage />} />
+              <Route path="/log-meal" element={<ManualMealPage />} />
               <Route path="/progress" element={<Navigate to="/" replace />} />
               <Route path="/goal-setup" element={<GoalPlannerWizard />} />
               <Route path="/habits" element={<HabitPage />} />

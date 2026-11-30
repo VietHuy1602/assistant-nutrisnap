@@ -8,6 +8,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Camera, Check, ChefHat, ChevronDown, Clock, RefreshCw, Sparkles, ThumbsDown, X } from 'lucide-react';
 import { Mascot } from '../components/common/Mascot';
+import { diaryApi, type ChecklistDay } from '../api/diaryApi';
+import { TickMark } from '../components/checklist/ChecklistParts';
 import { mealPlanApi, REPLACE_REASONS, type MealPlan, type MealType, type PlanItem, type Recipe, type ReplaceReason } from '../api/mealPlanApi';
 
 const DAY_OPTIONS = [
@@ -45,6 +47,7 @@ export default function MealPlanPage() {
   const [note, setNote] = useState('');
   const [openRecipe, setOpenRecipe] = useState<number | null>(null);
   const [recipes, setRecipes] = useState<Record<number, Recipe | 'loading' | 'error'>>({});
+  const [checklist, setChecklist] = useState<ChecklistDay | null>(null);
 
   const toggleRecipe = async (foodId: number) => {
     if (openRecipe === foodId) {
@@ -72,6 +75,10 @@ export default function MealPlanPage() {
           setPlan(saved);
           setAccepted(true);
           setDays(saved.plan.length);
+          // Mở đúng ngày hôm nay nếu thực đơn đã lưu có chứa hôm nay
+          const t = new Date();
+          const iso = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+          setDayIndex(Math.max(0, saved.plan.findIndex((d) => d.date === iso)));
         }
       })
       .catch(() => undefined)
@@ -163,6 +170,21 @@ export default function MealPlanPage() {
   };
 
   const day = plan?.plan[dayIndex];
+
+  // Thực đơn đã đồng ý trở thành checklist: món nào đã chụp ảnh thì được tick
+  const dayDate = accepted ? day?.date : undefined;
+  useEffect(() => {
+    if (!dayDate) {
+      setChecklist(null);
+      return;
+    }
+    const controller = new AbortController();
+    diaryApi.getDay(dayDate, controller.signal).then(setChecklist).catch(() => setChecklist(null));
+    return () => controller.abort();
+  }, [dayDate, plan]);
+  const entryFor = (mealType: MealType, foodId: number) =>
+    checklist?.meals.find((m) => m.meal_type === mealType)?.items.find((i) => i.in_plan && i.food_id === foodId)?.entry ?? null;
+  const showChecklist = accepted && !!checklist && checklist.date === day?.date && checklist.has_plan;
 
   return (
     <div className="mx-auto max-w-3xl space-y-4 px-4 py-4 pb-28">
@@ -260,6 +282,19 @@ export default function MealPlanPage() {
             </div>
           </div>
 
+          {showChecklist && checklist && (
+            <div className="rounded-3xl border border-emerald-200 bg-white p-4" aria-label="Checklist thực đơn">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-sm font-bold text-slate-900">Checklist {day.date === todayIso ? 'hôm nay' : dayLabel(day.date)}</p>
+                <span className="text-xs font-semibold text-emerald-700">Đã ăn {checklist.done}/{checklist.total} món</span>
+              </div>
+              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
+                <div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${checklist.total ? (checklist.done / checklist.total) * 100 : 0}%` }} />
+              </div>
+              <p className="mt-2 text-xs text-slate-500">{day.date === todayIso ? 'Chụp ảnh từng món sau khi ăn để tick vào checklist.' : day.date < todayIso ? 'Xem lại các món đã chụp trong ngày.' : 'Đến ngày này bạn có thể chụp ảnh để tick.'}</p>
+            </div>
+          )}
+
           <ul className="space-y-3">
             {day.meals.map((meal) => (
               <li key={meal.meal_type} className="rounded-3xl border border-slate-100 bg-white p-4 shadow-sm">
@@ -270,25 +305,22 @@ export default function MealPlanPage() {
                   </h2>
                   <span className="flex items-center gap-2">
                     <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">{fmt(meal.totals.calories)} kcal</span>
-                    {day.date === todayIso && (
-                      <Link to={`/capture?meal=${meal.meal_type}`} aria-label={`Chụp ${meal.label.toLocaleLowerCase('vi-VN')}`}
-                        className="inline-flex min-h-8 items-center gap-1 rounded-full bg-[#9ADA26] px-3 text-xs font-bold text-[#171717]">
-                        <Camera aria-hidden="true" className="h-3.5 w-3.5" /> Chụp
-                      </Link>
-                    )}
                   </span>
                 </div>
                 <ul className="divide-y divide-slate-100">
                   {meal.items.map((item) => {
                     const key = `${dayIndex}-${meal.meal_type}-${item.food_id}`;
+                    const entry = showChecklist ? entryFor(meal.meal_type, item.food_id) : null;
                     return (
                       <li key={key} className="py-2">
                         <div className="flex items-center gap-3">
+                          {showChecklist && <TickMark done={!!entry} size="sm" />}
                           <div className="min-w-0 flex-1">
                             <p className="truncate font-semibold text-slate-800">{item.food_name}</p>
                             <p className="text-xs text-slate-500">
                               {ROLE_LABEL[item.role]} · {fmt(item.grams)} g · {fmt(item.calories)} kcal · đạm {fmt(item.protein_g)} g
                             </p>
+                            {entry?.note && <p className="mt-0.5 line-clamp-2 text-xs italic text-slate-600">“{entry.note}”</p>}
                             <button
                               type="button"
                               onClick={() => void toggleRecipe(item.food_id)}
@@ -300,7 +332,16 @@ export default function MealPlanPage() {
                               <ChevronDown aria-hidden="true" className={`h-3.5 w-3.5 transition-transform ${openRecipe === item.food_id ? 'rotate-180' : ''}`} />
                             </button>
                           </div>
-                        {item.role !== 'rice' && (
+                        {showChecklist && !entry && day.date === todayIso && (
+                          <Link
+                            to={`/capture?meal=${meal.meal_type}&food=${item.food_id}`}
+                            aria-label={`Chụp ${item.food_name}`}
+                            className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full bg-[#9ADA26] px-3 text-xs font-bold text-[#171717]"
+                          >
+                            <Camera aria-hidden="true" className="h-3.5 w-3.5" /> Chụp
+                          </Link>
+                        )}
+                        {item.role !== 'rice' && !entry && (
                           <button
                             type="button"
                             onClick={() => askReason(meal.meal_type, item)}

@@ -1,6 +1,7 @@
 import uuid
 from datetime import UTC, date, datetime, timedelta, timezone
 
+from sqlalchemy import Column, LargeBinary, UniqueConstraint
 from sqlmodel import Field, SQLModel
 
 # Múi giờ chuẩn Việt Nam (UTC+7)
@@ -275,3 +276,28 @@ class UserPreference(SQLModel, table=True):
     avoid_groups: str | None = Field(default="[]")
     analysis_json: str | None = Field(default=None)  # Phân tích nhu cầu (khảo sát + mục tiêu) do AI tạo
     updated_at: datetime = Field(default_factory=utc_now, nullable=False)
+
+
+# Bảng Checklist món ăn theo thực đơn đã đồng ý: mỗi món trong thực đơn được tick khi người dùng chụp ảnh món đó.
+# Ảnh lưu trực tiếp trong CSDL (đã nén ở client) để chạy được cả trên SQLite lẫn Postgres/Neon.
+class MealChecklistEntry(SQLModel, table=True):
+    __tablename__ = "meal_checklist_entries"
+    __table_args__ = (
+        UniqueConstraint("user_id", "entry_date", "meal_type", "food_id", name="uq_checklist_user_date_meal_food"),
+    )
+
+    id: int | None = Field(default=None, primary_key=True)
+    user_id: int = Field(
+        foreign_key="users.id",
+        ondelete="CASCADE",
+        index=True,
+        nullable=False,
+    )
+    entry_date: date = Field(default_factory=get_vn_today, index=True, nullable=False)
+    meal_type: str = Field(nullable=False)  # breakfast / lunch / snack / dinner
+    food_id: int = Field(nullable=False)
+    food_name: str = Field(nullable=False, max_length=200)
+    note: str | None = Field(default=None, max_length=500)
+    photo: bytes = Field(sa_column=Column(LargeBinary, nullable=False))
+    photo_content_type: str = Field(default="image/jpeg", nullable=False)
+    created_at: datetime = Field(default_factory=utc_now, nullable=False)

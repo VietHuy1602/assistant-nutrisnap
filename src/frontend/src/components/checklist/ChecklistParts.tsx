@@ -1,0 +1,178 @@
+/**
+ * src/frontend/src/components/checklist/ChecklistParts.tsx
+ * Thành phần dùng chung cho checklist món ăn: ảnh món (tải kèm cookie), ô tick,
+ * bảng ghi chú sau khi chụp và bảng xem lại ảnh + sửa ghi chú.
+ */
+
+import React, { useEffect, useState } from 'react';
+import { Check, Camera, Trash2, X } from 'lucide-react';
+import { diaryApi, type ChecklistEntry } from '../../api/diaryApi';
+
+export const focusRing = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus';
+
+export function formatTime(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+/** Ảnh của một món đã tick */
+export const DishPhoto: React.FC<{ entryId: number; className?: string; alt: string }> = ({ entryId, className = '', alt }) => {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    let created: string | null = null;
+    diaryApi
+      .getPhotoUrl(entryId, controller.signal)
+      .then((u) => {
+        created = u;
+        setUrl(u);
+      })
+      .catch(() => undefined);
+    return () => {
+      controller.abort();
+      if (created) URL.revokeObjectURL(created);
+    };
+  }, [entryId]);
+  if (!url) return <div className={`${className} animate-pulse bg-slate-100`} aria-hidden="true" />;
+  return <img src={url} alt={alt} className={`${className} object-cover`} />;
+};
+
+/** Ô tick tròn */
+export const TickMark: React.FC<{ done: boolean; size?: 'sm' | 'md' }> = ({ done, size = 'md' }) => {
+  const box = size === 'sm' ? 'h-6 w-6' : 'h-8 w-8';
+  const icon = size === 'sm' ? 'h-3.5 w-3.5' : 'h-5 w-5';
+  return done ? (
+    <span role="img" aria-label="Đã tick" className={`grid ${box} shrink-0 place-items-center rounded-full bg-emerald-500 text-white`}>
+      <Check className={icon} strokeWidth={3} />
+    </span>
+  ) : (
+    <span role="img" aria-label="Chưa tick" className={`${box} shrink-0 rounded-full border-2 border-slate-300`} />
+  );
+};
+
+const Sheet: React.FC<{ label: string; onClose: () => void; children: React.ReactNode }> = ({ label, onClose, children }) => (
+  <div role="dialog" aria-modal="true" aria-label={label} className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/70 p-3 sm:items-center" onClick={onClose}>
+    <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-3xl bg-white p-4 shadow-xl" onClick={(e) => e.stopPropagation()}>
+      {children}
+    </div>
+  </div>
+);
+
+/** Sau khi chụp: xem trước ảnh, nhập ghi chú rồi lưu để tick */
+export const NoteSheet: React.FC<{
+  dishName: string;
+  photo: Blob;
+  saving: boolean;
+  onSave: (note: string) => void;
+  onCancel: () => void;
+}> = ({ dishName, photo, saving, onSave, onCancel }) => {
+  const [note, setNote] = useState('');
+  const [preview, setPreview] = useState<string | null>(null);
+  useEffect(() => {
+    const u = URL.createObjectURL(photo);
+    setPreview(u);
+    return () => URL.revokeObjectURL(u);
+  }, [photo]);
+
+  return (
+    <Sheet label={`Ghi chú cho ${dishName}`} onClose={saving ? () => undefined : onCancel}>
+      <p className="text-xs font-bold uppercase tracking-wide text-emerald-700">Đã chụp</p>
+      <h2 className="text-lg font-bold text-slate-900">{dishName}</h2>
+      {preview && <img src={preview} alt={`Ảnh ${dishName}`} className="mt-3 aspect-square w-full rounded-2xl object-cover" />}
+      <label htmlFor="dish-note" className="mt-3 block text-sm font-semibold text-slate-800">Ghi chú</label>
+      <textarea
+        id="dish-note"
+        value={note}
+        onChange={(e) => setNote(e.target.value.slice(0, 500))}
+        rows={3}
+        placeholder="Ví dụ: ăn hết nửa phần, hơi mặn, thêm rau…"
+        className={`mt-1 w-full rounded-2xl border border-slate-200 p-3 text-sm ${focusRing}`}
+      />
+      <p className="text-right text-[11px] text-slate-400">{note.length}/500</p>
+      <div className="mt-2 grid grid-cols-2 gap-2">
+        <button type="button" onClick={onCancel} disabled={saving} className={`min-h-11 rounded-full border border-slate-200 text-sm font-semibold text-slate-600 ${focusRing}`}>
+          Hủy
+        </button>
+        <button
+          type="button"
+          onClick={() => onSave(note)}
+          disabled={saving}
+          className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-emerald-600 text-sm font-bold text-white disabled:opacity-60 ${focusRing}`}
+        >
+          <Check className="h-4 w-4" aria-hidden="true" />
+          {saving ? 'Đang lưu…' : 'Lưu & tick'}
+        </button>
+      </div>
+    </Sheet>
+  );
+};
+
+/** Xem lại ảnh một món đã tick, sửa ghi chú, chụp lại hoặc bỏ tick (chỉ hôm nay) */
+export const EntrySheet: React.FC<{
+  entry: ChecklistEntry;
+  canEditToday: boolean;
+  onClose: () => void;
+  onNoteSaved: (entry: ChecklistEntry) => void;
+  onRetake?: () => void;
+  onUntick?: () => void;
+}> = ({ entry, canEditToday, onClose, onNoteSaved, onRetake, onUntick }) => {
+  const [note, setNote] = useState(entry.note ?? '');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const changed = note.trim() !== (entry.note ?? '');
+
+  const save = async () => {
+    setSaving(true);
+    setError(null);
+    try {
+      onNoteSaved(await diaryApi.updateNote(entry.id, note));
+    } catch {
+      setError('Không lưu được ghi chú. Vui lòng thử lại.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Sheet label={`Ảnh ${entry.food_name}`} onClose={onClose}>
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <h2 className="text-lg font-bold text-slate-900">{entry.food_name}</h2>
+          <p className="text-xs text-slate-500">Chụp lúc {formatTime(entry.created_at)} · {entry.entry_date.split('-').reverse().join('/')}</p>
+        </div>
+        <button type="button" onClick={onClose} aria-label="Đóng" className={`grid h-10 w-10 place-items-center rounded-xl hover:bg-slate-100 ${focusRing}`}>
+          <X className="h-5 w-5" aria-hidden="true" />
+        </button>
+      </div>
+      <DishPhoto entryId={entry.id} className="mt-3 aspect-square w-full rounded-2xl" alt={`Ảnh ${entry.food_name}`} />
+      <label htmlFor="entry-note" className="mt-3 block text-sm font-semibold text-slate-800">Ghi chú</label>
+      <textarea
+        id="entry-note"
+        value={note}
+        onChange={(e) => setNote(e.target.value.slice(0, 500))}
+        rows={3}
+        placeholder="Chưa có ghi chú"
+        className={`mt-1 w-full rounded-2xl border border-slate-200 p-3 text-sm ${focusRing}`}
+      />
+      {error && <p role="alert" className="mt-1 text-xs text-amber-700">{error}</p>}
+      <div className="mt-2 flex flex-wrap gap-2">
+        {changed && (
+          <button type="button" onClick={save} disabled={saving} className={`min-h-10 rounded-full bg-emerald-600 px-4 text-sm font-bold text-white disabled:opacity-60 ${focusRing}`}>
+            {saving ? 'Đang lưu…' : 'Lưu ghi chú'}
+          </button>
+        )}
+        {canEditToday && onRetake && (
+          <button type="button" onClick={onRetake} className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border border-slate-200 px-4 text-sm font-semibold text-slate-700 ${focusRing}`}>
+            <Camera className="h-4 w-4" aria-hidden="true" /> Chụp lại
+          </button>
+        )}
+        {canEditToday && onUntick && (
+          <button type="button" onClick={onUntick} className={`ml-auto inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-rose-600 hover:bg-rose-50 ${focusRing}`}>
+            <Trash2 className="h-4 w-4" aria-hidden="true" /> Bỏ tick
+          </button>
+        )}
+      </div>
+    </Sheet>
+  );
+};

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Camera, ArrowRight, Trash2 } from 'lucide-react';
+import { ArrowRight, Trash2 } from 'lucide-react';
 import { FoodSearchCombobox } from './FoodSearchCombobox';
 import type { DraftMealItem, MealDraftAction } from './mealDraftReducer';
 import type { FoodReferenceItem } from '../../types/api';
@@ -10,7 +10,6 @@ interface ManualEntryPanelProps {
   items: DraftMealItem[];
   dispatch: React.Dispatch<MealDraftAction>;
   onProceedToReview: () => void;
-  onSwitchToCamera: () => void;
   reason?: string;
   className?: string;
 }
@@ -20,7 +19,6 @@ export const ManualEntryPanel: React.FC<ManualEntryPanelProps> = ({
   items,
   dispatch,
   onProceedToReview,
-  onSwitchToCamera,
   reason,
   className = '',
 }) => {
@@ -40,14 +38,6 @@ export const ManualEntryPanel: React.FC<ManualEntryPanelProps> = ({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={onSwitchToCamera}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors"
-        >
-          <Camera className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Dùng máy ảnh</span>
-        </button>
       </div>
 
       {/* Chọn loại bữa */}

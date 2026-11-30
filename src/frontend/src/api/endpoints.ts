@@ -14,9 +14,12 @@ export const ENDPOINTS = {
   // Goals
   GOALS: '/goals',
 
-  // AI Vision & Recognition (W3 PoC)
-  RECOGNIZE_FOOD: '/ai/recognize-food',
-  ANALYZE_DISH: '/ai/analyze-dish',
+  // Checklist món ăn theo thực đơn (chụp ảnh từng món)
+  DIARY_DAY: '/diary/day',
+  DIARY_MONTH: '/diary/month',
+  DIARY_ENTRIES: '/diary/entries',
+  DIARY_ENTRY: (entryId: number | string) => `/diary/entries/${entryId}`,
+  DIARY_PHOTO: (entryId: number | string) => `/diary/entries/${entryId}/photo`,
 
   // Meal Logging & Preview (Two-Step Confirmation)
   MEAL_LOG: '/meals/log',

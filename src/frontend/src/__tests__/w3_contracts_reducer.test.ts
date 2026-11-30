@@ -6,7 +6,6 @@
 
 import { describe, it, expect } from 'vitest';
 import {
-  recognizeFoodResponseSchema,
   mealLogResponseSchema,
   dailyDashboardResponseSchema,
   foodSearchResponseSchema,
@@ -19,68 +18,9 @@ import {
   MealDraftState,
   DraftMealItem,
 } from '../components/meal/mealDraftReducer';
-import type { FoodReferenceItem, RecognizedFoodItem } from '../types/api';
+import type { FoodReferenceItem } from '../types/api';
 
 describe('W3 Contracts — Zod Schemas & Tolerant Reader', () => {
-  it('1. recognizeFoodResponseSchema parse thành công payload nhận diện chuẩn', () => {
-    const raw = {
-      success: true,
-      status: 'pending_confirmation',
-      meal_type: 'lunch',
-      detected_items: [
-        {
-          food_id: 1,
-          food_name: 'Phở bò tái',
-          estimated_gram: 450,
-          confidence: 0.95,
-          matched_name: 'Phở bò',
-          estimated_calories: 540,
-        },
-      ],
-      total_estimated_calories: 540,
-      message: 'Nhận diện thành công',
-    };
-
-    const parsed = recognizeFoodResponseSchema.parse(raw);
-    expect(parsed.status).toBe('pending_confirmation');
-    expect(parsed.detected_items).toHaveLength(1);
-    expect(parsed.detected_items[0].food_name).toBe('Phở bò tái');
-  });
-
-  it('2. recognizeFoodResponseSchema chấp nhận trường bổ sung không khai báo (Tolerant Reader)', () => {
-    const raw = {
-      status: 'pending_confirmation',
-      detected_items: [
-        {
-          food_id: 2,
-          food_name: 'Cơm tấm',
-          estimated_gram: 300,
-          confidence: 0.88,
-          extra_ai_model_version: 'vision-v2.1', // Trường mở rộng
-        },
-      ],
-      backend_latency_ms: 320,
-    };
-
-    const parsed = recognizeFoodResponseSchema.parse(raw);
-    expect(parsed.status).toBe('pending_confirmation');
-    expect(parsed.detected_items[0].food_name).toBe('Cơm tấm');
-  });
-
-  it('3. recognizeFoodResponseSchema báo lỗi nếu thiếu trường bắt buộc', () => {
-    const invalid = {
-      status: 'pending_confirmation',
-      detected_items: [
-        {
-          // Thiếu food_name và estimated_gram
-          food_id: 3,
-        },
-      ],
-    };
-
-    expect(() => recognizeFoodResponseSchema.parse(invalid)).toThrow();
-  });
-
   it('4. mealLogResponseSchema parse thành công phản hồi lưu bữa ăn', () => {
     const raw = {
       meal_id: 42,
@@ -155,46 +95,6 @@ describe('W3 Reducer — mealDraftReducer (ADR-W3-04 Pure Reducer & Draft Manage
   it('7. SET_MEAL_TYPE cập nhật loại bữa ăn', () => {
     const next = mealDraftReducer(initialDraftState, { type: 'SET_MEAL_TYPE', mealType: 'dinner' });
     expect(next.mealType).toBe('dinner');
-  });
-
-  it('8. LOAD_RECOGNIZED nạp danh sách món từ AI và sinh key duy nhất ổn định', () => {
-    const recognizedItems: RecognizedFoodItem[] = [
-      {
-        food_id: 1,
-        food_name: 'Phở bò',
-        estimated_gram: 400,
-        confidence: 0.9,
-        is_matched: true,
-        estimated_calories: 500,
-        protein_g: 25,
-        carbs_g: 60,
-        fat_g: 12,
-      },
-      {
-        food_id: 2,
-        food_name: 'Quẩy',
-        estimated_gram: 50,
-        confidence: 0.8,
-        is_matched: true,
-        estimated_calories: 120,
-        protein_g: 3,
-        carbs_g: 18,
-        fat_g: 5,
-      },
-    ];
-
-    const next = mealDraftReducer(initialDraftState, {
-      type: 'LOAD_RECOGNIZED',
-      recognizedItems,
-      mealType: 'breakfast',
-    });
-
-    expect(next.mealType).toBe('breakfast');
-    expect(next.items).toHaveLength(2);
-    expect(next.items[0].food_name).toBe('Phở bò');
-    expect(next.items[0].estimated_gram).toBe(400);
-    expect(next.items[0].key).toBeDefined();
-    expect(next.items[0].key).not.toBe(next.items[1].key);
   });
 
   it('9. SET_GRAM cập nhật số gam và giới hạn trong khoảng 0 - 3000g', () => {

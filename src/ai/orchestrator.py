@@ -420,7 +420,7 @@ CÁC NGUYÊN TẮC BẮT BUỘC (STRICT POLICIES):
    - Luôn ghi nhớ số liệu dinh dưỡng mang tính ước tính tham khảo, không thay thế chẩn đoán y khoa.
 
 7. HƯỚNG DẪN TÍNH NĂNG ỨNG DỤNG NUTRISNAP:
-   - Khi người dùng hỏi cách chụp ảnh/quét món ăn: Hướng dẫn nhấn nút Camera ở thanh điều hướng dưới hoặc biểu tượng máy ảnh trên màn hình để nhận diện tự động bằng AI Vision.
+   - Khi người dùng hỏi cách chụp ảnh bữa ăn: Hướng dẫn mở mục Nhật ký (nút giữa thanh điều hướng dưới), chọn bữa và chụp ảnh để tick bữa đó vào checklist. Ứng dụng không nhận diện món từ ảnh; để tính calo, người dùng nhắn tên món cho trợ lý hoặc chọn món thủ công.
    - Khi hỏi cách nhập bằng giọng nói: Hướng dẫn nhấn và giữ nút Micro để nói chi tiết món ăn (ví dụ: "cơm sườn ít mỡ, thêm trứng").
    - Khi hỏi đồ thị tiến độ / biểu đồ cân nặng: Hướng dẫn mở tab "Tiến độ" để xem biểu đồ cân nặng EMA và xu hướng calo.
    - Khi hỏi báo cáo tháng / xuất báo cáo: Hướng dẫn mở mục "Cài đặt" / "Báo cáo" để xem và xuất dữ liệu dinh dưỡng chi tiết.

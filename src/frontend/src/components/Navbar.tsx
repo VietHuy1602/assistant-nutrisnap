@@ -26,7 +26,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenChat }) => {
   };
 
   const prefetchCapture = () => {
-    import('../pages/MealCaptureFlow');
+    import('../pages/MealDiaryPage');
   };
 
   const prefetchHabits = () => {
@@ -93,7 +93,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenChat }) => {
           {hasGoal && (
             <NavLink
               to="/capture"
-              aria-label="Chụp bữa ăn"
+              aria-label="Chụp món ăn"
               onMouseEnter={prefetchCapture}
               onFocus={prefetchCapture}
               className={({ isActive }) =>
@@ -105,7 +105,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenChat }) => {
               }
             >
               <Camera className="w-4 h-4" />
-              <span className="hidden sm:inline">Chụp bữa ăn</span>
+              <span className="hidden sm:inline">Chụp món ăn</span>
             </NavLink>
           )}
 

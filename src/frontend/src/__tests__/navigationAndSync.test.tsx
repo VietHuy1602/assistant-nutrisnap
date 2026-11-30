@@ -34,7 +34,7 @@ describe('Step 7: Six-Section Navigation, Mobile BottomNav and Cross-Screen Sync
   });
 
   describe('Navbar desktop navigation', () => {
-    it('1. renders sections (Tổng quan, Chụp bữa ăn, Mục tiêu, Thói quen, Báo cáo) and AI trigger, without Tiến độ', () => {
+    it('1. renders sections (Tổng quan, Chụp món ăn, Mục tiêu, Thói quen, Báo cáo) and AI trigger, without Tiến độ', () => {
       const openChat = vi.fn();
       render(
         <MemoryRouter initialEntries={['/']}>
@@ -43,7 +43,7 @@ describe('Step 7: Six-Section Navigation, Mobile BottomNav and Cross-Screen Sync
       );
 
       expect(screen.getByRole('link', { name: /tổng quan/i })).toBeDefined();
-      expect(screen.getByRole('link', { name: /chụp bữa ăn/i })).toBeDefined();
+      expect(screen.getByRole('link', { name: /chụp món ăn/i })).toBeDefined();
       expect(screen.getByRole('link', { name: /mục tiêu/i })).toBeDefined();
       expect(screen.queryByRole('link', { name: /tiến độ/i })).toBeNull();
       expect(screen.getByRole('link', { name: /thói quen/i })).toBeDefined();
