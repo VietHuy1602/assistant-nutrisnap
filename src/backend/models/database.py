@@ -99,6 +99,9 @@ def init_db(target_engine: Engine | None = None) -> None:
         "user_preferences": [
             ("analysis_json", "TEXT"),
         ],
+        "weekly_goals": [
+            ("param", "INTEGER"),
+        ],
         "food_dislikes": [
             ("reason", "VARCHAR(40)"),
             ("note", "VARCHAR(200)"),

@@ -350,6 +350,7 @@ class WeeklyGoal(SQLModel, table=True):
     week_start: date = Field(nullable=False, index=True)  # thứ Hai của tuần áp dụng
     goal_key: str = Field(nullable=False, max_length=40)
     target: int = Field(nullable=False)
+    param: int | None = Field(default=None)  # tham số riêng của mục tiêu (ví dụ số bước mỗi ngày)
     created_at: datetime = Field(default_factory=utc_now, nullable=False)
 
 
