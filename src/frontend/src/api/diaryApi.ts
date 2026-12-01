@@ -18,6 +18,9 @@ export interface ChecklistEntry {
   food_name: string;
   note: string | null;
   created_at: string;
+  /** Số gam người dùng nhập khi chụp; calo do backend tính từ dữ liệu món (null nếu chưa nhập) */
+  grams?: number | null;
+  calories?: number | null;
 }
 
 export interface ChecklistItem {
@@ -91,10 +94,11 @@ export const diaryApi = {
     return { ...data, days: Array.isArray(data.days) ? data.days : [] };
   },
 
-  async uploadPhoto(mealType: ChecklistMealType, foodId: number, photo: Blob, note?: string): Promise<ChecklistEntry> {
+  async uploadPhoto(mealType: ChecklistMealType, foodId: number, photo: Blob, note: string | undefined, grams: number): Promise<ChecklistEntry> {
     const form = new FormData();
     form.append('meal_type', mealType);
     form.append('food_id', String(foodId));
+    form.append('grams', String(grams));
     if (note && note.trim()) form.append('note', note.trim());
     const ext = photo.type === 'image/png' ? 'png' : photo.type === 'image/webp' ? 'webp' : 'jpg';
     form.append('photo', photo, `dish.${ext}`);
@@ -107,6 +111,15 @@ export const diaryApi = {
 
   async updateNote(entryId: number, note: string): Promise<ChecklistEntry> {
     const { data } = await apiClient.patch<ChecklistEntry>(ENDPOINTS.DIARY_ENTRY(entryId), { note: note.trim() || null });
+    return data;
+  },
+
+  /** Sửa ghi chú và số gam (backend tính lại calo) */
+  async updateEntry(entryId: number, changes: { note?: string; grams?: number }): Promise<ChecklistEntry> {
+    const body: Record<string, unknown> = {};
+    if (changes.note !== undefined) body.note = changes.note.trim() || null;
+    if (changes.grams !== undefined) body.grams = changes.grams;
+    const { data } = await apiClient.patch<ChecklistEntry>(ENDPOINTS.DIARY_ENTRY(entryId), body);
     return data;
   },
 

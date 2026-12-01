@@ -118,6 +118,16 @@ def delete_meal(
     if verify_meal_ownership(session=session, meal_id=meal_id, authenticated_user_id=current_user.id):
         meal = session.get(Meal, meal_id)
         if meal:
+            from sqlmodel import select
+
+            from src.backend.models.schema import MealChecklistEntry, MealItem
+
+            # Món chụp trong checklist trỏ tới bữa này: giữ tick nhưng bỏ số gam (calo không còn được cộng)
+            for e in session.exec(select(MealChecklistEntry).where(MealChecklistEntry.meal_id == meal_id)).all():
+                e.meal_id, e.grams = None, None
+                session.add(e)
+            for it in session.exec(select(MealItem).where(MealItem.meal_id == meal_id)).all():
+                session.delete(it)
             session.delete(meal)
             session.commit()
     return {

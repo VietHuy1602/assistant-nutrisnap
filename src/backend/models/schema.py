@@ -314,6 +314,9 @@ class MealChecklistEntry(SQLModel, table=True):
     food_id: int = Field(nullable=False)
     food_name: str = Field(nullable=False, max_length=200)
     note: str | None = Field(default=None, max_length=500)
+    # Số gam người dùng nhập khi chụp (không đoán); calo tính từ food_references và lưu thành bữa ăn ở bảng meals
+    grams: float | None = Field(default=None)
+    meal_id: int | None = Field(default=None, foreign_key="meals.id", ondelete="SET NULL")
     photo: bytes = Field(sa_column=Column(LargeBinary, nullable=False))
     photo_content_type: str = Field(default="image/jpeg", nullable=False)
     created_at: datetime = Field(default_factory=utc_now, nullable=False)

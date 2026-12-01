@@ -14,7 +14,7 @@ from src.backend.core.config import settings
 from src.backend.models.database import get_session
 from src.backend.models.schema import get_vn_today
 from src.backend.services.api_security import rate_limit_dependency
-from src.backend.services.auth_guard import AuthenticatedUser, get_current_user
+from src.backend.services.auth_guard import AuthenticatedUser, get_current_user, verify_csrf_protection
 from src.backend.services.diary_service import (
     MAX_NOTE_CHARS,
     MAX_PHOTO_BYTES,
@@ -35,6 +35,7 @@ router = APIRouter(prefix="/api/v1/diary", tags=["Meal Checklist"])
 
 class NoteUpdate(BaseModel):
     note: str | None = Field(default=None, max_length=MAX_NOTE_CHARS)
+    grams: float | None = Field(default=None, gt=0, le=3000, description="Số gam đã ăn (đổi thì calo được tính lại)")
 
 
 @router.get("/day", response_model=ChecklistDayOut, summary="Checklist món ăn của một ngày (theo thực đơn đã đồng ý)")
@@ -74,11 +75,12 @@ def diary_week_recap_endpoint(
     response_model=ChecklistEntryOut,
     status_code=status.HTTP_201_CREATED,
     summary="Chụp ảnh một món trong thực đơn hôm nay (kèm ghi chú) -> tick món đó",
-    dependencies=[Depends(rate_limit_dependency("diary_upload", settings.DATA_MUTATION_RATE_LIMIT))],
+    dependencies=[Depends(verify_csrf_protection), Depends(rate_limit_dependency("diary_upload", settings.DATA_MUTATION_RATE_LIMIT))],
 )
 async def diary_upload_endpoint(
     meal_type: str = Form(...),
     food_id: int = Form(...),
+    grams: float = Form(..., gt=0, le=3000, description="Số gam người dùng đã ăn – bắt buộc để tính calo"),
     note: str | None = Form(default=None),
     photo: UploadFile = File(...),
     current_user: AuthenticatedUser = Depends(get_current_user),
@@ -86,7 +88,7 @@ async def diary_upload_endpoint(
 ):
     data = await photo.read(MAX_PHOTO_BYTES + 1)
     try:
-        return save_today_photo(session, current_user.id, meal_type, food_id, data, (photo.content_type or "").lower(), note)
+        return save_today_photo(session, current_user.id, meal_type, food_id, data, (photo.content_type or "").lower(), note, grams)
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
@@ -94,8 +96,8 @@ async def diary_upload_endpoint(
 @router.patch(
     "/entries/{entry_id}",
     response_model=ChecklistEntryOut,
-    summary="Sửa ghi chú của một món đã tick",
-    dependencies=[Depends(rate_limit_dependency("diary_note", settings.DATA_MUTATION_RATE_LIMIT))],
+    summary="Sửa ghi chú và/hoặc số gam của một món đã tick",
+    dependencies=[Depends(verify_csrf_protection), Depends(rate_limit_dependency("diary_note", settings.DATA_MUTATION_RATE_LIMIT))],
 )
 def diary_note_endpoint(
     entry_id: int,
@@ -104,7 +106,9 @@ def diary_note_endpoint(
     session: Session = Depends(get_session),
 ):
     try:
-        entry = update_note(session, current_user.id, entry_id, body.note)
+        fields = body.model_fields_set
+        entry = update_note(session, current_user.id, entry_id,
+                            **({"note": body.note} if "note" in fields else {}), grams=body.grams)
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
     if entry is None:
@@ -128,7 +132,7 @@ def diary_photo_endpoint(
     "/entries/{entry_id}",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Bỏ tick một món của hôm nay",
-    dependencies=[Depends(rate_limit_dependency("diary_delete", settings.DATA_MUTATION_RATE_LIMIT))],
+    dependencies=[Depends(verify_csrf_protection), Depends(rate_limit_dependency("diary_delete", settings.DATA_MUTATION_RATE_LIMIT))],
 )
 def diary_delete_endpoint(
     entry_id: int,

@@ -27,6 +27,9 @@ interface Target {
   mealType: ChecklistMealType;
   foodId: number;
   foodName: string;
+  /** Khẩu phần và calo trong thực đơn (dữ liệu món) để gợi ý và xem trước calo theo số gam người dùng nhập */
+  planGrams?: number | null;
+  planCalories?: number | null;
 }
 
 export const MealDiaryPage: React.FC = () => {
@@ -99,12 +102,12 @@ export const MealDiaryPage: React.FC = () => {
     setPending({ target, photo: file });
   };
 
-  const savePending = async (note: string) => {
+  const savePending = async (note: string, grams: number) => {
     if (!pending) return;
     setSaving(true);
     try {
       const { blob } = await prepareImageForUpload(pending.photo, { maxDimension: 1280, quality: 0.8 });
-      await diaryApi.uploadPhoto(pending.target.mealType, pending.target.foodId, blob, note);
+      await diaryApi.uploadPhoto(pending.target.mealType, pending.target.foodId, blob, note, grams);
       setNotice({ kind: 'ok', text: `Đã tick “${pending.target.foodName}”!` });
       setPending(null);
       setReload((n) => n + 1);
@@ -213,7 +216,10 @@ export const MealDiaryPage: React.FC = () => {
           <ul className="flex flex-col gap-2">
             {meal.items.map((item) => {
               const entry = item.entry;
-              const target: Target = { mealType: meal.meal_type, foodId: item.food_id, foodName: item.food_name };
+              const target: Target = {
+                mealType: meal.meal_type, foodId: item.food_id, foodName: item.food_name,
+                planGrams: item.grams, planCalories: item.calories,
+              };
               const highlighted = highlightMeal === meal.meal_type && highlightFood === item.food_id && isToday && !entry;
               return (
                 <li
@@ -231,8 +237,13 @@ export const MealDiaryPage: React.FC = () => {
                   )}
                   <button type="button" disabled={!entry} onClick={() => entry && setViewing(entry)} className={`flex min-w-0 flex-1 flex-col text-left ${focusRing} rounded-lg`}>
                     <span className="truncate text-sm font-semibold text-slate-900">{item.food_name}</span>
+                    {entry?.grams ? (
+                      <span className="text-xs font-semibold text-nutri-primary">Đã ăn {fmt(entry.grams)} g · {fmt(entry.calories ?? 0)} kcal</span>
+                    ) : entry ? (
+                      <span className="text-xs font-semibold text-amber-700">Chưa nhập số gam – chạm để nhập</span>
+                    ) : null}
                     <span className="text-xs text-slate-500">
-                      {item.in_plan ? `${fmt(item.grams ?? 0)} g · ${fmt(item.calories ?? 0)} kcal` : 'Món đã đổi khỏi thực đơn'}
+                      {item.in_plan ? `Thực đơn: ${fmt(item.grams ?? 0)} g · ${fmt(item.calories ?? 0)} kcal` : 'Món đã đổi khỏi thực đơn'}
                     </span>
                     {entry?.note && <span className="mt-0.5 line-clamp-2 text-xs italic text-slate-600">“{entry.note}”</span>}
                   </button>
@@ -305,7 +316,15 @@ export const MealDiaryPage: React.FC = () => {
       </Link>
 
       {pending && (
-        <NoteSheet dishName={pending.target.foodName} photo={pending.photo} saving={saving} onSave={(n) => void savePending(n)} onCancel={() => setPending(null)} />
+        <NoteSheet
+          dishName={pending.target.foodName}
+          photo={pending.photo}
+          saving={saving}
+          planGrams={pending.target.planGrams}
+          planCalories={pending.target.planCalories}
+          onSave={(n, g) => void savePending(n, g)}
+          onCancel={() => setPending(null)}
+        />
       )}
       {viewing && (
         <EntrySheet

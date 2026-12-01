@@ -63,15 +63,68 @@ const Sheet: React.FC<{ label: string; onClose: () => void; children: React.Reac
   );
 };
 
-/** Sau khi chụp: xem trước ảnh, nhập ghi chú rồi lưu để tick */
+/** Số gam hợp lệ cho một khẩu phần (giống kiểm tra ở backend: > 0 và ≤ 3000 g) */
+export function parseGrams(raw: string): number | null {
+  const n = Number(raw.replace(',', '.'));
+  return Number.isFinite(n) && n > 0 && n <= 3000 ? Math.round(n * 10) / 10 : null;
+}
+
+/** Ô nhập số gam đã ăn + xem trước calo. Calo/100 g lấy từ dữ liệu món trong thực đơn, không đoán. */
+export const GramsField: React.FC<{
+  id: string;
+  value: string;
+  onChange: (v: string) => void;
+  planGrams?: number | null;
+  planCalories?: number | null;
+}> = ({ id, value, onChange, planGrams, planCalories }) => {
+  const grams = parseGrams(value);
+  const per100 = planGrams && planCalories ? (planCalories / planGrams) * 100 : null;
+  return (
+    <div className="mt-3">
+      <label htmlFor={id} className="block text-sm font-semibold text-slate-800">
+        Bạn đã ăn bao nhiêu gam? <span className="text-rose-600" aria-hidden="true">*</span>
+      </label>
+      <div className="mt-1 flex items-center gap-2">
+        <input
+          id={id}
+          inputMode="decimal"
+          value={value}
+          onChange={(e) => onChange(e.target.value.replace(/[^0-9.,]/g, '').slice(0, 6))}
+          aria-describedby={`${id}-help`}
+          aria-invalid={value !== '' && grams === null}
+          className={`min-h-12 w-32 rounded-2xl border border-slate-200 px-4 text-base font-semibold tabular-nums ${focusRing}`}
+        />
+        <span className="text-sm font-semibold text-slate-600">gam</span>
+        {grams !== null && per100 !== null && (
+          <span className="ml-auto rounded-full bg-nutri-selected px-3 py-1 text-sm font-bold tabular-nums text-nutri-primary">
+            ≈ {Math.round((per100 * grams) / 100).toLocaleString('vi-VN')} kcal
+          </span>
+        )}
+      </div>
+      <p id={`${id}-help`} className="mt-1 text-xs text-slate-500">
+        {value !== '' && grams === null
+          ? 'Nhập số gam từ 1 đến 3000.'
+          : planGrams
+            ? `Cân món ăn rồi nhập số gam thật. Khẩu phần trong thực đơn: ${Math.round(planGrams)} g.`
+            : 'Cân món ăn rồi nhập số gam thật để tính calo.'}
+      </p>
+    </div>
+  );
+};
+
+/** Sau khi chụp: xem trước ảnh, nhập số gam (bắt buộc) và ghi chú rồi lưu để tick */
 export const NoteSheet: React.FC<{
   dishName: string;
   photo: Blob;
   saving: boolean;
-  onSave: (note: string) => void;
+  planGrams?: number | null;
+  planCalories?: number | null;
+  onSave: (note: string, grams: number) => void;
   onCancel: () => void;
-}> = ({ dishName, photo, saving, onSave, onCancel }) => {
+}> = ({ dishName, photo, saving, planGrams, planCalories, onSave, onCancel }) => {
   const [note, setNote] = useState('');
+  const [gramsText, setGramsText] = useState('');
+  const grams = parseGrams(gramsText);
   const [preview, setPreview] = useState<string | null>(null);
   useEffect(() => {
     const u = URL.createObjectURL(photo);
@@ -82,8 +135,9 @@ export const NoteSheet: React.FC<{
   return (
     <Sheet label={`Ghi chú cho ${dishName}`} onClose={saving ? () => undefined : onCancel}>
       <h2 className="text-lg font-bold text-slate-900">{dishName}</h2>
-      <p className="text-sm text-slate-500">Thêm ghi chú nếu muốn, rồi lưu để tick món này.</p>
-      {preview && <img src={preview} alt={`Ảnh ${dishName}`} className="mt-3 aspect-square w-full rounded-2xl object-cover" />}
+      <p className="text-sm text-slate-500">Nhập số gam đã ăn để tính calo, thêm ghi chú nếu muốn, rồi lưu để tick món này.</p>
+      {preview && <img src={preview} alt={`Ảnh ${dishName}`} className="mt-3 aspect-video w-full rounded-2xl object-cover" />}
+      <GramsField id="dish-grams" value={gramsText} onChange={setGramsText} planGrams={planGrams} planCalories={planCalories} />
       <label htmlFor="dish-note" className="mt-3 block text-sm font-semibold text-slate-800">Ghi chú</label>
       <textarea
         id="dish-note"
@@ -100,8 +154,8 @@ export const NoteSheet: React.FC<{
         </button>
         <button
           type="button"
-          onClick={() => onSave(note)}
-          disabled={saving}
+          onClick={() => grams !== null && onSave(note, grams)}
+          disabled={saving || grams === null}
           className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-nutri-primary text-sm font-bold text-white disabled:opacity-60 ${focusRing}`}
         >
           <Check className="h-4 w-4" aria-hidden="true" />
@@ -122,17 +176,26 @@ export const EntrySheet: React.FC<{
   onUntick?: () => void;
 }> = ({ entry, canEditToday, onClose, onNoteSaved, onRetake, onUntick }) => {
   const [note, setNote] = useState(entry.note ?? '');
+  const [gramsText, setGramsText] = useState(entry.grams ? String(entry.grams) : '');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const changed = note.trim() !== (entry.note ?? '');
+  const grams = parseGrams(gramsText);
+  const noteChanged = note.trim() !== (entry.note ?? '');
+  const gramsChanged = grams !== null && grams !== (entry.grams ?? null);
+  const changed = noteChanged || gramsChanged;
+  // calo/100 g suy ra từ chính số liệu backend đã tính cho món này
+  const per100 = entry.grams && entry.calories ? (entry.calories / entry.grams) * 100 : null;
 
   const save = async () => {
     setSaving(true);
     setError(null);
     try {
-      onNoteSaved(await diaryApi.updateNote(entry.id, note));
+      onNoteSaved(await diaryApi.updateEntry(entry.id, {
+        ...(noteChanged ? { note } : {}),
+        ...(gramsChanged && grams !== null ? { grams } : {}),
+      }));
     } catch {
-      setError('Không lưu được ghi chú. Vui lòng thử lại.');
+      setError('Không lưu được thay đổi. Vui lòng thử lại.');
     } finally {
       setSaving(false);
     }
@@ -150,6 +213,7 @@ export const EntrySheet: React.FC<{
         </button>
       </div>
       <DishPhoto entryId={entry.id} className="mt-3 aspect-square w-full rounded-2xl" alt={`Ảnh ${entry.food_name}`} />
+      <GramsField id="entry-grams" value={gramsText} onChange={setGramsText} planGrams={entry.grams ?? null} planCalories={per100 && entry.grams ? entry.calories : null} />
       <label htmlFor="entry-note" className="mt-3 block text-sm font-semibold text-slate-800">Ghi chú</label>
       <textarea
         id="entry-note"
@@ -163,7 +227,7 @@ export const EntrySheet: React.FC<{
       <div className="mt-2 flex flex-wrap gap-2">
         {changed && (
           <button type="button" onClick={save} disabled={saving} className={`min-h-12 rounded-full bg-nutri-primary px-4 text-sm font-bold text-white disabled:opacity-60 ${focusRing}`}>
-            {saving ? 'Đang lưu…' : 'Lưu ghi chú'}
+            {saving ? 'Đang lưu…' : 'Lưu thay đổi'}
           </button>
         )}
         {canEditToday && onRetake && (

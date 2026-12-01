@@ -17,10 +17,22 @@ from pydantic import BaseModel
 from sqlalchemy.orm import defer
 from sqlmodel import Session, col, select
 
-from src.backend.models.schema import MealChecklistEntry, MealPlan, get_vn_today, utc_now
+from src.backend.models.schema import (
+    VN_TIMEZONE,
+    FoodReference,
+    Meal,
+    MealChecklistEntry,
+    MealItem,
+    MealPlan,
+    get_vn_today,
+    utc_now,
+)
+from src.backend.services.nutrition_service import log_user_meal
+from src.backend.services.validators import validate_portion_gram
 
 MEAL_ORDER = ("breakfast", "lunch", "snack", "dinner")
 MEAL_LABEL = {"breakfast": "Bữa sáng", "lunch": "Bữa trưa", "snack": "Bữa phụ", "dinner": "Bữa tối"}
+MEAL_TYPE_VN = {"breakfast": "Sáng", "lunch": "Trưa", "snack": "Phụ", "dinner": "Tối"}  # loại bữa trong bảng meals
 ALLOWED_CONTENT_TYPES = {"image/jpeg", "image/png", "image/webp"}
 MAX_PHOTO_BYTES = 5 * 1024 * 1024
 MAX_NOTE_CHARS = 500
@@ -34,6 +46,8 @@ class ChecklistEntryOut(BaseModel):
     food_name: str
     note: str | None
     created_at: datetime
+    grams: float | None = None  # số gam người dùng nhập
+    calories: float | None = None  # = calo/100 g trong food_references × gam / 100 (None nếu chưa nhập gam)
 
 
 class ChecklistItemOut(BaseModel):
@@ -73,12 +87,48 @@ class ChecklistMonthOut(BaseModel):
     days: list[ChecklistDaySummary]
 
 
-def _to_out(e: MealChecklistEntry) -> ChecklistEntryOut:
+def _entry_calories(session: Session | None, e: MealChecklistEntry) -> float | None:
+    if session is None or not e.grams:
+        return None
+    ref = session.get(FoodReference, e.food_id)
+    return round(ref.calories_per_100g * e.grams / 100, 1) if ref else None
+
+
+def _to_out(e: MealChecklistEntry, session: Session | None = None) -> ChecklistEntryOut:
     assert e.id is not None
     return ChecklistEntryOut(
         id=e.id, entry_date=e.entry_date, meal_type=e.meal_type, food_id=e.food_id,
         food_name=e.food_name, note=e.note, created_at=e.created_at,
+        grams=e.grams, calories=_entry_calories(session, e),
     )
+
+
+def _validate_grams(grams: float | None) -> float:
+    if grams is None:
+        raise ValueError("Vui lòng nhập số gam đã ăn để tính calo.")
+    ok, msg = validate_portion_gram(float(grams))
+    if not ok:
+        raise ValueError(msg)
+    return round(float(grams), 1)
+
+
+def _sync_meal(session: Session, user_id: int, e: MealChecklistEntry) -> None:
+    """Ghi (hoặc ghi lại) món đã chụp thành một bữa ăn trong bảng meals, calo tính theo số gam người dùng nhập."""
+    if e.meal_id:
+        old = session.get(Meal, e.meal_id)
+        if old is not None and old.user_id == user_id:
+            for it in session.exec(select(MealItem).where(MealItem.meal_id == old.id)).all():
+                session.delete(it)
+            session.delete(old)
+        e.meal_id = None
+        session.flush()
+    if not e.grams:
+        return
+    # Bữa ăn thuộc đúng ngày của món đã chụp (giờ Việt Nam hiện tại trong ngày đó)
+    logged_at = datetime.combine(e.entry_date, datetime.now(VN_TIMEZONE).timetz())
+    res = log_user_meal(session, user_id, MEAL_TYPE_VN[e.meal_type],
+                        items=[{"food_id": e.food_id, "estimated_gram": e.grams}], is_confirmed=True, logged_at=logged_at)
+    e.meal_id = res.meal_id
 
 
 def _clean_note(note: str | None) -> str | None:
@@ -148,12 +198,12 @@ def get_day(session: Session, user_id: int, d: date) -> ChecklistDayOut:
                 used.add(entry.id or 0)
             items.append(ChecklistItemOut(
                 food_id=it["food_id"], food_name=it["food_name"], grams=it.get("grams"),
-                calories=it.get("calories"), entry=_to_out(entry) if entry else None,
+                calories=it.get("calories"), entry=_to_out(entry, session) if entry else None,
             ))
         # Món đã chụp nhưng không còn trong thực đơn (ví dụ đã đổi món sau khi chụp)
         for e in entries:
             if e.meal_type == mt and (e.id or 0) not in used:
-                items.append(ChecklistItemOut(food_id=e.food_id, food_name=e.food_name, in_plan=False, entry=_to_out(e)))
+                items.append(ChecklistItemOut(food_id=e.food_id, food_name=e.food_name, in_plan=False, entry=_to_out(e, session)))
         if items:
             meals.append(ChecklistMealOut(meal_type=mt, label=MEAL_LABEL[mt], items=items))
 
@@ -188,9 +238,11 @@ def get_month(session: Session, user_id: int, year: int, month: int) -> Checklis
 
 
 def save_today_photo(
-    session: Session, user_id: int, meal_type: str, food_id: int, photo: bytes, content_type: str, note: str | None = None
+    session: Session, user_id: int, meal_type: str, food_id: int, photo: bytes, content_type: str, note: str | None = None,
+    grams: float | None = None,
 ) -> ChecklistEntryOut:
-    """Chụp ảnh một món trong thực đơn hôm nay -> món đó được tick (chụp lại thì thay ảnh)."""
+    """Chụp ảnh một món trong thực đơn hôm nay -> món đó được tick (chụp lại thì thay ảnh).
+    Người dùng nhập số gam đã ăn; calo tính từ food_references và ghi thành bữa ăn (meals) để Tổng quan cộng vào."""
     if meal_type not in MEAL_ORDER:
         raise ValueError("Loại bữa không hợp lệ.")
     if content_type not in ALLOWED_CONTENT_TYPES:
@@ -200,6 +252,7 @@ def save_today_photo(
     if len(photo) > MAX_PHOTO_BYTES:
         raise ValueError("Ảnh quá lớn (tối đa 5MB).")
     clean_note = _clean_note(note)
+    clean_grams = _validate_grams(grams)
 
     today = get_vn_today()
     _, plan_day = _plan_days(session, user_id).get(today.isoformat(), (None, None))
@@ -221,10 +274,14 @@ def save_today_photo(
     else:
         entry.photo, entry.photo_content_type, entry.created_at = photo, content_type, utc_now()
     entry.note = clean_note
+    entry.grams = clean_grams
+    session.add(entry)
+    session.flush()
+    _sync_meal(session, user_id, entry)
     session.add(entry)
     session.commit()
     session.refresh(entry)
-    return _to_out(entry)
+    return _to_out(entry, session)
 
 
 def get_entry(session: Session, user_id: int, entry_id: int) -> MealChecklistEntry | None:
@@ -234,15 +291,24 @@ def get_entry(session: Session, user_id: int, entry_id: int) -> MealChecklistEnt
     return entry
 
 
-def update_note(session: Session, user_id: int, entry_id: int, note: str | None) -> ChecklistEntryOut | None:
+_UNSET = object()
+
+
+def update_note(session: Session, user_id: int, entry_id: int, note: str | None | object = _UNSET,
+                grams: float | None = None) -> ChecklistEntryOut | None:
+    """Sửa ghi chú và/hoặc số gam của món đã tick (đổi gam thì tính lại calo của bữa ăn tương ứng)."""
     entry = get_entry(session, user_id, entry_id)
     if entry is None:
         return None
-    entry.note = _clean_note(note)
+    if note is not _UNSET:
+        entry.note = _clean_note(note)  # type: ignore[arg-type]
+    if grams is not None:
+        entry.grams = _validate_grams(grams)
+        _sync_meal(session, user_id, entry)
     session.add(entry)
     session.commit()
     session.refresh(entry)
-    return _to_out(entry)
+    return _to_out(entry, session)
 
 
 def delete_today_entry(session: Session, user_id: int, entry_id: int) -> bool:
@@ -252,6 +318,8 @@ def delete_today_entry(session: Session, user_id: int, entry_id: int) -> bool:
         return False
     if entry.entry_date != get_vn_today():
         raise ValueError("Chỉ có thể bỏ tick món của ngày hôm nay.")
+    entry.grams = None
+    _sync_meal(session, user_id, entry)  # bỏ tick thì xóa luôn calo đã cộng
     session.delete(entry)
     session.commit()
     return True

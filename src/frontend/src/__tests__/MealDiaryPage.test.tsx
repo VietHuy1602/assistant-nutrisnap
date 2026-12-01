@@ -44,7 +44,7 @@ describe('MealDiaryPage – chụp từng món trong thực đơn', () => {
     expect(screen.queryByText(/Chuỗi/)).toBeNull();
   });
 
-  it('asks for a note after the photo, then uploads it for that dish', async () => {
+  it('requires the eaten grams after the photo (no guessing), then uploads it with the note', async () => {
     const getDay = vi.spyOn(diaryApi, 'getDay').mockResolvedValue(day(false));
     vi.spyOn(diaryApi, 'getMonth').mockResolvedValue({ month: today.slice(0, 7), today, days: [] });
     const upload = vi.spyOn(diaryApi, 'uploadPhoto').mockResolvedValue(entry({ id: 9, meal_type: 'lunch', food_id: 21, food_name: 'Cá kho' }));
@@ -55,9 +55,12 @@ describe('MealDiaryPage – chụp từng món trong thực đơn', () => {
     await user.upload(screen.getByTestId('diary-file-input'), new File(['x'], 'ca.jpg', { type: 'image/jpeg' }));
     const sheet = await screen.findByRole('dialog', { name: 'Ghi chú cho Cá kho' });
     await user.type(within(sheet).getByLabelText('Ghi chú'), 'Hơi mặn');
-    await user.click(within(sheet).getByRole('button', { name: 'Lưu & tick' }));
+    const save = within(sheet).getByRole('button', { name: 'Lưu & tick' });
+    expect(save).toBeDisabled(); // chưa nhập số gam thì không lưu được
+    await user.type(within(sheet).getByLabelText(/Bạn đã ăn bao nhiêu gam/), '180');
+    await user.click(save);
 
-    await waitFor(() => expect(upload).toHaveBeenCalledWith('lunch', 21, expect.any(Blob), 'Hơi mặn'));
+    await waitFor(() => expect(upload).toHaveBeenCalledWith('lunch', 21, expect.any(Blob), 'Hơi mặn', 180));
     expect(await screen.findByRole('status')).toHaveTextContent('Đã tick “Cá kho”!');
     expect(getDay.mock.calls.length).toBeGreaterThanOrEqual(2);
   });
