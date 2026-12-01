@@ -68,7 +68,7 @@ describe('Step 4: HabitPage & Habit Tracker Integration', () => {
     expect(
       screen.getByText(/Bỏ lỡ một ngày ghi nhật ký là điều hoàn toàn bình thường/)
     ).toBeInTheDocument();
-    expect(screen.getByText(/2000 kcal/)).toBeInTheDocument();
+    expect(screen.getByText(/2.000 kcal/)).toBeInTheDocument(); // định dạng số kiểu Việt Nam
   });
 
   it('2. NON-PUNITIVE (ADR-W6-11): does not use red colors or punishment words', async () => {

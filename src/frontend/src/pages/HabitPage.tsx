@@ -1,7 +1,7 @@
 /**
  * src/frontend/src/pages/HabitPage.tsx
  * Trang quản lý Thói quen (/habits) theo đặc tả Tuần 6 (Mục 9.1).
- * Tích hợp HabitCalendar, HabitStreakBadge, HabitMilestone và BackOnTrackBanner.
+ * Tích hợp HabitCalendar, HabitStreakBadge (kèm mục "Phong độ & thói quen") và HabitMilestone.
  */
 
 import React, { useState } from 'react';
@@ -10,7 +10,7 @@ import { Camera, Calendar as CalendarIcon } from 'lucide-react';
 import { useHabitMonth } from '../hooks/useHabitMonth';
 import { HabitCalendar } from '../components/HabitCalendar';
 import { HabitStreakBadge } from '../components/habit/HabitStreakBadge';
-import { BackOnTrackBanner } from '../components/habit/BackOnTrackBanner';
+import { HabitInsightsPanel } from '../components/habit/HabitInsightsPanel';
 import { CoachChallengesPanel } from '../components/habit/CoachChallengesPanel';
 import { currentMonthKey, todayDateKey, parseMonthKey } from '../utils/month';
 import type { CalendarMonth } from '../types/habit';
@@ -47,9 +47,10 @@ export const HabitPage: React.FC = () => {
 
       {/* Cards Summary Grid */}
       {habitStatus && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="flex flex-col gap-3">
           <HabitStreakBadge streak={habitStatus.streak} />
-          <BackOnTrackBanner backOnTrack={habitStatus.backOnTrack} />
+          {/* Mục nhỏ ngay dưới Chuỗi ngày: trạng thái phong độ + nhận diện thói quen & xu hướng (gộp) */}
+          <HabitInsightsPanel backOnTrack={habitStatus.backOnTrack} />
         </div>
       )}
 

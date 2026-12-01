@@ -30,7 +30,6 @@ import { TodayPlanCard } from '../components/dashboard/TodayPlanCard';
 import { TomorrowPlanCard } from '../components/dashboard/TomorrowPlanCard';
 import { StepsCard } from '../components/dashboard/StepsCard';
 import { DashboardWeightTrend } from '../components/dashboard/DashboardWeightTrend';
-import { PatternInsightsPanel } from '../components/analytics/PatternInsightsPanel';
 import { useProgressAnalytics } from '../hooks/useProgressAnalytics';
 import { DailyQuestsCard } from '../components/dashboard/DailyQuestsCard';
 import { RoadmapBudgetCard } from '../components/dashboard/RoadmapShortcuts';
@@ -191,11 +190,10 @@ export const BasicDashboard: React.FC = () => {
             <>
               <EnergyBurnedSection date={selectedDate} isToday={selectedDate === toLocalISODate()} />
               {selectedDate === toLocalISODate() && <StepsCard compact />}
+              {selectedDate === toLocalISODate() && <RoadmapBudgetCard compact />}
             </>
           }
         />
-
-        {selectedDate === toLocalISODate() && <RoadmapBudgetCard />}
 
         <MacroBar macros={data.macros} personalized={hasGoal} />
 
@@ -220,8 +218,6 @@ export const BasicDashboard: React.FC = () => {
         {hasMeals && <MealTimeline meals={meals} onDeleteMeal={requestDeleteMeal} />}
       </div>
 
-      {/* Nhận diện thói quen & xu hướng: cuối trang */}
-      <PatternInsightsPanel data={analytics.insightsData} loading={analytics.insightsStatus === 'loading' && !analytics.insightsData} />
 
       {/* Footer Disclaimer minh bạch y khoa (Guardrail M3, M4) */}
       <div className="pt-3 border-t border-slate-200/80 flex flex-col gap-2 text-sm leading-6 text-nutri-muted">

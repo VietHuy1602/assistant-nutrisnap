@@ -4,7 +4,8 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { Route } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ChevronRight, Route } from 'lucide-react';
 import { ROADMAP_CHANGED_EVENT, kcal, roadmapApi, vnDate, type Roadmap } from '../../api/roadmapApi';
 import { onMealLogged } from '../../utils/mealEvents';
 import { ShortcutCard } from './ShortcutCard';
@@ -37,7 +38,7 @@ function useRoadmap(): Roadmap | null {
 }
 
 /** Một thẻ gộp: "Lộ trình" (còn bao nhiêu kg, dự kiến ngày đạt) + "Ngân sách calo tuần" (đã dùng / ngân sách, hôm nay nên ăn) */
-export const RoadmapBudgetCard: React.FC = () => {
+export const RoadmapBudgetCard: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
   const r = useRoadmap();
   if (!r?.has_goal) return null;
   const date = r.projected_end_date ?? r.planned_end_date;
@@ -47,6 +48,35 @@ export const RoadmapBudgetCard: React.FC = () => {
       ? `Đã đạt ${r.target_weight?.toLocaleString('vi-VN')} kg`
       : `Còn ${r.remaining_kg?.toLocaleString('vi-VN')} kg${date ? ` · dự kiến ${vnDate(date)}` : ''}`;
   const wk = r.week;
+  if (compact) {
+    // Dòng gọn ở cuối thẻ calo (dưới dòng bước chân)
+    const pct = wk ? Math.min(100, (wk.consumed / Math.max(wk.budget, 1)) * 100) : 0;
+    return (
+      <Link
+        to="/roadmap"
+        className="mt-3 flex min-h-12 items-center gap-3 border-t border-emerald-100 pt-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus"
+      >
+        <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-nutri-selected text-nutri-primary">
+          <Route className="h-4 w-4" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold text-slate-900">{road}</span>
+          {wk && (
+            <span className="block text-xs text-slate-500">
+              Tuần này {kcal(wk.consumed)}/{kcal(wk.budget)} kcal · hôm nay nên ăn ~{kcal(wk.today_allowance)} kcal
+            </span>
+          )}
+          {wk && (
+            <span aria-hidden="true" className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-slate-100">
+              <span className="block h-full rounded-full bg-nutri-primary" style={{ width: `${pct}%` }} />
+            </span>
+          )}
+          <span className="sr-only">Mở Lộ trình</span>
+        </span>
+        <ChevronRight aria-hidden="true" className="h-5 w-5 shrink-0 text-slate-400" />
+      </Link>
+    );
+  }
   return (
     <ShortcutCard
       to="/roadmap"
