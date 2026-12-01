@@ -1,11 +1,10 @@
 /**
  * src/frontend/src/components/dashboard/RoadmapShortcuts.tsx
- * Lối tắt ở Tổng quan tới trang Lộ trình: (1) còn bao nhiêu kg + dự kiến ngày đạt, (2) ngân sách calo tuần.
- * Hai thẻ dùng chung một lần tải dữ liệu.
+ * Lối tắt ở Tổng quan tới trang Lộ trình: một thẻ gộp "còn bao nhiêu kg + dự kiến ngày đạt" và "ngân sách calo tuần".
  */
 
 import React, { useEffect, useState } from 'react';
-import { Route, Wallet } from 'lucide-react';
+import { Route } from 'lucide-react';
 import { ROADMAP_CHANGED_EVENT, kcal, roadmapApi, vnDate, type Roadmap } from '../../api/roadmapApi';
 import { onMealLogged } from '../../utils/mealEvents';
 import { ShortcutCard } from './ShortcutCard';
@@ -37,31 +36,34 @@ function useRoadmap(): Roadmap | null {
   return data;
 }
 
-/** "Lộ trình: còn 3,6 kg · dự kiến 15/03/2027" */
-export const RoadmapShortcut: React.FC = () => {
+/** Một thẻ gộp: "Lộ trình" (còn bao nhiêu kg, dự kiến ngày đạt) + "Ngân sách calo tuần" (đã dùng / ngân sách, hôm nay nên ăn) */
+export const RoadmapBudgetCard: React.FC = () => {
   const r = useRoadmap();
   if (!r?.has_goal) return null;
   const date = r.projected_end_date ?? r.planned_end_date;
-  const summary = r.status === 'maintain'
+  const road = r.status === 'maintain'
     ? `Giữ cân quanh ${r.target_weight?.toLocaleString('vi-VN')} kg · hiện ${r.current_weight?.toLocaleString('vi-VN')} kg`
     : r.status === 'reached'
       ? `Đã đạt ${r.target_weight?.toLocaleString('vi-VN')} kg`
       : `Còn ${r.remaining_kg?.toLocaleString('vi-VN')} kg${date ? ` · dự kiến ${vnDate(date)}` : ''}`;
-  return <ShortcutCard to="/roadmap" icon={Route} title="Lộ trình" summary={summary} pageName="Lộ trình" />;
-};
-
-/** "Ngân sách tuần: 3.950/10.150 kcal · hôm nay nên ăn ~1.240 kcal" */
-export const WeeklyBudgetShortcut: React.FC = () => {
-  const wk = useRoadmap()?.week;
-  if (!wk) return null;
+  const wk = r.week;
   return (
     <ShortcutCard
       to="/roadmap"
-      icon={Wallet}
-      title="Ngân sách calo tuần"
-      summary={`${kcal(wk.consumed)}/${kcal(wk.budget)} kcal · hôm nay nên ăn ~${kcal(wk.today_allowance)} kcal`}
-      pageName="Lộ trình để xem ngân sách tuần"
-      progress={(wk.consumed / Math.max(wk.budget, 1)) * 100}
+      icon={Route}
+      title="Lộ trình & ngân sách tuần"
+      summary={
+        <>
+          <span className="block">{road}</span>
+          {wk && (
+            <span className="block">
+              Tuần này {kcal(wk.consumed)}/{kcal(wk.budget)} kcal · hôm nay nên ăn ~{kcal(wk.today_allowance)} kcal
+            </span>
+          )}
+        </>
+      }
+      pageName="Lộ trình"
+      progress={wk ? (wk.consumed / Math.max(wk.budget, 1)) * 100 : undefined}
     />
   );
 };

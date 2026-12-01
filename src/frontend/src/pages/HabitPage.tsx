@@ -11,7 +11,7 @@ import { useHabitMonth } from '../hooks/useHabitMonth';
 import { HabitCalendar } from '../components/HabitCalendar';
 import { HabitStreakBadge } from '../components/habit/HabitStreakBadge';
 import { BackOnTrackBanner } from '../components/habit/BackOnTrackBanner';
-import { ChallengesPanel } from '../components/challenge/ChallengesPanel';
+import { CoachChallengesPanel } from '../components/habit/CoachChallengesPanel';
 import { currentMonthKey, todayDateKey, parseMonthKey } from '../utils/month';
 import type { CalendarMonth } from '../types/habit';
 
@@ -53,7 +53,8 @@ export const HabitPage: React.FC = () => {
         </div>
       )}
 
-      <ChallengesPanel logChallenge={habitStatus?.sevenDayChallenge} />
+      {/* Coach tuần này + Thử thách & huy hiệu (gộp, chuyển bằng tab) */}
+      <CoachChallengesPanel logChallenge={habitStatus?.sevenDayChallenge} />
 
       <Link
         to="/journey"

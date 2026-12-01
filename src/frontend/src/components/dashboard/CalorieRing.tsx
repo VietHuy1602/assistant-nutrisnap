@@ -10,6 +10,8 @@ interface CalorieRingProps {
   className?: string;
   personalized?: boolean;
   dateLabel?: string;
+  /** Nội dung thêm ở cuối thẻ, trải hết chiều ngang (ví dụ phần "Tổng calo đã tiêu thụ") */
+  footer?: React.ReactNode;
 }
 
 const R = 54;
@@ -23,6 +25,7 @@ export const CalorieRing: React.FC<CalorieRingProps> = ({
   className = '',
   personalized = true,
   dateLabel = 'Hôm nay',
+  footer,
 }) => {
   const isOver = remaining < 0;
   // Kẹp tỷ lệ hiển thị cung từ 0 đến 1 cho nét vẽ SVG
@@ -40,9 +43,13 @@ export const CalorieRing: React.FC<CalorieRingProps> = ({
   return (
     <div
       className={`calorie-summary flex flex-col items-center justify-center p-6 bg-white rounded-3xl border border-slate-200/80 shadow-sm relative ${className}`}
-      role="img"
-      aria-label={personalized ? ariaLabel : `Đã nạp ${formatKcal(consumed)} kilocalo. Mức tham khảo ${formatKcal(target)} kilocalo, chưa phải mục tiêu cá nhân.`}
     >
+      {/* Phần số liệu calo đã nạp đọc như một hình (vòng tròn); phần footer có liên kết nên để ngoài vai trò img */}
+      <div
+        className="contents"
+        role="img"
+        aria-label={personalized ? ariaLabel : `Đã nạp ${formatKcal(consumed)} kilocalo. Mức tham khảo ${formatKcal(target)} kilocalo, chưa phải mục tiêu cá nhân.`}
+      >
       <Flame aria-hidden="true" className="calorie-flame absolute right-4 top-4 h-6 w-6 fill-orange-400 text-orange-500" />
       <div className="calorie-total hidden">
         <span className="text-base font-medium">Tổng calo đã nạp</span>
@@ -104,12 +111,15 @@ export const CalorieRing: React.FC<CalorieRingProps> = ({
         </span>
       </div>
 
+      </div>
+
       {/* Thông điệp tích cực, không phán xét khi vượt hạn mức (N6) */}
       {personalized && isOver && (
         <div className="mt-3 p-2.5 bg-amber-50 rounded-xl border border-amber-200 text-sm text-amber-800 text-center max-w-xs">
           {dateLabel} bạn đã nạp vượt mục tiêu khoảng {formatKcal(Math.abs(remaining))} kcal (ước tính). Không sao cả — hạn mức các ngày sau vẫn giữ nguyên theo kế hoạch.
         </div>
       )}
+      {footer && <div className="w-full" style={{ gridColumn: '1 / -1' }}>{footer}</div>}
     </div>
   );
 };

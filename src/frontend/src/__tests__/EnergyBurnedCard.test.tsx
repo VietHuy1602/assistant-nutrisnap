@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { EnergyBurnedCard } from '../components/dashboard/EnergyBurnedCard';
+import { EnergyBurnedSection as EnergyBurnedCard } from '../components/dashboard/EnergyBurnedCard';
 import { healthApi, type EnergyDay } from '../api/healthApi';
 
 const energy = (over: Partial<EnergyDay> = {}): EnergyDay => ({
@@ -19,8 +19,8 @@ describe('Tổng calo đã tiêu thụ', () => {
     vi.spyOn(healthApi, 'energy').mockResolvedValue(energy());
     render(<MemoryRouter><EnergyBurnedCard date="2026-12-01" isToday /></MemoryRouter>);
     expect(await screen.findByText('1.140')).toBeInTheDocument();
-    expect(screen.getByText('720 kcal')).toBeInTheDocument();
-    expect(screen.getByText('420 kcal')).toBeInTheDocument();
+    expect(screen.getByText('Cơ thể nghỉ').nextSibling).toHaveTextContent('720');
+    expect(screen.getByText('Vận động').nextSibling).toHaveTextContent('420');
     expect(screen.getByText('+210 kcal')).toBeInTheDocument();
   });
 

@@ -42,9 +42,11 @@ function ProgressBar({ label, value, max, done }: { label: string; value: number
 interface ChallengesPanelProps {
   /** Thử thách ghi nhật ký 7 ngày từ /reports/habit-status (nếu có) */
   logChallenge?: SevenDayChallenge | null;
+  /** Nằm trong khối "Coach & thử thách": không có khung/mascot riêng */
+  embedded?: boolean;
 }
 
-export const ChallengesPanel: React.FC<ChallengesPanelProps> = ({ logChallenge }) => {
+export const ChallengesPanel: React.FC<ChallengesPanelProps> = ({ logChallenge, embedded = false }) => {
   const [data, setData] = useState<ChallengesResponse | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -63,18 +65,32 @@ export const ChallengesPanel: React.FC<ChallengesPanelProps> = ({ logChallenge }
   const earned = challenges.filter((c) => c.badge_earned_on).length + (logChallenge?.isCompleted ? 1 : 0);
   const totalBadges = challenges.length + (logChallenge ? 1 : 0);
 
+  const rewardsLink = (
+    <Link to="/rewards" className="inline-flex min-h-12 items-center gap-1 text-sm font-semibold text-nutri-primary">
+      Huy hiệu thưởng Lá và vật phẩm · Xem phần thưởng <ChevronRight aria-hidden="true" className="h-4 w-4" />
+    </Link>
+  );
+
   return (
-    <section aria-label="Thử thách và huy hiệu" className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div className="flex items-center gap-3">
-        <Mascot pose={earned ? 'celebrate' : 'running'} size={56} />
+    <section
+      aria-label="Thử thách và huy hiệu"
+      className={embedded ? '' : 'rounded-3xl border border-slate-200 bg-white p-5 shadow-sm'}
+    >
+      {embedded ? (
         <div>
-          <h2 className="text-base font-bold text-slate-900">Thử thách & huy hiệu</h2>
-          <p className="text-sm text-slate-500">Đã đạt {earned}/{totalBadges} huy hiệu. Hoàn thành bằng cách ghi bữa và chụp món theo thực đơn.</p>
-          <Link to="/rewards" className="mt-1 inline-flex min-h-12 items-center gap-1 text-sm font-semibold text-nutri-primary">
-            Huy hiệu thưởng Lá và vật phẩm · Xem phần thưởng <ChevronRight aria-hidden="true" className="h-4 w-4" />
-          </Link>
+          <p className="text-sm text-slate-500">Đã đạt <strong className="text-slate-800">{earned}/{totalBadges}</strong> huy hiệu. Hoàn thành bằng cách ghi bữa và chụp món theo thực đơn.</p>
+          {rewardsLink}
         </div>
-      </div>
+      ) : (
+        <div className="flex items-center gap-3">
+          <Mascot pose={earned ? 'celebrate' : 'running'} size={56} />
+          <div>
+            <h2 className="text-base font-bold text-slate-900">Thử thách & huy hiệu</h2>
+            <p className="text-sm text-slate-500">Đã đạt {earned}/{totalBadges} huy hiệu. Hoàn thành bằng cách ghi bữa và chụp món theo thực đơn.</p>
+            <div className="mt-1">{rewardsLink}</div>
+          </div>
+        </div>
+      )}
 
       <ul className="mt-4 grid gap-3 sm:grid-cols-2">
         {logChallenge && (

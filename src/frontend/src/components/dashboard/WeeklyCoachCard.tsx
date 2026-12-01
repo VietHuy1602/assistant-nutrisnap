@@ -59,7 +59,11 @@ const GoalOptions: React.FC<{ options: WeeklyGoalOption[]; busy: string | null; 
   </ul>
 );
 
-export const WeeklyCoachCard: React.FC<{ now?: Date }> = ({ now }) => {
+/**
+ * embedded: nằm trong khối "Coach & thử thách" ở trang Thói quen – không có khung thẻ riêng, không mascot/tiêu đề
+ * lớn, và luôn cho chọn mục tiêu (người dùng đã chủ động mở trang Thói quen).
+ */
+export const WeeklyCoachCard: React.FC<{ now?: Date; embedded?: boolean }> = ({ now, embedded = false }) => {
   const weekday = (now ?? new Date()).getDay();
   const chat = useOptionalChat();
   const [data, setData] = useState<WeeklyCheckin | null>(null);
@@ -74,7 +78,7 @@ export const WeeklyCoachCard: React.FC<{ now?: Date }> = ({ now }) => {
   }, []);
 
   if (!data) return null;
-  if (data.stage === 'pick' && !PICK_WEEKDAYS.has(weekday)) return null;
+  if (data.stage === 'pick' && !embedded && !PICK_WEEKDAYS.has(weekday)) return null;
 
   const choose = async (key: string) => {
     setBusy(key);
@@ -101,15 +105,19 @@ export const WeeklyCoachCard: React.FC<{ now?: Date }> = ({ now }) => {
   const g = data.goal;
   const pct = g ? Math.round((g.value / Math.max(g.target, 1)) * 100) : 0;
 
-  return (
-    <Card label="Coach tuần này">
-      <div className="flex items-start gap-3">
-        <Mascot pose={data.stage === 'done' ? 'celebrate' : 'thinking'} size={56} className="shrink-0 -mt-1" />
-        <div className="min-w-0 flex-1">
-          <h2 className="text-base font-bold text-slate-900">Coach tuần này</h2>
-          <p className="mt-1 rounded-2xl rounded-tl-sm bg-slate-50 px-3 py-2 text-sm text-slate-800">{data.message}</p>
+  const body = (
+    <>
+      {embedded ? (
+        <p className="rounded-2xl rounded-tl-sm bg-slate-50 px-3 py-2 text-sm text-slate-800">{data.message}</p>
+      ) : (
+        <div className="flex items-start gap-3">
+          <Mascot pose={data.stage === 'done' ? 'celebrate' : 'thinking'} size={56} className="shrink-0 -mt-1" />
+          <div className="min-w-0 flex-1">
+            <h2 className="text-base font-bold text-slate-900">Coach tuần này</h2>
+            <p className="mt-1 rounded-2xl rounded-tl-sm bg-slate-50 px-3 py-2 text-sm text-slate-800">{data.message}</p>
+          </div>
         </div>
-      </div>
+      )}
 
       {data.stage === 'pick' && (
         <>
@@ -165,6 +173,8 @@ export const WeeklyCoachCard: React.FC<{ now?: Date }> = ({ now }) => {
           </button>
         )}
       </div>
-    </Card>
+    </>
   );
+
+  return embedded ? <div>{body}</div> : <Card label="Coach tuần này">{body}</Card>;
 };

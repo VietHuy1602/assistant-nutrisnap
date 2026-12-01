@@ -202,6 +202,7 @@ html.dark .text-nutri-primary, html.dark .text-emerald-700, html.dark .text-emer
 html.dark .border-slate-100, html.dark .border-slate-200, html.dark .border-slate-200\/80, html.dark .border-slate-300,
 html.dark .border-nutri-border, html.dark [class*="border-nutri-border\/"] { border-color: #26344d !important; }
 html.dark [class*="border-emerald-1"], html.dark [class*="border-emerald-2"] { border-color: #1f5a45 !important; }
+html.dark [class*="ring-slate-200"] { --tw-ring-color: #22304b !important; }
 html.dark [class*="border-amber-2"], html.dark [class*="border-amber-3"] { border-color: #6b4e1d !important; }
 
 /* Ô nhập, thẻ chọn */

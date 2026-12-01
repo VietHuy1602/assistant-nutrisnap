@@ -28,15 +28,14 @@ import { MealDeleteDialog } from '../components/dashboard/MealDeleteDialog';
 import { Mascot } from '../components/common/Mascot';
 import { TodayPlanCard } from '../components/dashboard/TodayPlanCard';
 import { TomorrowPlanCard } from '../components/dashboard/TomorrowPlanCard';
-import { WeeklyCoachCard } from '../components/dashboard/WeeklyCoachCard';
 import { MemoryCard } from '../components/dashboard/MemoryCard';
 import { StepsCard } from '../components/dashboard/StepsCard';
 import { DashboardWeightTrend } from '../components/dashboard/DashboardWeightTrend';
 import { PatternInsightsPanel } from '../components/analytics/PatternInsightsPanel';
 import { useProgressAnalytics } from '../hooks/useProgressAnalytics';
 import { DailyQuestsCard } from '../components/dashboard/DailyQuestsCard';
-import { RoadmapShortcut, WeeklyBudgetShortcut } from '../components/dashboard/RoadmapShortcuts';
-import { EnergyBurnedCard } from '../components/dashboard/EnergyBurnedCard';
+import { RoadmapBudgetCard } from '../components/dashboard/RoadmapShortcuts';
+import { EnergyBurnedSection } from '../components/dashboard/EnergyBurnedCard';
 import { updateCalorieWidget } from '../native/widgetBridge';
 
 export const BasicDashboard: React.FC = () => {
@@ -180,7 +179,7 @@ export const BasicDashboard: React.FC = () => {
 
       </div>
 
-      {/* Trên đầu: Tổng calo đã nạp, Dinh dưỡng, Xu hướng cân nặng */}
+      {/* Trên đầu: Calo đã nạp & đã tiêu thụ, Lộ trình & ngân sách tuần, Dinh dưỡng, Xu hướng cân nặng */}
       <div className="dashboard-summary grid grid-cols-1 gap-4 items-stretch">
         <CalorieRing
           personalized={hasGoal}
@@ -189,19 +188,15 @@ export const BasicDashboard: React.FC = () => {
           target={data.target_calories}
           remaining={data.remaining_calories}
           progressPercent={data.calories_progress_percent}
+          footer={<EnergyBurnedSection date={selectedDate} isToday={selectedDate === toLocalISODate()} />}
         />
 
-        <EnergyBurnedCard date={selectedDate} isToday={selectedDate === toLocalISODate()} />
-
-        {selectedDate === toLocalISODate() && <WeeklyBudgetShortcut />}
+        {selectedDate === toLocalISODate() && <RoadmapBudgetCard />}
 
         <MacroBar macros={data.macros} personalized={hasGoal} />
 
         <DashboardWeightTrend analytics={analytics} />
       </div>
-
-      {/* Ngay sau đó: Coach tổng kết tuần & mục tiêu nhỏ của tuần */}
-      {selectedDate === toLocalISODate() && <WeeklyCoachCard />}
 
       {/* Thông báo nếu chưa tạo mục tiêu cá nhân */}
       {!hasGoal && <NoGoalNotice target={data.target_calories} />}
@@ -212,7 +207,6 @@ export const BasicDashboard: React.FC = () => {
       {/* Lối tắt: nội dung đã có trang riêng (Chụp ảnh, Phần thưởng, Kết nối sức khỏe, Hành trình)
           chỉ hiện tóm tắt một dòng, bấm để mở trang đó */}
       <div role="group" aria-label="Lối tắt" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {selectedDate === toLocalISODate() && <RoadmapShortcut />}
         <TodayPlanCard date={selectedDate} meals={meals} />
         {selectedDate === toLocalISODate() && <DailyQuestsCard />}
         {selectedDate === toLocalISODate() && <StepsCard />}
