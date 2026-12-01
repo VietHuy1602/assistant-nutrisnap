@@ -21,7 +21,8 @@ type Analytics = ReturnType<typeof useProgressAnalytics>;
 export const DashboardWeightTrend: React.FC<{ analytics: Analytics }> = ({ analytics }) => {
   const { rangeDays, setRangeDays, weightData, weightStatus, trendStatus, refetch } = analytics;
   const [masked, setMasked] = useState(false);
-  const [open, setOpen] = useState(false);
+  // Mở từ thông báo "Ghi cân nặng sáng nay" (/?weigh=1): bật sẵn bảng ghi cân nặng
+  const [open, setOpen] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('weigh') === '1');
   useBackClose(open, () => setOpen(false));
   const [input, setInput] = useState('');
   const [error, setError] = useState<string | null>(null);

@@ -28,7 +28,6 @@ import { MealDeleteDialog } from '../components/dashboard/MealDeleteDialog';
 import { Mascot } from '../components/common/Mascot';
 import { TodayPlanCard } from '../components/dashboard/TodayPlanCard';
 import { TomorrowPlanCard } from '../components/dashboard/TomorrowPlanCard';
-import { MemoryCard } from '../components/dashboard/MemoryCard';
 import { StepsCard } from '../components/dashboard/StepsCard';
 import { DashboardWeightTrend } from '../components/dashboard/DashboardWeightTrend';
 import { PatternInsightsPanel } from '../components/analytics/PatternInsightsPanel';
@@ -188,7 +187,12 @@ export const BasicDashboard: React.FC = () => {
           target={data.target_calories}
           remaining={data.remaining_calories}
           progressPercent={data.calories_progress_percent}
-          footer={<EnergyBurnedSection date={selectedDate} isToday={selectedDate === toLocalISODate()} />}
+          footer={
+            <>
+              <EnergyBurnedSection date={selectedDate} isToday={selectedDate === toLocalISODate()} />
+              {selectedDate === toLocalISODate() && <StepsCard compact />}
+            </>
+          }
         />
 
         {selectedDate === toLocalISODate() && <RoadmapBudgetCard />}
@@ -204,13 +208,11 @@ export const BasicDashboard: React.FC = () => {
       {/* Từ 20h: gợi ý thực đơn ngày mai nếu chưa có (cùng gợi ý với thông báo) */}
       {selectedDate === toLocalISODate() && <TomorrowPlanCard />}
 
-      {/* Lối tắt: nội dung đã có trang riêng (Chụp ảnh, Phần thưởng, Kết nối sức khỏe, Hành trình)
+      {/* Lối tắt: nội dung đã có trang riêng (Chụp ảnh, Phần thưởng)
           chỉ hiện tóm tắt một dòng, bấm để mở trang đó */}
       <div role="group" aria-label="Lối tắt" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <TodayPlanCard date={selectedDate} meals={meals} />
         {selectedDate === toLocalISODate() && <DailyQuestsCard />}
-        {selectedDate === toLocalISODate() && <StepsCard />}
-        {selectedDate === toLocalISODate() && <MemoryCard />}
       </div>
 
       {/* Danh sách các bữa ăn trong ngày */}
