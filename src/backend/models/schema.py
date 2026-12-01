@@ -415,6 +415,8 @@ class DailySteps(SQLModel, table=True):
     user_id: int = Field(foreign_key="users.id", ondelete="CASCADE", index=True, nullable=False)
     day: date = Field(nullable=False, index=True)
     steps: int = Field(nullable=False)
+    # Calo vận động do điện thoại/đồng hồ đo, đọc từ Health Connect (ActiveCaloriesBurned) – không quy đổi từ bước chân
+    active_kcal: float | None = Field(default=None)
     source: str = Field(default="health_connect", nullable=False, max_length=30)
     updated_at: datetime = Field(default_factory=utc_now, nullable=False)
 

@@ -87,7 +87,8 @@ export const HealthConnectPage: React.FC = () => {
         <ul className="mt-4 flex flex-col gap-2 text-sm text-slate-700">
           <li className="flex items-start gap-2"><Footprints aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-nutri-primary" /> Số bước chân mỗi ngày: xem mức vận động.</li>
           <li className="flex items-start gap-2"><Scale aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-nutri-primary" /> Cân nặng: tự cập nhật biểu đồ cân nặng.</li>
-          <li className="flex items-start gap-2"><ShieldCheck aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-nutri-primary" /> Chỉ đọc 2 loại dữ liệu này, không ghi vào Health Connect, bạn đồng hành không thấy.</li>
+          <li className="flex items-start gap-2"><Activity aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-nutri-primary" /> Calo vận động (do điện thoại/đồng hồ đo): cộng vào Tổng calo đã tiêu thụ. Không bắt buộc.</li>
+          <li className="flex items-start gap-2"><ShieldCheck aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-nutri-primary" /> Chỉ đọc các dữ liệu này, không ghi vào Health Connect, bạn đồng hành không thấy.</li>
         </ul>
       </Card>
 

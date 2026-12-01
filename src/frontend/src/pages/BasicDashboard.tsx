@@ -36,6 +36,7 @@ import { PatternInsightsPanel } from '../components/analytics/PatternInsightsPan
 import { useProgressAnalytics } from '../hooks/useProgressAnalytics';
 import { DailyQuestsCard } from '../components/dashboard/DailyQuestsCard';
 import { RoadmapShortcut, WeeklyBudgetShortcut } from '../components/dashboard/RoadmapShortcuts';
+import { EnergyBurnedCard } from '../components/dashboard/EnergyBurnedCard';
 
 export const BasicDashboard: React.FC = () => {
   const { user, hasGoal } = useAuth();
@@ -182,6 +183,8 @@ export const BasicDashboard: React.FC = () => {
           remaining={data.remaining_calories}
           progressPercent={data.calories_progress_percent}
         />
+
+        <EnergyBurnedCard date={selectedDate} isToday={selectedDate === toLocalISODate()} />
 
         {selectedDate === toLocalISODate() && <WeeklyBudgetShortcut />}
 

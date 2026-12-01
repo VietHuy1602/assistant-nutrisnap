@@ -99,6 +99,9 @@ def init_db(target_engine: Engine | None = None) -> None:
         "user_preferences": [
             ("analysis_json", "TEXT"),
         ],
+        "daily_steps": [
+            ("active_kcal", "FLOAT"),
+        ],
         "meal_checklist_entries": [
             ("grams", "FLOAT"),
             ("meal_id", "INTEGER"),
