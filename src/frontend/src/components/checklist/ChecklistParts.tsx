@@ -74,11 +74,13 @@ export const GramsField: React.FC<{
   id: string;
   value: string;
   onChange: (v: string) => void;
+  /** calo trên 100 g của món (từ dữ liệu món) để xem trước calo */
+  kcalPer100?: number | null;
+  /** khẩu phần trong thực đơn, chỉ để gợi ý (không điền sẵn) */
   planGrams?: number | null;
-  planCalories?: number | null;
-}> = ({ id, value, onChange, planGrams, planCalories }) => {
+}> = ({ id, value, onChange, kcalPer100, planGrams }) => {
   const grams = parseGrams(value);
-  const per100 = planGrams && planCalories ? (planCalories / planGrams) * 100 : null;
+  const per100 = kcalPer100 ?? null;
   return (
     <div className="mt-3">
       <label htmlFor={id} className="block text-sm font-semibold text-slate-800">
@@ -137,7 +139,13 @@ export const NoteSheet: React.FC<{
       <h2 className="text-lg font-bold text-slate-900">{dishName}</h2>
       <p className="text-sm text-slate-500">Nhập số gam đã ăn để tính calo, thêm ghi chú nếu muốn, rồi lưu để tick món này.</p>
       {preview && <img src={preview} alt={`Ảnh ${dishName}`} className="mt-3 aspect-video w-full rounded-2xl object-cover" />}
-      <GramsField id="dish-grams" value={gramsText} onChange={setGramsText} planGrams={planGrams} planCalories={planCalories} />
+      <GramsField
+        id="dish-grams"
+        value={gramsText}
+        onChange={setGramsText}
+        planGrams={planGrams}
+        kcalPer100={planGrams && planCalories ? (planCalories / planGrams) * 100 : null}
+      />
       <label htmlFor="dish-note" className="mt-3 block text-sm font-semibold text-slate-800">Ghi chú</label>
       <textarea
         id="dish-note"
@@ -213,7 +221,7 @@ export const EntrySheet: React.FC<{
         </button>
       </div>
       <DishPhoto entryId={entry.id} className="mt-3 aspect-square w-full rounded-2xl" alt={`Ảnh ${entry.food_name}`} />
-      <GramsField id="entry-grams" value={gramsText} onChange={setGramsText} planGrams={entry.grams ?? null} planCalories={per100 && entry.grams ? entry.calories : null} />
+      <GramsField id="entry-grams" value={gramsText} onChange={setGramsText} kcalPer100={per100} />
       <label htmlFor="entry-note" className="mt-3 block text-sm font-semibold text-slate-800">Ghi chú</label>
       <textarea
         id="entry-note"

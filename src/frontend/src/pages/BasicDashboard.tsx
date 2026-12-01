@@ -35,6 +35,7 @@ import { DashboardWeightTrend } from '../components/dashboard/DashboardWeightTre
 import { PatternInsightsPanel } from '../components/analytics/PatternInsightsPanel';
 import { useProgressAnalytics } from '../hooks/useProgressAnalytics';
 import { DailyQuestsCard } from '../components/dashboard/DailyQuestsCard';
+import { RoadmapShortcut, WeeklyBudgetShortcut } from '../components/dashboard/RoadmapShortcuts';
 
 export const BasicDashboard: React.FC = () => {
   const { user, hasGoal } = useAuth();
@@ -182,6 +183,8 @@ export const BasicDashboard: React.FC = () => {
           progressPercent={data.calories_progress_percent}
         />
 
+        {selectedDate === toLocalISODate() && <WeeklyBudgetShortcut />}
+
         <MacroBar macros={data.macros} personalized={hasGoal} />
 
         <DashboardWeightTrend analytics={analytics} />
@@ -199,6 +202,7 @@ export const BasicDashboard: React.FC = () => {
       {/* Lối tắt: nội dung đã có trang riêng (Chụp ảnh, Phần thưởng, Kết nối sức khỏe, Hành trình)
           chỉ hiện tóm tắt một dòng, bấm để mở trang đó */}
       <div role="group" aria-label="Lối tắt" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {selectedDate === toLocalISODate() && <RoadmapShortcut />}
         <TodayPlanCard date={selectedDate} meals={meals} />
         {selectedDate === toLocalISODate() && <DailyQuestsCard />}
         {selectedDate === toLocalISODate() && <StepsCard />}

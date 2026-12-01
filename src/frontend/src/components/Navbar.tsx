@@ -21,6 +21,7 @@ const SCREEN_TITLES: Record<string, string> = {
   '/rewards': 'Phần thưởng',
   '/gifts': 'Đổi quà',
   '/friends': 'Bạn bè',
+  '/roadmap': 'Lộ trình',
   '/friends/chat': 'Trò chuyện',
 };
 const PARENT_PATH: Record<string, string> = {
@@ -33,6 +34,7 @@ const PARENT_PATH: Record<string, string> = {
   '/rewards': '/',
   '/gifts': '/rewards',
   '/friends': '/',
+  '/roadmap': '/',
   '/friends/chat': '/friends',
 };
 

@@ -37,6 +37,7 @@ from src.backend.routers.meal_router import router as meal_router
 from src.backend.routers.preference_router import router as preference_router
 from src.backend.routers.report_router import router as report_router
 from src.backend.routers.rewards_router import router as rewards_router
+from src.backend.routers.roadmap_router import router as roadmap_router
 from src.backend.schemas.api_contract import (
     RESPONSIBLE_NUTRITION_DISCLAIMER,
     HealthCheckResponse,
@@ -177,6 +178,7 @@ app.include_router(coach_router)
 app.include_router(journey_router)
 app.include_router(health_router)
 app.include_router(rewards_router)
+app.include_router(roadmap_router)
 
 
 
