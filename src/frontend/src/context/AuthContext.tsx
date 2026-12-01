@@ -11,6 +11,7 @@ import { UNAUTHORIZED_EVENT } from '../api/client';
 import { AuthResponse, LoginRequest, RegisterRequest, UserPublic } from '../types/api';
 import { isApiError } from '../utils/apiError';
 import { cancelMealReminders } from '../notifications/mealReminders';
+import { clearCalorieWidget } from '../native/widgetBridge';
 import { cancelPlanReminders } from '../notifications/planReminders';
 
 export type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated' | 'unreachable';
@@ -185,6 +186,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } finally {
       void cancelMealReminders();
       void cancelPlanReminders();
+      void clearCalorieWidget(); // widget không còn hiện số liệu của tài khoản vừa đăng xuất
       setUser(null);
       setHasGoal(false);
       setStatus('unauthenticated');

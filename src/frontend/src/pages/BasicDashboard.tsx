@@ -37,6 +37,7 @@ import { useProgressAnalytics } from '../hooks/useProgressAnalytics';
 import { DailyQuestsCard } from '../components/dashboard/DailyQuestsCard';
 import { RoadmapShortcut, WeeklyBudgetShortcut } from '../components/dashboard/RoadmapShortcuts';
 import { EnergyBurnedCard } from '../components/dashboard/EnergyBurnedCard';
+import { updateCalorieWidget } from '../native/widgetBridge';
 
 export const BasicDashboard: React.FC = () => {
   const { user, hasGoal } = useAuth();
@@ -62,6 +63,12 @@ export const BasicDashboard: React.FC = () => {
   } = useDailyDashboard();
   // Xu hướng cân nặng + nhận diện thói quen (chuyển từ trang Tiến độ cũ)
   const analytics = useProgressAnalytics(14);
+
+  // Widget màn hình chính Android: cập nhật calo hôm nay mỗi khi số liệu hôm nay tải xong
+  useEffect(() => {
+    if (!data || selectedDate !== toLocalISODate()) return;
+    void updateCalorieWidget(selectedDate, data.target_calories, data.consumed_calories, data.remaining_calories);
+  }, [data, selectedDate]);
 
   const dateLabel = selectedDate === toLocalISODate() ? 'Hôm nay' : `Ngày ${formatVNDate(selectedDate)}`;
   const dateControls = <div className="mx-auto w-full max-w-4xl pb-2"><DateNavigator currentDate={selectedDate} onDateChange={setSelectedDate} /></div>;
