@@ -41,7 +41,18 @@ export interface AdminUserList {
 
 export type AdminStatusFilter = 'all' | 'active' | 'locked' | 'admin';
 
+export interface AdminLoginEvents {
+  items: Array<{ id: number; user_id: number | null; email: string | null; method: string; success: boolean; reason: string | null; ip: string | null; user_agent: string | null; created_at: string }>;
+  total: number;
+  failed_24h: number;
+  google_users: number;
+}
+
 export const adminApi = {
+  async loginEvents(success?: boolean): Promise<AdminLoginEvents> {
+    const { data } = await apiClient.get<AdminLoginEvents>('/admin/login-events', { params: success === undefined ? {} : { success } });
+    return { ...data, items: data.items ?? [] };
+  },
   async getStats(): Promise<AdminStats> {
     const res = await apiClient.get<AdminStats>('/admin/stats');
     return res.data;

@@ -7,6 +7,7 @@ import { DisclaimerBadge } from '../components/DisclaimerBadge';
 import { FormField } from '../components/FormField';
 import { PasswordField } from '../components/PasswordField';
 import { useAuth } from '../context/AuthContext';
+import { GoogleSignInButton } from '../components/GoogleSignInButton';
 import { loginSchema, LoginFormValues } from '../schemas/authSchemas';
 import { safeRedirect } from '../utils/safeRedirect';
 import { isApiError } from '../utils/apiError';
@@ -160,6 +161,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
             <ArrowRight className="w-4 h-4" />
           </button>
         </form>
+
+        <GoogleSignInButton
+          onSuccess={(userHasGoal) => {
+            onLoginSuccess?.(userHasGoal);
+            const from = (location.state as { from?: string } | null)?.from;
+            navigate(safeRedirect(from, userHasGoal ? '/' : '/onboarding'), { replace: true });
+          }}
+        />
 
         <p className="text-center text-xs text-slate-500">
           Chưa có tài khoản?{' '}

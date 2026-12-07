@@ -9,6 +9,7 @@ import { Navigate } from 'react-router-dom';
 import { Lock, Search, ShieldCheck, Trash2, Unlock } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { adminApi, AdminStats, AdminStatusFilter, AdminUser, AdminUserList } from '../api/adminApi';
+import { AdminLoginEvents } from '../components/AdminLoginEvents';
 
 const PAGE_SIZE = 20;
 const STATUS_TABS: Array<{ value: AdminStatusFilter; label: string }> = [
@@ -242,6 +243,8 @@ export default function AdminPage() {
           </div>
         )}
       </section>
+
+      <AdminLoginEvents />
     </div>
   );
 }

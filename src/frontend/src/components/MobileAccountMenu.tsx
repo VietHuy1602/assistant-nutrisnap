@@ -116,6 +116,10 @@ export function MobileAccountMenu({ username, isAdmin = false, onLogout }: Props
           <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-nutri-selected text-nutri-primary"><Activity className="h-5 w-5" /></span>
           Kết nối sức khỏe
         </Link>
+        <Link to="/security" className={itemClass} onClick={() => setOpen(false)}>
+          <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-nutri-selected text-nutri-primary"><ShieldCheck className="h-5 w-5" /></span>
+          Bảo mật tài khoản
+        </Link>
         </>}
         {isAdmin && (
           <Link to="/admin" className={itemClass} onClick={() => setOpen(false)}>

@@ -23,6 +23,8 @@ export interface AuthContextType {
   hasGoal: boolean;
   sessionExpired: boolean;
   login: (credentials: LoginRequest) => Promise<boolean>;
+  /** Đăng nhập bằng ID token Google; trả về đã có mục tiêu hay chưa (giống login) */
+  loginWithGoogle: (idToken: string) => Promise<boolean>;
   register: (payload: RegisterRequest) => Promise<void>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
@@ -139,8 +141,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   }, []);
 
-  const login = useCallback(async (credentials: LoginRequest): Promise<boolean> => {
-    await authApi.login(credentials);
+  // Sau khi backend đặt cookie phiên (mật khẩu hoặc Google): đọc lại /auth/me để xác nhận phiên đã lưu
+  const finishLogin = useCallback(async (): Promise<boolean> => {
     try {
       const meRes = await fetchMeDeduped();
       setUser(meRes.user);
@@ -164,6 +166,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       throw err;
     }
   }, []);
+
+  const login = useCallback(async (credentials: LoginRequest): Promise<boolean> => {
+    await authApi.login(credentials);
+    return finishLogin();
+  }, [finishLogin]);
+
+  const loginWithGoogle = useCallback(async (idToken: string): Promise<boolean> => {
+    await authApi.googleLogin(idToken);
+    return finishLogin();
+  }, [finishLogin]);
 
   const register = useCallback(
     async (payload: RegisterRequest) => {
@@ -223,6 +235,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     hasGoal,
     sessionExpired,
     login,
+    loginWithGoogle,
     register,
     logout,
     refresh,

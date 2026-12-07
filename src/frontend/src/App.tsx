@@ -49,6 +49,7 @@ const OnboardingSurvey = React.lazy(() => import('./pages/OnboardingSurvey'));
 const AdminPage = React.lazy(() => import('./pages/AdminPage'));
 const FriendsPage = React.lazy(() => import('./pages/FriendsPage'));
 const RoadmapPage = React.lazy(() => import('./pages/RoadmapPage'));
+const AccountSecurityPage = React.lazy(() => import('./pages/AccountSecurityPage'));
 const FriendChatPage = React.lazy(() => import('./pages/FriendChatPage'));
 
 
@@ -92,6 +93,7 @@ export const App: React.FC = () => {
               <Route path="/gifts" element={<GiftsPage />} />
               <Route path="/friends" element={<FriendsPage />} />
               <Route path="/roadmap" element={<RoadmapPage />} />
+              <Route path="/security" element={<AccountSecurityPage />} />
               <Route path="/friends/chat" element={<FriendChatPage />} />
               <Route path="/progress" element={<Navigate to="/" replace />} />
               <Route path="/goal-setup" element={<GoalPlannerWizard />} />

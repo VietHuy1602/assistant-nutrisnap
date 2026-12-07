@@ -55,6 +55,7 @@ describe('Mobile account navigation', () => {
     await user.tab(); // Đổi quà
     await user.tab(); // Hành trình của tôi
     await user.tab(); // Kết nối sức khỏe
+    await user.tab(); // Bảo mật tài khoản
     await user.tab();
     expect(screen.getByRole('button', { name: 'Đăng xuất' })).toHaveFocus();
     await user.tab();

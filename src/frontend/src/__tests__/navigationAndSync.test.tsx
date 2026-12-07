@@ -20,6 +20,7 @@ describe('Step 7: Six-Section Navigation, Mobile BottomNav and Cross-Screen Sync
       hasGoal: true,
       sessionExpired: false,
       login: vi.fn(),
+    loginWithGoogle: vi.fn(),
       register: vi.fn(),
       logout: mockLogout,
       refresh: vi.fn(),
