@@ -1,7 +1,7 @@
 /**
  * src/frontend/src/components/BottomNav.tsx
  * Thanh điều hướng di động: 4 phân hệ + nút Chụp ảnh ở giữa (vùng ngón cái).
- * Thứ tự theo tần suất dùng: Tổng quan · Thực đơn (tính năng chính) · Chụp ảnh · Thói quen · Mục tiêu,
+ * Thứ tự theo tần suất dùng: Tổng quan · Thực đơn (tính năng chính) · Chụp ảnh · Thói quen · Đổi quà (Mục tiêu ở menu tài khoản),
  * nên hai việc làm hằng ngày (xem thực đơn, chụp món) đều chỉ cách 1 lần chạm và nằm sát ngón cái.
  * Một màu nhấn duy nhất (nutri-primary): mục đang xem có nền nhạt quanh biểu tượng; không gradient.
  * Hiển thị trên di động (lg:hidden), NavLink tự gắn aria-current="page".
@@ -9,7 +9,7 @@
 
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { Camera, Flame, LayoutGrid, Target, UtensilsCrossed, type LucideIcon } from 'lucide-react';
+import { Camera, Flame, Gift, LayoutGrid, UtensilsCrossed, type LucideIcon } from 'lucide-react';
 import { focusRing } from './ui/kit';
 
 interface Item {
@@ -26,7 +26,7 @@ const NAV_ITEMS: Item[] = [
   { to: '/meal-plan', label: 'Thực đơn', icon: UtensilsCrossed },
   { to: '/capture', label: 'Chụp ảnh', icon: Camera, isAction: true },
   { to: '/habits', label: 'Thói quen', icon: Flame },
-  { to: '/goal-setup', label: 'Mục tiêu', icon: Target },
+  { to: '/gifts', label: 'Đổi quà', icon: Gift },
 ];
 
 export const BottomNav: React.FC = () => (

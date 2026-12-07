@@ -34,7 +34,7 @@ const PARENT_PATH: Record<string, string> = {
   '/journey': '/habits',
   '/health': '/',
   '/rewards': '/',
-  '/gifts': '/rewards',
+  '/goal-setup': '/',
   '/friends': '/',
   '/roadmap': '/',
   '/security': '/',
