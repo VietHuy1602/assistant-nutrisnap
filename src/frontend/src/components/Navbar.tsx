@@ -13,7 +13,6 @@ const SCREEN_TITLES: Record<string, string> = {
   '/habits': 'Thói quen',
   '/goal-setup': 'Mục tiêu',
   '/weekly-recap': 'Nhìn lại tuần',
-  '/log-meal': 'Ghi món thủ công',
   '/monthly-report': 'Báo cáo tháng',
   '/admin': 'Quản trị',
   '/shopping': 'Đi chợ',
@@ -28,7 +27,6 @@ const SCREEN_TITLES: Record<string, string> = {
 };
 const PARENT_PATH: Record<string, string> = {
   '/weekly-recap': '/capture',
-  '/log-meal': '/capture',
   '/monthly-report': '/',
   '/shopping': '/meal-plan',
   '/journey': '/habits',

@@ -174,3 +174,71 @@ def test_replace_still_changes_dish_when_no_new_dish_left(client: TestClient, db
     new_lunch = next(m for m in res.json()["plan"][0]["meals"] if m["meal_type"] == "lunch")
     ids = [i["food_id"] for i in new_lunch["items"]]
     assert target["food_id"] not in ids and len(ids) == len(set(ids))
+
+
+def _ids(plan: dict) -> set[int]:
+    return {i["food_id"] for d in plan["plan"] for m in d["meals"] for i in m["items"]}
+
+
+def test_disliked_taste_never_suggested_again_anywhere(client: TestClient, db: Session):
+    """Đổi món vì "Không hợp khẩu vị": món bị thay ở mọi ngày trong thực đơn đang xem và không bao giờ xuất hiện lại."""
+    from src.backend.services.analytics_service import simulate_food_swap
+    from src.backend.services.assistant_tools import exec_recommend_meals, exec_suggest_swap
+
+    user = _login(client, db)
+    plan = client.post("/api/v1/meal-plan/generate", json={"days": 7}, headers=ORIGIN).json()
+    rice = db.exec(select(FoodReference).where(FoodReference.food_name == "Cơm trắng")).one()
+    day_i, meal = next((di, m) for di, d in enumerate(plan["plan"]) for m in d["meals"] if any(i["food_id"] == rice.id for i in m["items"]))
+    assert sum(i["food_id"] == rice.id for d in plan["plan"] for m in d["meals"] for i in m["items"]) > 1  # cơm có ở nhiều bữa
+    res = client.post("/api/v1/meal-plan/replace", headers=ORIGIN, json={
+        "plan": plan, "day_index": day_i, "meal_type": meal["meal_type"], "food_id": rice.id, "reason": "taste"})
+    assert res.status_code == 200
+    body = res.json()
+    assert rice.id not in _ids(body), [(m["meal_type"], m["items"]) for d in body["plan"] for m in d["meals"] if any(i["food_id"] == rice.id for i in m["items"])]
+    assert "không gợi ý lại" in body["replace_message"]
+    for _ in range(8):
+        again = client.post("/api/v1/meal-plan/generate", json={"days": 7}, headers=ORIGIN).json()
+        assert rice.id not in _ids(again)
+    # Gợi ý món của AI Coach và mô phỏng đổi món cũng không đề xuất lại
+    rec = exec_recommend_meals(db, user.id, remaining_calories=2000, budget_vnd=500000, limit=50)
+    assert "Cơm trắng" not in str(rec)
+    assert "Cơm trắng" not in str(exec_suggest_swap(db, food_name="Cơm tấm sườn nướng", goal="lower_kcal", user_id=user.id))
+    sim = simulate_food_swap(db, current_food_name="Xôi gà", portion_gram=200, swap_goal="reduce_calories",
+                             same_category_only=False, limit=50, user_id=user.id)
+    assert "Cơm trắng" not in str(sim)
+
+
+def test_ate_recently_is_temporary_and_cannot_unblock(client: TestClient, db: Session):
+    user = _login(client, db)
+    plan = client.post("/api/v1/meal-plan/generate", json={"days": 1}, headers=ORIGIN).json()
+    lunch = next(m for m in plan["plan"][0]["meals"] if m["meal_type"] == "lunch")
+    target = next(i for i in lunch["items"] if i["role"] != "rice")
+    req = {"plan": plan, "day_index": 0, "meal_type": "lunch", "food_id": target["food_id"]}
+    client.post("/api/v1/meal-plan/replace", json={**req, "reason": "ate_recently"}, headers=ORIGIN)
+    row = db.exec(select(FoodDislike).where(FoodDislike.user_id == user.id, FoodDislike.food_id == target["food_id"])).one()
+    assert row.reason == "ate_recently"  # chỉ đổi lần này
+    client.post("/api/v1/meal-plan/replace", json={**req, "reason": "taste"}, headers=ORIGIN)
+    client.post("/api/v1/meal-plan/replace", json={**req, "reason": "ate_recently"}, headers=ORIGIN)
+    db.refresh(row)
+    assert row.reason == "taste"  # đã chặn vĩnh viễn thì không bị gỡ
+
+
+def test_onboarding_allergies_never_generated(client: TestClient, db: Session):
+    """Dị ứng khai báo khi tạo tài khoản được lưu lại và món chứa thực phẩm đó không bao giờ được tạo ra."""
+    from src.backend.services import preference_service
+    from src.backend.services.assistant_tools import exec_recommend_meals
+
+    user = _login(client, db)
+    db.add(FoodReference(food_name="Gỏi gà đậu phộng", calories_per_100g=150, protein_per_100g=15, carbs_per_100g=8, fat_per_100g=7, avg_price_vnd=30000))
+    db.commit()
+    import os
+    os.environ.pop("GEMINI_API_KEY", None), os.environ.pop("GOOGLE_API_KEY", None)
+    pref = preference_service.save_preferences(db, user.id, {"allergies": "Dị ứng tôm, đậu phộng"})
+    assert "hai_san" in pref.avoid_groups and "dau phong" in pref.avoid_keywords
+    banned = {f.id for f in db.exec(select(FoodReference)).all() if "Tôm" in f.food_name or "đậu phộng" in f.food_name}
+    assert len(banned) == 2
+    for _ in range(8):
+        plan = client.post("/api/v1/meal-plan/generate", json={"days": 7}, headers=ORIGIN).json()
+        assert not banned & _ids(plan)
+    rec = str(exec_recommend_meals(db, user.id, remaining_calories=2000, budget_vnd=500000, limit=50))
+    assert "Tôm" not in rec and "đậu phộng" not in rec

@@ -24,6 +24,7 @@ from typing import Any
 from sqlmodel import Session, select
 
 from src.backend.models.schema import FoodDislike, FoodReference, Goal, Meal, MealItem, MealPlan
+from src.backend.services.food_blocklist import TEMPORARY_REASONS
 
 # ---------------------------------------------------------------------------
 # Phân loại món theo tên (bảng món Việt không có cột danh mục)
@@ -109,7 +110,7 @@ def user_profile(session: Session, user_id: int) -> dict[str, Any]:
     goal = session.exec(select(Goal).where(Goal.user_id == user_id)).first()
     rows_d = session.exec(select(FoodDislike).where(FoodDislike.user_id == user_id)).all()
     # "Đã ăn gần đây" chỉ là tạm thời, không chặn món vĩnh viễn
-    disliked = {d.food_id for d in rows_d if (d.reason or "") != "ate_recently"}
+    disliked = {d.food_id for d in rows_d if (d.reason or "") not in TEMPORARY_REASONS}
     avoid_groups = {d.avoid_group for d in rows_d if d.avoid_group}
     rows = session.exec(
         select(MealItem.food_id).join(Meal, Meal.id == MealItem.meal_id).where(Meal.user_id == user_id)
@@ -165,7 +166,7 @@ def _totals(items: list[dict[str, Any]]) -> dict[str, float]:
 class Planner:
     def __init__(self, session: Session, user_id: int, seed: int | None = None):
         self.p = user_profile(session, user_id)
-        from src.backend.services.preference_service import GROUP_WORDS, get_preferences, planner_rules
+        from src.backend.services.preference_service import get_preferences, planner_rules
 
         # Hồ sơ từ bộ câu hỏi khi tạo tài khoản (do AI tổng hợp)
         self.pref = planner_rules(get_preferences(session, user_id))
@@ -174,19 +175,20 @@ class Planner:
         from src.backend.services.note_insights import note_feedback
 
         self.notes = note_feedback(session, user_id)
-        group_words = {w for ws in GROUP_WORDS.values() for w in ws}
-        avoid_kw = [k for k in self.pref.get("avoid_keywords", []) if k not in group_words]  # nhóm đạm đã lọc theo avoid_groups
+        # Món bị chặn vĩnh viễn: dị ứng khai báo khi tạo tài khoản + món đã đổi vì không hợp (food_blocklist)
+        from src.backend.services.food_blocklist import user_blocklist
+
+        self.blocked = user_blocklist(session, user_id)
+        self.p["avoid_groups"] |= self.blocked.groups
         if self.pref.get("budget"):
             self.p["daily_budget_vnd"] = int(self.pref["budget"])
         foods = session.exec(select(FoodReference)).all()
         self.by_id = {f.id: f for f in foods}
         self.pools: dict[str, list[FoodReference]] = {k: [] for k in ("rice", "breakfast", "one_plate", "protein", "veg", "soup", "snack")}
         for f in foods:
-            if f.id in self.p["disliked"] or f.id in self.notes["avoid"] or f.calories_per_100g <= 0:
+            if f.id in self.notes["avoid"] or f.calories_per_100g <= 0 or self.blocked.blocks(f):
                 continue
             if protein_group(f) in self.p["avoid_groups"]:
-                continue
-            if any(_has_tokens(f.food_name, k) for k in avoid_kw):  # dị ứng / không ăn được
                 continue
             for r in classify(f):
                 self.pools[r].append(f)
@@ -474,12 +476,14 @@ GROUP_LABEL = {"ga": "gà", "vit": "vịt", "heo": "thịt heo", "bo": "thịt b
 
 
 def replace_item(session: Session, user_id: int, plan: dict[str, Any], day_index: int, meal_type: str, food_id: int,
-                 remember_dislike: bool = True, reason: str = "taste", note: str | None = None) -> dict[str, Any]:
+                 reason: str = "taste", note: str | None = None) -> dict[str, Any]:
     """Đổi món theo phản hồi của người dùng, giữ calo bữa tương đương và không trùng món trong tuần.
 
+    Lý do luôn được ghi nhớ (FoodDislike) và món đó không bao giờ được gợi ý lại, trừ "Mới ăn gần đây":
     - too_heavy: món nhẹ hơn, không chiên rán · too_expensive: món rẻ hơn · hard_to_cook: món chế biến đơn giản
-    - ingredient / allergy: tránh hẳn nguồn đạm đó (ghi nhớ cho các thực đơn sau)
+    - ingredient / allergy: tránh hẳn nguồn đạm đó trong mọi thực đơn sau
     - taste / other: không gợi ý lại món này · ate_recently: chỉ đổi lần này, không chặn món
+    Món bị chặn vĩnh viễn cũng được thay ở mọi ngày khác trong thực đơn đang xem.
     """
     reason = reason if reason in REPLACE_REASONS else "other"
     day = plan["plan"][day_index]
@@ -489,12 +493,15 @@ def replace_item(session: Session, user_id: int, plan: dict[str, Any], day_index
     old_food = session.get(FoodReference, food_id)
     group = protein_group(old_food) if old_food else "khac"
     avoid_group = group if reason in ("ingredient", "allergy") and group != "khac" else None
+    permanent = reason not in TEMPORARY_REASONS
 
-    if remember_dislike and old_food:
+    if old_food:
         row = session.exec(select(FoodDislike).where(FoodDislike.user_id == user_id, FoodDislike.food_id == food_id)).first()
         if row is None:
             row = FoodDislike(user_id=user_id, food_id=food_id)
-        row.reason, row.note, row.avoid_group = reason, (note or None) and note[:200], avoid_group
+        # Đã chặn vĩnh viễn trước đó thì "Mới ăn gần đây" không được gỡ chặn
+        if permanent or (row.reason or "ate_recently") in TEMPORARY_REASONS:
+            row.reason, row.note, row.avoid_group = reason, (note or None) and note[:200], avoid_group or row.avoid_group
         session.add(row)
         session.commit()
 
@@ -503,15 +510,6 @@ def replace_item(session: Session, user_id: int, plan: dict[str, Any], day_index
         for m in d["meals"]:
             for it in m["items"]:
                 pl.used[it["food_id"]] += 1
-    role = old["role"]
-    pool_role = {"main": "breakfast" if meal_type == "breakfast" else "one_plate", "protein": "protein", "veg": "veg",
-                 "soup": "soup", "snack": "snack", "side": "snack", "rice": "rice"}[role]
-    avoid: set[str] = set(pl.p["avoid_groups"])
-    if role == "protein":
-        other = "dinner" if meal_type == "lunch" else "lunch"
-        om = next((m for m in day["meals"] if m["meal_type"] == other), None)
-        if om:
-            avoid |= {protein_group(pl.by_id[i["food_id"]]) for i in om["items"] if i["role"] in ("protein", "main") and i["food_id"] in pl.by_id}
 
     old_kcal_serv = (old_food.calories_per_100g * old_food.default_serving_g / 100) if old_food else 0
     old_price = old_food.avg_price_vnd if old_food else 0
@@ -522,35 +520,77 @@ def replace_item(session: Session, user_id: int, plan: dict[str, Any], day_index
         accept = lambda f: 0 < f.avg_price_vnd < old_price * 0.8 or f.avg_price_vnd == 0  # noqa: E731
     elif reason == "hard_to_cook":
         accept = lambda f: any(w in _norm(f.food_name) for w in SIMPLE_WORDS)  # noqa: E731
-    elif avoid_group:
-        accept = lambda f: protein_group(f) != avoid_group  # noqa: E731
 
-    new = pl._pick(pool_role, {food_id}, avoid, accept) or pl._pick(pool_role, {food_id}, avoid)
-    if not new:
-        # Hết món mới cùng loại: cho phép món đã xuất hiện trong tuần, nhưng không trùng món đang có trong bữa này
-        in_meal = {it["food_id"] for it in meal["items"]} | {food_id}
-        new = pl._pick(pool_role, in_meal, avoid, accept, allow_repeat=True) or pl._pick(pool_role, in_meal, avoid, allow_repeat=True)
-    if not new:
+    def swap(d: dict[str, Any], m: dict[str, Any], i: int) -> FoodReference | None:
+        cur = m["items"][i]
+        role = cur["role"]
+        pool_role = {"main": "breakfast" if m["meal_type"] == "breakfast" else "one_plate", "protein": "protein", "veg": "veg",
+                     "soup": "soup", "snack": "snack", "side": "snack", "rice": "rice"}[role]
+        avoid: set[str] = set(pl.p["avoid_groups"])
+        if role == "protein":
+            other = "dinner" if m["meal_type"] == "lunch" else "lunch"
+            om = next((x for x in d["meals"] if x["meal_type"] == other), None)
+            if om:
+                avoid |= {protein_group(pl.by_id[it["food_id"]]) for it in om["items"] if it["role"] in ("protein", "main") and it["food_id"] in pl.by_id}
+        new = pl._pick(pool_role, {food_id}, avoid, accept) or pl._pick(pool_role, {food_id}, avoid)
+        if not new:
+            # Hết món mới cùng loại: cho phép món đã xuất hiện trong tuần, nhưng không trùng món đang có trong bữa này
+            in_meal = {it["food_id"] for it in m["items"]} | {food_id}
+            new = pl._pick(pool_role, in_meal, avoid, accept, allow_repeat=True) or pl._pick(pool_role, in_meal, avoid, allow_repeat=True)
+        if not new and permanent and len(m["items"]) == 1 and m["meal_type"] in ("lunch", "dinner"):
+            # Bữa chỉ có đúng món bị chặn và không còn món cùng loại: thay bằng một món một đĩa
+            role = "main"
+            new = pl._pick("one_plate", {food_id}, avoid, allow_repeat=True)
+        if not new:
+            return None
+        gram = cur["calories"] / new.calories_per_100g * 100 if new.calories_per_100g else cur["grams"]
+        if role in ("veg", "soup"):
+            gram = cur["grams"]
+        if reason == "too_heavy":
+            gram = min(gram, max(new.default_serving_g, 100))
+        m["items"][i] = _item(new, gram, role)
+        m["totals"] = _totals(m["items"])
+        d["totals"] = _totals([it for x in d["meals"] for it in x["items"]])
+        return new
+
+    def drop(d: dict[str, Any], m: dict[str, Any], i: int) -> bool:
+        """Không còn món thay thế: bỏ hẳn món bị chặn khỏi bữa (nếu bữa còn món khác)."""
+        if len(m["items"]) < 2:
+            return False
+        m["items"].pop(i)
+        m["totals"] = _totals(m["items"])
+        d["totals"] = _totals([it for x in d["meals"] for it in x["items"]])
+        return True
+
+    new = swap(day, meal, idx)
+    if not new and not (permanent and drop(day, meal, idx)):
         plan["replace_message"] = "Chưa tìm được món khác phù hợp cho bữa này."
         return plan
-    gram = old["calories"] / new.calories_per_100g * 100 if new.calories_per_100g else old["grams"]
-    if role in ("veg", "soup"):
-        gram = old["grams"]
-    if reason == "too_heavy":
-        gram = min(gram, max(new.default_serving_g, 100))
-    meal["items"][idx] = _item(new, gram, role)
-    meal["totals"] = _totals(meal["items"])
-    day["totals"] = _totals([i for m in day["meals"] for i in m["items"]])
+    others = 0
+    if permanent:  # món đã chặn không được còn ở bất kỳ ngày nào khác của thực đơn
+        for d in plan["plan"]:
+            for m in d["meals"]:
+                i = 0
+                while i < len(m["items"]):
+                    if m["items"][i]["food_id"] == food_id and (swap(d, m, i) or drop(d, m, i)):
+                        others += 1
+                        continue
+                    i += 1
 
     why = {
-        "too_heavy": f"nhẹ hơn ({meal['items'][idx]['calories']:.0f} kcal), không chiên rán",
+        "too_heavy": f"nhẹ hơn ({new and meal['items'][idx]['calories'] or 0:.0f} kcal), không chiên rán",
         "too_expensive": "giá mềm hơn",
         "hard_to_cook": "cách làm đơn giản, nhanh",
         "ate_recently": "để đổi vị",
         "ingredient": f"không có {GROUP_LABEL.get(group, 'nguyên liệu đó')}",
         "allergy": f"không có {GROUP_LABEL.get(group, 'nguyên liệu đó')} – NutriSnap sẽ tránh nguyên liệu này",
     }.get(reason, "hợp khẩu vị hơn")
-    plan["replace_message"] = f"Đã đổi “{old['food_name']}” thành “{new.food_name}”: {why}."
+    msg = (f"Đã đổi “{old['food_name']}” thành “{new.food_name}”: {why}." if new
+           else f"Chưa có món cùng loại để thay nên đã bỏ “{old['food_name']}” khỏi bữa này.")
+    if permanent:
+        msg += f" Từ nay NutriSnap sẽ không gợi ý lại “{old['food_name']}”"
+        msg += f" (đã đổi thêm {others} lần món này trong thực đơn)." if others else "."
+    plan["replace_message"] = msg
     return plan
 
 

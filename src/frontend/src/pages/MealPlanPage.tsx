@@ -50,7 +50,7 @@ export default function MealPlanPage() {
   const [error, setError] = useState<string | null>(null);
   const [swapped, setSwapped] = useState<string | null>(null);
   const [asking, setAsking] = useState<{ mealType: MealType; item: PlanItem } | null>(null);
-  const [reason, setReason] = useState<ReplaceReason>('taste');
+  const [reason, setReason] = useState<ReplaceReason | null>(null);
   const [note, setNote] = useState('');
   const [openRecipe, setOpenRecipe] = useState<number | null>(null);
   const [recipes, setRecipes] = useState<Record<number, Recipe | 'loading' | 'error'>>({});
@@ -168,12 +168,12 @@ export default function MealPlanPage() {
 
   const askReason = (mealType: MealType, item: PlanItem) => {
     setAsking({ mealType, item });
-    setReason('taste');
+    setReason(null);
     setNote('');
   };
 
   const dislike = async () => {
-    if (!plan || !asking) return;
+    if (!plan || !asking || !reason) return;
     const { mealType, item } = asking;
     const key = `${dayIndex}-${mealType}-${item.food_id}`;
     setAsking(null);
@@ -462,7 +462,7 @@ export default function MealPlanPage() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-lg font-bold text-slate-900">Vì sao bạn không chọn “{asking.item.food_name}”?</h2>
-                <p className="text-sm text-slate-500">NutriSnap sẽ đề xuất món mới dựa trên phản hồi của bạn.</p>
+                <p className="text-sm text-slate-500">NutriSnap ghi nhớ lý do và sẽ không gợi ý lại món này nữa (trừ khi chọn “Mới ăn gần đây”).</p>
               </div>
               <button type="button" aria-label="Đóng" onClick={() => setAsking(null)} className="rounded-full p-1 text-slate-500 hover:bg-slate-100">
                 <X className="h-5 w-5" aria-hidden="true" />
@@ -493,9 +493,9 @@ export default function MealPlanPage() {
                 rows={2}
               />
             )}
-            <button type="button" onClick={() => void dislike()} className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-nutri-primary text-sm font-bold text-white hover:bg-nutri-dark">
+            <button type="button" onClick={() => void dislike()} disabled={!reason} className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-nutri-primary text-sm font-bold text-white hover:bg-nutri-dark disabled:opacity-50">
               <RefreshCw aria-hidden="true" className="h-4 w-4" />
-              Đề xuất món khác
+              {reason ? 'Đề xuất món khác' : 'Chọn một lý do'}
             </button>
           </div>
         </div>

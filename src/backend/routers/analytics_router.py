@@ -113,6 +113,7 @@ def food_swap_endpoint(
             max_budget_vnd=req.max_budget_vnd,
             same_category_only=req.same_category_only,
             limit=req.limit,
+            user_id=current_user.id,
         )
     except ValueError as exc:
         raise HTTPException(

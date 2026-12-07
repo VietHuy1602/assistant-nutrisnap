@@ -361,6 +361,7 @@ def simulate_food_swap(
     max_budget_vnd: int | None = None,
     same_category_only: bool = True,
     limit: int = 5,
+    user_id: int | None = None,
 ) -> dict[str, Any]:
     """Mô phỏng đổi món ăn theo chuẩn đại số tất định:
 
@@ -428,7 +429,10 @@ def simulate_food_swap(
         }
 
     # 3. Lấy và lọc danh sách ứng viên từ food_references
-    all_refs = session.exec(select(FoodReference)).all()
+    from src.backend.services.food_blocklist import user_blocklist
+
+    # Có user_id: không đề xuất món dị ứng / món người dùng đã đổi vì không hợp
+    all_refs = user_blocklist(session, user_id).filter(list(session.exec(select(FoodReference)).all()))
     source_is_usda = "(usda)" in source_ref.food_name.lower()
 
     candidates: list[FoodReference] = []

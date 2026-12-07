@@ -7,7 +7,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Camera, CheckCircle2, ChevronLeft, ChevronRight, Edit3, RotateCcw, Sparkles, UtensilsCrossed } from 'lucide-react';
+import { Camera, CheckCircle2, ChevronLeft, ChevronRight, RotateCcw, Sparkles, UtensilsCrossed } from 'lucide-react';
 import { diaryApi, type ChecklistDay, type ChecklistEntry, type ChecklistMeal, type ChecklistMonth, type MealPhotoItem } from '../api/diaryApi';
 import { DishPhoto, EntrySheet, focusRing } from '../components/checklist/ChecklistParts';
 import { MealPhotoSheet, type MealDish } from '../components/checklist/MealPhotoSheet';
@@ -332,10 +332,6 @@ export const MealDiaryPage: React.FC = () => {
           <span className="inline-flex items-center gap-1"><span className="h-3 w-3 rounded bg-slate-50 ring-1 ring-slate-200" /> Có thực đơn, chưa chụp</span>
         </div>
       </section>
-
-      <Link to="/log-meal" className={`inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-emerald-700 ${focusRing} rounded-lg`}>
-        <Edit3 className="h-3.5 w-3.5" aria-hidden="true" /> Ghi món & calo thủ công
-      </Link>
 
       {pending && (
         <MealPhotoSheet
