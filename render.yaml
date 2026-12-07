@@ -26,6 +26,9 @@ services:
       # Render tự sinh chuỗi ngẫu nhiên an toàn
       - key: JWT_SECRET_KEY
         generateValue: true
+      # Khóa mã hóa tin nhắn (AES-256-GCM); KHÔNG đổi sau khi đã có dữ liệu
+      - key: CHAT_ENCRYPTION_KEY
+        generateValue: true
       - key: APP_ENV
         value: production
       - key: DEBUG

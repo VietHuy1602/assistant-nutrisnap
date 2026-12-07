@@ -20,6 +20,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 
 from src.ai.config import is_live_ai_available
 from src.backend.core.config import settings
+from src.backend.core.crypto import ensure_encryption_key
 from src.backend.models.database import get_session, init_db
 from src.backend.routers.admin_router import router as admin_router
 from src.backend.routers.analytics_router import router as analytics_router
@@ -66,6 +67,7 @@ logger = logging.getLogger("nutrisnap.api")
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """Khởi tạo CSDL khi ứng dụng FastAPI khởi động."""
+    ensure_encryption_key()  # fail-fast nếu thiếu/sai khóa mã hóa tin nhắn ở production
     init_db()
     yield
 

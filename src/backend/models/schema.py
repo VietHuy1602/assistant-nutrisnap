@@ -4,6 +4,8 @@ from datetime import UTC, date, datetime, timedelta, timezone
 from sqlalchemy import Column, LargeBinary, UniqueConstraint
 from sqlmodel import Field, SQLModel
 
+from src.backend.core.crypto import EncryptedText
+
 # Múi giờ chuẩn Việt Nam (UTC+7)
 VN_TIMEZONE = timezone(timedelta(hours=7))
 
@@ -232,7 +234,8 @@ class ChatMessage(SQLModel, table=True):
         nullable=False,
     )
     sender_role: str = Field(nullable=False)  # user / assistant
-    content: str = Field(nullable=False)
+    # Mã hóa AES-256-GCM khi lưu (src/backend/core/crypto.py)
+    content: str = Field(sa_column=Column(EncryptedText, nullable=False))
     tool_name: str | None = Field(default=None)
     created_at: datetime = Field(default_factory=utc_now, nullable=False)
 
@@ -253,7 +256,7 @@ class PendingAction(SQLModel, table=True):
         nullable=False,
     )
     tool_name: str = Field(default="log_meal", nullable=False)
-    payload: str = Field(nullable=False)  # JSON string chứa tham số đã validate
+    payload: str = Field(sa_column=Column(EncryptedText, nullable=False))  # JSON tham số đã validate, mã hóa khi lưu
     status: str = Field(default="pending", index=True, nullable=False)  # pending | confirmed | cancelled | expired
     created_at: datetime = Field(default_factory=utc_now, nullable=False)
     expires_at: datetime = Field(nullable=False)
@@ -406,7 +409,7 @@ class BuddyMessage(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     link_id: int = Field(foreign_key="buddy_links.id", ondelete="CASCADE", index=True, nullable=False)
     from_user_id: int = Field(foreign_key="users.id", ondelete="CASCADE", index=True, nullable=False)
-    body: str = Field(nullable=False, max_length=500)
+    body: str = Field(sa_column=Column(EncryptedText, nullable=False))  # mã hóa khi lưu; giới hạn 500 ký tự ở API
     read: bool = Field(default=False, nullable=False)
     created_at: datetime = Field(default_factory=utc_now, nullable=False, index=True)
 

@@ -132,6 +132,20 @@ def init_db(target_engine: Engine | None = None) -> None:
     except SQLAlchemyError as exc:
         logger.warning("Không thể tự động cập nhật schema bảng users/food_references: %s", exc)
 
+    # Tin nhắn bạn bè được mã hóa (chuỗi dài hơn 500 ký tự) -> đổi VARCHAR(500) thành TEXT trên PostgreSQL.
+    # SQLite không giới hạn độ dài VARCHAR nên không cần đổi.
+    if eng.dialect.name == "postgresql":
+        try:
+            inspector = inspect(eng)
+            if inspector.has_table("buddy_messages"):
+                body = next((c for c in inspector.get_columns("buddy_messages") if c["name"] == "body"), None)
+                if body is not None and getattr(body["type"], "length", None):
+                    with eng.begin() as conn:
+                        conn.exec_driver_sql("ALTER TABLE buddy_messages ALTER COLUMN body TYPE TEXT")
+                    logger.warning("Đã đổi buddy_messages.body sang TEXT để lưu tin nhắn mã hóa.")
+        except SQLAlchemyError as exc:
+            logger.warning("Không thể đổi kiểu cột buddy_messages.body: %s", exc)
+
 
 # Tự động đồng bộ schema CSDL khi module được nạp
 init_db(engine)
