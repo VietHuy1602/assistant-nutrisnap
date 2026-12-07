@@ -97,7 +97,7 @@ describe('Step 7: Six-Section Navigation, Mobile BottomNav and Cross-Screen Sync
       expect(screen.getByRole('link', { name: 'Tổng quan (di động)' })).toBeDefined();
       expect(screen.getByRole('link', { name: 'Thói quen' })).toBeDefined();
       expect(screen.getByRole('link', { name: 'Chụp ảnh' })).toBeDefined();
-      expect(screen.getByRole('link', { name: 'Mục tiêu' })).toHaveAttribute('href', '/goal-setup');
+      expect(screen.getByRole('link', { name: 'Đổi quà' })).toHaveAttribute('href', '/gifts');
       expect(screen.queryByRole('link', { name: 'Tiến độ' })).toBeNull();
       expect(screen.getByRole('link', { name: 'Thực đơn' })).toHaveAttribute('href', '/meal-plan');
     });

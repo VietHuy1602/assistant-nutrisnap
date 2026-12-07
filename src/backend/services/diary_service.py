@@ -3,7 +3,8 @@ src/backend/services/diary_service.py
 Checklist món ăn theo thực đơn đã đồng ý.
 
 - Nguồn món của mỗi ngày: thực đơn người dùng đã bấm "Đồng ý" gần nhất có chứa ngày đó.
-- Mỗi món được tick khi người dùng chụp ảnh món đó (kèm ghi chú tùy chọn).
+- Mỗi bữa chụp 1 ảnh chung cho các món đã ăn (save_meal_photo), người dùng nhập số gam từng món;
+  mỗi món vẫn là một dòng riêng (ảnh chung, gam/ghi chú riêng) nên calo, ghi chú và thử thách tính như cũ.
 - Không nhận diện món ăn từ ảnh: ảnh chỉ là bằng chứng để xem lại quá trình.
 """
 
@@ -282,6 +283,80 @@ def save_today_photo(
     session.commit()
     session.refresh(entry)
     return _to_out(entry, session)
+
+
+class MealPhotoItem(BaseModel):
+    food_id: int
+    grams: float
+    note: str | None = None
+
+
+MAX_MEAL_ITEMS = 12
+
+
+def _check_photo(photo: bytes, content_type: str) -> None:
+    if content_type not in ALLOWED_CONTENT_TYPES:
+        raise ValueError("Chỉ hỗ trợ ảnh JPEG, PNG hoặc WebP.")
+    if not photo:
+        raise ValueError("Không nhận được ảnh.")
+    if len(photo) > MAX_PHOTO_BYTES:
+        raise ValueError("Ảnh quá lớn (tối đa 5MB).")
+
+
+def save_meal_photo(
+    session: Session, user_id: int, meal_type: str, photo: bytes, content_type: str, items: list[MealPhotoItem],
+) -> list[ChecklistEntryOut]:
+    """Chụp 1 ảnh cho cả bữa hôm nay: mọi món đã chọn được tick với ảnh chung, số gam (bắt buộc) và ghi chú riêng.
+    Chụp lại thì thay ảnh và số gam của các món được gửi lên; món không gửi giữ nguyên."""
+    if meal_type not in MEAL_ORDER:
+        raise ValueError("Loại bữa không hợp lệ.")
+    _check_photo(photo, content_type)
+    if not items:
+        raise ValueError("Chọn ít nhất một món đã ăn trong bữa.")
+    if len(items) > MAX_MEAL_ITEMS:
+        raise ValueError(f"Tối đa {MAX_MEAL_ITEMS} món mỗi bữa.")
+    if len({it.food_id for it in items}) != len(items):
+        raise ValueError("Mỗi món chỉ được chọn một lần.")
+
+    today = get_vn_today()
+    _, plan_day = _plan_days(session, user_id).get(today.isoformat(), (None, None))
+    planned = {it["food_id"]: it for it in _planned_items(plan_day)[meal_type]}
+    # Kiểm tra hết trước khi ghi để không lưu dở dang một nửa bữa
+    cleaned: list[tuple[MealPhotoItem, float, str | None]] = []
+    for it in items:
+        if it.food_id not in planned:
+            raise ValueError(f"Món #{it.food_id} không có trong {MEAL_LABEL[meal_type].lower()} hôm nay.")
+        cleaned.append((it, _validate_grams(it.grams), _clean_note(it.note)))
+
+    existing = {
+        e.food_id: e
+        for e in session.exec(
+            select(MealChecklistEntry).options(defer(MealChecklistEntry.photo)).where(
+                MealChecklistEntry.user_id == user_id,
+                MealChecklistEntry.entry_date == today,
+                MealChecklistEntry.meal_type == meal_type,
+            )
+        ).all()
+    }
+    now = utc_now()
+    saved: list[MealChecklistEntry] = []
+    for it, grams, note in cleaned:
+        entry = existing.get(it.food_id)
+        if entry is None:
+            entry = MealChecklistEntry(user_id=user_id, entry_date=today, meal_type=meal_type, food_id=it.food_id,
+                                       food_name=planned[it.food_id]["food_name"], photo=photo, photo_content_type=content_type)
+        else:
+            entry.photo, entry.photo_content_type = photo, content_type
+        entry.created_at, entry.note, entry.grams = now, note, grams
+        session.add(entry)
+        session.flush()
+        _sync_meal(session, user_id, entry)
+        session.add(entry)
+        saved.append(entry)
+    session.commit()
+    for e in saved:
+        session.refresh(e)
+    return [_to_out(e, session) for e in saved]
 
 
 def get_entry(session: Session, user_id: int, entry_id: int) -> MealChecklistEntry | None:

@@ -1,7 +1,7 @@
 /**
  * src/frontend/src/components/dashboard/TodayPlanCard.tsx
  * Thực đơn của ngày ở Tổng quan. Checklist từng món đã có ở trang Chụp ảnh, nên khi có thực đơn
- * Tổng quan chỉ hiện lối tắt "Đã chụp x/y món" để mở trang đó; chưa có thực đơn thì gợi ý chụp / tạo thực đơn.
+ * Tổng quan chỉ hiện lối tắt "Đã chụp x/y bữa" để mở trang đó; chưa có thực đơn thì gợi ý chụp / tạo thực đơn.
  */
 
 import React, { useEffect, useState } from 'react';
@@ -78,9 +78,11 @@ export const TodayPlanCard: React.FC<Props> = ({ date, meals }) => {
 
   const day = plan?.plan.find((d) => d.date === date);
   const checks = day ? day.meals.map((m) => checkMeal(m, meals, ticked)) : [];
-  const total = checks.reduce((s, c) => s + c.dishes.length, 0);
   const done = checks.reduce((s, c) => s + c.dishes.filter((d) => d.done).length, 0);
-  const pct = total ? Math.round((done / total) * 100) : 0;
+  // Mỗi bữa chụp 1 ảnh: tiến độ tính theo bữa (bữa có ít nhất 1 món đã chụp)
+  const mealsTotal = checks.filter((c) => c.dishes.length > 0).length;
+  const mealsDone = checks.filter((c) => c.dishes.some((d) => d.done)).length;
+  const pct = mealsTotal ? Math.round((mealsDone / mealsTotal) * 100) : 0;
   const nothingLogged = meals.length === 0 && done === 0;
 
   if (day) {
@@ -89,8 +91,8 @@ export const TodayPlanCard: React.FC<Props> = ({ date, meals }) => {
         to={isToday ? '/capture' : `/capture?date=${date}`}
         icon={ListChecks}
         title={isToday ? 'Thực đơn hôm nay' : `Thực đơn ngày ${formatVNDate(date)}`}
-        summary={done === total ? `Đã chụp đủ ${total} món theo thực đơn` : `Đã chụp ${done}/${total} món · kế hoạch ${fmt(day.totals.calories)} kcal`}
-        pageName="Chụp ảnh để chụp từng món"
+        summary={mealsTotal > 0 && mealsDone === mealsTotal ? `Đã chụp đủ ${mealsTotal} bữa theo thực đơn` : `Đã chụp ${mealsDone}/${mealsTotal} bữa · kế hoạch ${fmt(day.totals.calories)} kcal`}
+        pageName="Chụp ảnh để chụp từng bữa"
         progress={pct}
       />
     );
@@ -98,7 +100,7 @@ export const TodayPlanCard: React.FC<Props> = ({ date, meals }) => {
 
   const noDayLabel = isToday ? 'Chưa ghi nhận bữa ăn nào hôm nay' : `Chưa ghi nhận bữa ăn ngày ${formatVNDate(date)}`;
   const title = nothingLogged ? noDayLabel : 'Bạn chưa có thực đơn cho ngày này';
-  const subtitle = nothingLogged ? 'Chụp từng món theo thực đơn để tick vào checklist.' : 'Tạo thực đơn để có checklist món ăn mỗi ngày.';
+  const subtitle = nothingLogged ? 'Mỗi bữa chụp 1 ảnh theo thực đơn để tick vào checklist.' : 'Tạo thực đơn để có checklist món ăn mỗi ngày.';
 
   return (
     <section aria-labelledby="meal-checklist-title" className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">

@@ -1,6 +1,6 @@
 /**
  * src/frontend/src/api/diaryApi.ts
- * Checklist món ăn theo thực đơn đã đồng ý: chụp ảnh từng món (kèm ghi chú) để tick.
+ * Checklist món ăn theo thực đơn đã đồng ý: mỗi bữa chụp 1 ảnh chung, nhập số gam từng món để tick.
  * Ảnh tải về bằng apiClient (kèm cookie) rồi tạo object URL, vì thẻ <img> cross-origin
  * trong WebView Android không gửi cookie phiên.
  */
@@ -9,6 +9,12 @@ import { apiClient } from './client';
 import { ENDPOINTS } from './endpoints';
 
 export type ChecklistMealType = 'breakfast' | 'lunch' | 'snack' | 'dinner';
+
+export interface MealPhotoItem {
+  food_id: number;
+  grams: number;
+  note?: string;
+}
 
 export interface ChecklistEntry {
   id: number;
@@ -92,6 +98,19 @@ export const diaryApi = {
   async getMonth(month: string, signal?: AbortSignal): Promise<ChecklistMonth> {
     const { data } = await apiClient.get<ChecklistMonth>(ENDPOINTS.DIARY_MONTH, { params: { month }, signal });
     return { ...data, days: Array.isArray(data.days) ? data.days : [] };
+  },
+
+  /** Chụp 1 ảnh cho cả bữa hôm nay: mỗi món đã ăn gửi kèm số gam (bắt buộc) và ghi chú riêng */
+  async uploadMealPhoto(mealType: ChecklistMealType, photo: Blob, items: MealPhotoItem[]): Promise<ChecklistEntry[]> {
+    const form = new FormData();
+    form.append('meal_type', mealType);
+    form.append('items', JSON.stringify(items.map((i) => ({ food_id: i.food_id, grams: i.grams, note: i.note?.trim() || null }))));
+    const ext = photo.type === 'image/png' ? 'png' : photo.type === 'image/webp' ? 'webp' : 'jpg';
+    form.append('photo', photo, `meal.${ext}`);
+    const { data } = await apiClient.post<ChecklistEntry[]>(ENDPOINTS.DIARY_MEAL_PHOTO, form, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return data;
   },
 
   async uploadPhoto(mealType: ChecklistMealType, foodId: number, photo: Blob, note: string | undefined, grams: number): Promise<ChecklistEntry> {

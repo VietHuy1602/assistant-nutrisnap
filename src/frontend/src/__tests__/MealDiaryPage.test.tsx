@@ -24,44 +24,64 @@ const day = (tickedBreakfast: boolean, hasPlan = true): ChecklistDay => ({
   ] : [],
 });
 
-describe('MealDiaryPage – chụp từng món trong thực đơn', () => {
+describe('MealDiaryPage – mỗi bữa chụp 1 ảnh', () => {
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
   });
 
-  it('lists planned dishes, ticks the photographed one with its note, and has no streak', async () => {
-    vi.spyOn(diaryApi, 'getDay').mockResolvedValue(day(true));
+  it('shows one card per meal with a single capture button, and the captured meal with grams and kcal', async () => {
+    vi.spyOn(diaryApi, 'getDay').mockResolvedValue({
+      ...day(false),
+      meals: day(false).meals.map((m) => m.meal_type === 'breakfast'
+        ? { ...m, items: [{ ...m.items[0], entry: entry({ grams: 300, calories: 360 }) }] } : m),
+    });
     vi.spyOn(diaryApi, 'getMonth').mockResolvedValue({ month: today.slice(0, 7), today, days: [] });
     vi.spyOn(diaryApi, 'getPhotoUrl').mockResolvedValue('blob:photo');
     render(<MemoryRouter><MealDiaryPage /></MemoryRouter>);
 
-    expect(await screen.findByText('Đã chụp 1/3 món')).toBeInTheDocument();
+    expect(await screen.findByText('Đã chụp 1/2 bữa')).toBeInTheDocument();
     const breakfast = screen.getByRole('region', { name: 'Bữa sáng' });
-    expect(within(breakfast).getByRole('img', { name: 'Đã tick' })).toBeInTheDocument();
+    expect(within(breakfast).getByText('Đã chụp')).toBeInTheDocument();
+    expect(within(breakfast).getByText('300 g')).toBeInTheDocument();
     expect(within(breakfast).getByText('“Ăn hết”')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Chụp Cá kho' })).toBeEnabled();
+    expect(within(breakfast).getByRole('button', { name: 'Chụp lại bữa sáng' })).toBeEnabled();
+    const lunch = screen.getByRole('region', { name: 'Bữa trưa' });
+    // Một nút chụp cho cả bữa, không còn nút chụp từng món
+    expect(within(lunch).getAllByRole('button', { name: /^Chụp/ })).toHaveLength(1);
+    expect(within(lunch).getByRole('button', { name: 'Chụp bữa trưa' })).toBeEnabled();
     expect(screen.queryByText(/Chuỗi/)).toBeNull();
   });
 
-  it('requires the eaten grams after the photo (no guessing), then uploads it with the note', async () => {
+  it('one photo for the whole meal, grams required per eaten dish (no guessing), uploads all dishes together', async () => {
     const getDay = vi.spyOn(diaryApi, 'getDay').mockResolvedValue(day(false));
     vi.spyOn(diaryApi, 'getMonth').mockResolvedValue({ month: today.slice(0, 7), today, days: [] });
-    const upload = vi.spyOn(diaryApi, 'uploadPhoto').mockResolvedValue(entry({ id: 9, meal_type: 'lunch', food_id: 21, food_name: 'Cá kho' }));
+    const upload = vi.spyOn(diaryApi, 'uploadMealPhoto').mockResolvedValue([]);
     const user = userEvent.setup();
     render(<MemoryRouter><MealDiaryPage /></MemoryRouter>);
 
-    await user.click(await screen.findByRole('button', { name: 'Chụp Cá kho' }));
-    await user.upload(screen.getByTestId('diary-file-input'), new File(['x'], 'ca.jpg', { type: 'image/jpeg' }));
-    const sheet = await screen.findByRole('dialog', { name: 'Ghi chú cho Cá kho' });
-    await user.type(within(sheet).getByLabelText('Ghi chú'), 'Hơi mặn');
-    const save = within(sheet).getByRole('button', { name: 'Lưu & tick' });
-    expect(save).toBeDisabled(); // chưa nhập số gam thì không lưu được
-    await user.type(within(sheet).getByLabelText(/Bạn đã ăn bao nhiêu gam/), '180');
+    await user.click(await screen.findByRole('button', { name: 'Chụp bữa trưa' }));
+    await user.upload(screen.getByTestId('diary-file-input'), new File(['x'], 'trua.jpg', { type: 'image/jpeg' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Lưu ảnh bữa trưa' });
+    const save = within(sheet).getByRole('button', { name: 'Lưu bữa trưa' });
+    expect(save).toBeDisabled(); // chưa nhập gam thì không lưu được
+    await user.type(within(sheet).getByLabelText('Số gam Cơm trắng'), '150');
+    expect(save).toBeDisabled(); // còn Cá kho chưa có gam
+    await user.click(within(sheet).getByRole('checkbox', { name: 'Đã ăn Cá kho' })); // không ăn Cá kho
+    expect(save).toBeEnabled();
+    await user.click(within(sheet).getByRole('checkbox', { name: 'Đã ăn Cá kho' })); // ăn lại
+    await user.type(within(sheet).getByLabelText('Số gam Cá kho'), '120');
+    await user.click(within(sheet).getByRole('button', { name: 'Thêm ghi chú cho Cá kho' }));
+    await user.type(within(sheet).getByLabelText('Ghi chú Cá kho'), 'Hơi mặn');
+    // calo xem trước = calo/100 g của món trong thực đơn × gam (Cơm 200 kcal/150 g → 150 g = 200 kcal)
+    expect(within(sheet).getByText(/Tổng ≈ 450 kcal/)).toBeInTheDocument();
     await user.click(save);
 
-    await waitFor(() => expect(upload).toHaveBeenCalledWith('lunch', 21, expect.any(Blob), 'Hơi mặn', 180));
-    expect(await screen.findByRole('status')).toHaveTextContent('Đã tick “Cá kho”!');
+    await waitFor(() => expect(upload).toHaveBeenCalledWith('lunch', expect.any(Blob), [
+      { food_id: 20, grams: 150, note: '' },
+      { food_id: 21, grams: 120, note: 'Hơi mặn' },
+    ]));
+    expect(await screen.findByRole('status')).toHaveTextContent('Đã lưu bữa trưa (2 món).');
     expect(getDay.mock.calls.length).toBeGreaterThanOrEqual(2);
   });
 

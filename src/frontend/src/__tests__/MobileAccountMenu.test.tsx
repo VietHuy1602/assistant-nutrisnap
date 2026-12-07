@@ -20,7 +20,8 @@ describe('Mobile account navigation', () => {
     await user.click(trigger);
     const nav = screen.getByRole('navigation', { name: 'Tài khoản' });
     expect(within(nav).getByText('Nguyễn An')).toBeInTheDocument();
-    expect(within(nav).queryByRole('link', { name: 'Mục tiêu' })).not.toBeInTheDocument(); // Mục tiêu đã chuyển xuống thanh điều hướng dưới
+    expect(within(nav).getByRole('link', { name: 'Mục tiêu' })).toHaveAttribute('href', '/goal-setup'); // Đổi quà đã chuyển xuống thanh điều hướng dưới
+    expect(within(nav).queryByRole('link', { name: 'Đổi quà' })).not.toBeInTheDocument();
     expect(within(nav).getByRole('link', { name: 'Báo cáo tháng' })).toHaveAttribute('href', '/monthly-report');
     await user.tab();
     expect(within(nav).getByRole('switch', { name: 'Chế độ tối' })).toHaveFocus();
@@ -52,7 +53,7 @@ describe('Mobile account navigation', () => {
     await user.tab();
     await user.tab(); // Bạn bè
     await user.tab();
-    await user.tab(); // Đổi quà
+    await user.tab(); // Mục tiêu
     await user.tab(); // Hành trình của tôi
     await user.tab(); // Kết nối sức khỏe
     await user.tab(); // Bảo mật tài khoản

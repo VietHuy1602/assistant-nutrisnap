@@ -4,10 +4,11 @@ Checklist món ăn theo thực đơn đã đồng ý: chụp ảnh từng món (
 Zero-Trust: mọi endpoint đều xác thực current_user từ HttpOnly Cookie và chỉ truy cập dữ liệu của chính người đó.
 """
 
+import json
 from datetime import date
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, TypeAdapter, ValidationError
 from sqlmodel import Session
 
 from src.backend.core.config import settings
@@ -24,7 +25,9 @@ from src.backend.services.diary_service import (
     delete_today_entry,
     get_day,
     get_entry,
+    MealPhotoItem,
     get_month,
+    save_meal_photo,
     save_today_photo,
     update_note,
 )
@@ -89,6 +92,34 @@ async def diary_upload_endpoint(
     data = await photo.read(MAX_PHOTO_BYTES + 1)
     try:
         return save_today_photo(session, current_user.id, meal_type, food_id, data, (photo.content_type or "").lower(), note, grams)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
+
+_ITEMS = TypeAdapter(list[MealPhotoItem])
+
+
+@router.post(
+    "/meal-photo",
+    response_model=list[ChecklistEntryOut],
+    status_code=status.HTTP_201_CREATED,
+    summary="Chụp 1 ảnh cho cả bữa hôm nay, nhập số gam từng món đã ăn -> tick các món đó",
+    dependencies=[Depends(verify_csrf_protection), Depends(rate_limit_dependency("diary_upload", settings.DATA_MUTATION_RATE_LIMIT))],
+)
+async def diary_meal_photo_endpoint(
+    meal_type: str = Form(...),
+    items: str = Form(..., max_length=8000, description='JSON: [{"food_id": 1, "grams": 150, "note": "..."}]'),
+    photo: UploadFile = File(...),
+    current_user: AuthenticatedUser = Depends(get_current_user),
+    session: Session = Depends(get_session),
+):
+    try:
+        parsed = _ITEMS.validate_python(json.loads(items))
+    except (ValueError, ValidationError) as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Danh sách món không hợp lệ.") from exc
+    data = await photo.read(MAX_PHOTO_BYTES + 1)
+    try:
+        return save_meal_photo(session, current_user.id, meal_type, data, (photo.content_type or "").lower(), parsed)
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 

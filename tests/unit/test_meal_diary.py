@@ -125,3 +125,66 @@ def test_grams_required_and_calories_from_food_reference(session):
     # bỏ tick -> xóa calo đã cộng
     assert delete_today_entry(session, 1, out.id)
     assert session.exec(select(Meal)).all() == []
+
+
+# ---- Chụp 1 ảnh cho cả bữa ----
+from src.backend.services.diary_service import MealPhotoItem, save_meal_photo  # noqa: E402
+
+
+def test_one_photo_ticks_all_dishes_of_meal_with_own_grams(session):
+    out = save_meal_photo(session, 1, "lunch", b"img", "image/jpeg", [
+        MealPhotoItem(food_id=20, grams=200), MealPhotoItem(food_id=21, grams=150, note="  hơi mặn "),
+    ])
+    assert [(e.food_id, e.grams, e.calories, e.note) for e in out] == [(20, 200, 260.0, None), (21, 150, 225.0, "hơi mặn")]
+    assert all(get_entry(session, 1, e.id).photo == b"img" for e in out)  # ảnh chung cho cả bữa
+    day = get_day(session, 1, TODAY)
+    assert (day.done, day.total) == (2, 3)
+    # Calo vào bảng meals (Tổng quan cộng được): 2 món → 2 bữa ghi nhận loại "Trưa"
+    meals = session.exec(select(Meal).where(Meal.user_id == 1)).all()
+    assert len(meals) == 2 and {m.meal_type for m in meals} == {"Trưa"}
+
+
+def test_meal_retake_replaces_photo_and_grams_without_duplicates(session):
+    first = save_meal_photo(session, 1, "lunch", b"a", "image/jpeg", [MealPhotoItem(food_id=20, grams=200), MealPhotoItem(food_id=21, grams=100)])
+    again = save_meal_photo(session, 1, "lunch", b"b", "image/png", [MealPhotoItem(food_id=20, grams=250)])
+    assert again[0].id == first[0].id and again[0].grams == 250
+    assert get_entry(session, 1, first[0].id).photo == b"b"
+    assert get_entry(session, 1, first[1].id).photo == b"a"  # món không gửi lại giữ nguyên
+    assert len(session.exec(select(MealChecklistEntry)).all()) == 2
+    assert len(session.exec(select(Meal).where(Meal.user_id == 1)).all()) == 2
+
+
+def test_meal_photo_validates_everything_before_saving(session):
+    with pytest.raises(ValueError, match="không có trong bữa trưa"):
+        save_meal_photo(session, 1, "lunch", b"a", "image/jpeg", [MealPhotoItem(food_id=20, grams=200), MealPhotoItem(food_id=10, grams=100)])
+    with pytest.raises(ValueError, match="số gam|gam"):
+        save_meal_photo(session, 1, "lunch", b"a", "image/jpeg", [MealPhotoItem(food_id=20, grams=200), MealPhotoItem(food_id=21, grams=0)])
+    with pytest.raises(ValueError, match="ít nhất một món"):
+        save_meal_photo(session, 1, "lunch", b"a", "image/jpeg", [])
+    with pytest.raises(ValueError, match="một lần"):
+        save_meal_photo(session, 1, "lunch", b"a", "image/jpeg", [MealPhotoItem(food_id=20, grams=1), MealPhotoItem(food_id=20, grams=2)])
+    with pytest.raises(ValueError, match="không có trong"):
+        save_meal_photo(session, 2, "lunch", b"a", "image/jpeg", [MealPhotoItem(food_id=20, grams=200)])  # người khác
+    assert session.exec(select(MealChecklistEntry)).all() == []  # không lưu dở dang
+
+
+def test_meal_photo_endpoint(session):
+    from fastapi.testclient import TestClient
+
+    from src.backend.main import app
+    from src.backend.models.database import get_session
+    from src.backend.services.auth_guard import AuthenticatedUser, get_current_user, verify_csrf_protection
+
+    app.dependency_overrides[get_session] = lambda: session
+    app.dependency_overrides[get_current_user] = lambda: AuthenticatedUser(id=1, username="u1")
+    app.dependency_overrides[verify_csrf_protection] = lambda: None
+    try:
+        client = TestClient(app)
+        files = {"photo": ("bua.jpg", b"jpegdata", "image/jpeg")}
+        ok = client.post("/api/v1/diary/meal-photo", files=files,
+                         data={"meal_type": "lunch", "items": json.dumps([{"food_id": 20, "grams": 180}, {"food_id": 21, "grams": 90}])})
+        assert ok.status_code == 201 and [e["food_id"] for e in ok.json()] == [20, 21]
+        bad = client.post("/api/v1/diary/meal-photo", files=files, data={"meal_type": "lunch", "items": "not json"})
+        assert bad.status_code == 400
+    finally:
+        app.dependency_overrides.clear()
