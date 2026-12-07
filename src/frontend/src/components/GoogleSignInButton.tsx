@@ -31,7 +31,8 @@ export const GoogleSignInButton: React.FC<{ onSuccess: (hasGoal: boolean) => voi
   useEffect(() => {
     if (!isGoogleSignInConfigured()) return;
     let alive = true;
-    authApi.googleEnabled().then((on) => alive && setEnabled(on)).catch(() => undefined);
+    // Promise.resolve().then: lỗi đồng bộ (vd. API giả trong test) cũng chỉ ẩn nút, không làm hỏng trang
+    Promise.resolve().then(() => authApi.googleEnabled()).then((on) => alive && setEnabled(on)).catch(() => undefined);
     return () => {
       alive = false;
     };

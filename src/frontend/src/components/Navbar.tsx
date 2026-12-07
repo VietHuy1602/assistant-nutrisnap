@@ -1,9 +1,10 @@
 import React from 'react';
 import { NavLink, Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Sparkles, Target, LayoutDashboard, LogOut, Camera, FileText, Flame, Users } from 'lucide-react';
+import { ArrowLeft, Sparkles, Target, LayoutDashboard, LogOut, Camera, FileText, Flame, Users, UtensilsCrossed } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { draftStore } from '../storage/draftStore';
 import { MobileAccountMenu } from './MobileAccountMenu';
+import { headerPill } from './ui/kit';
 
 // Tên màn hình hiện trên thanh trên cùng (di động). Trang con có nút quay lại về trang cha.
 const SCREEN_TITLES: Record<string, string> = {
@@ -127,12 +128,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenChat }) => {
         </Link>
 
         <div className="flex shrink-0 items-center gap-2 lg:hidden">
+          {/* Cùng kiểu với nút tài khoản: viên thuốc 48px, nền trắng, viền mảnh; màu thương hiệu chỉ ở biểu tượng */}
           <button type="button" onClick={onOpenChat} aria-label="Mở trợ lý ảo AI" aria-haspopup="dialog" aria-controls="assistant-title"
-            className={`relative flex min-h-12 min-w-12 items-center justify-center gap-1.5 rounded-full bg-nutri-primary hover:bg-nutri-dark ${screenTitle ? 'px-3' : 'pl-3 pr-4'} text-sm font-bold text-white shadow-md shadow-emerald-600/30 transition-transform hover:scale-[1.03] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus focus-visible:ring-offset-2 motion-reduce:transition-none`}>
-            <Sparkles aria-hidden="true" className="h-5 w-5" />
+            className={`${headerPill} ${screenTitle ? 'w-12 justify-center' : 'pl-3 pr-4'}`}>
+            <Sparkles aria-hidden="true" className="h-5 w-5 shrink-0 text-nutri-primary" />
             {/* Ở màn con, thanh trên hiện tên màn hình: chỉ giữ icon để tên không bị cắt (vẫn có aria-label) */}
             <span aria-hidden="true" className={screenTitle ? 'hidden' : ''}>AI Coach</span>
-            <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-white bg-lime-300" />
           </button>
           <MobileAccountMenu username={user?.username} isAdmin={Boolean(user?.is_admin)} onLogout={handleLogout} />
         </div>
@@ -155,6 +156,22 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenChat }) => {
             <span className="hidden sm:inline">Tổng quan</span>
           </NavLink>
 
+          {/* Thực đơn là tính năng chính: đứng ngay sau Tổng quan (giống thanh dưới trên di động) */}
+          <NavLink
+            to="/meal-plan"
+            aria-label="Thực đơn"
+            className={({ isActive }) =>
+              `flex min-h-12 min-w-11 items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus ${
+                isActive
+                  ? 'bg-emerald-50 text-nutri-primary font-semibold'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              }`
+            }
+          >
+            <UtensilsCrossed className="w-4 h-4" aria-hidden="true" />
+            <span className="hidden sm:inline">Thực đơn</span>
+          </NavLink>
+
           {hasGoal && (
             <NavLink
               to="/capture"
@@ -175,22 +192,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenChat }) => {
           )}
 
           <NavLink
-            to="/goal-setup"
-            aria-label="Mục tiêu"
-            className={({ isActive }) =>
-              `flex min-h-12 min-w-11 items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus ${
-                isActive
-                  ? 'bg-emerald-50 text-nutri-primary font-semibold'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-              }`
-            }
-          >
-            <Target className="w-4 h-4" />
-            <span className="hidden sm:inline">Mục tiêu</span>
-          </NavLink>
-
-
-          <NavLink
             to="/habits"
             aria-label="Thói quen"
             onMouseEnter={prefetchHabits}
@@ -209,6 +210,21 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenChat }) => {
                 <span className="hidden sm:inline" aria-current={isActive ? 'page' : undefined}>Thói quen</span>
               </>
             )}
+          </NavLink>
+
+          <NavLink
+            to="/goal-setup"
+            aria-label="Mục tiêu"
+            className={({ isActive }) =>
+              `flex min-h-12 min-w-11 items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus ${
+                isActive
+                  ? 'bg-emerald-50 text-nutri-primary font-semibold'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              }`
+            }
+          >
+            <Target className="w-4 h-4" />
+            <span className="hidden sm:inline">Mục tiêu</span>
           </NavLink>
 
           <NavLink
@@ -257,9 +273,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenChat }) => {
             onClick={onOpenChat}
             aria-haspopup="dialog"
             aria-controls="assistant-title"
-            className="flex min-h-12 items-center gap-1.5 whitespace-nowrap rounded-full bg-nutri-primary hover:bg-nutri-dark px-4 py-2 sm:ml-2 text-sm font-bold text-white shadow-md shadow-emerald-600/30 transition-transform hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus focus-visible:ring-offset-2 motion-reduce:transition-none"
+            className={`${headerPill} whitespace-nowrap px-4 sm:ml-2`}
           >
-            <Sparkles className="w-4 h-4" aria-hidden="true" />
+            <Sparkles className="w-4 h-4 text-nutri-primary" aria-hidden="true" />
             <span>Trợ lý AI</span>
           </button>
 
@@ -267,7 +283,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenChat }) => {
           <div className="flex items-center gap-2 ml-2 pl-2 border-l border-slate-200">
             <div
               title={user?.username || 'Tài khoản'}
-              className="w-9 h-9 rounded-full bg-gradient-to-br from-violet-500 to-sky-500 ring-2 ring-white shadow-sm flex items-center justify-center text-sm font-bold text-white"
+              className="w-9 h-9 rounded-full bg-nutri-selected border border-slate-200 flex items-center justify-center text-sm font-bold text-nutri-dark"
             >
               {initial}
             </div>

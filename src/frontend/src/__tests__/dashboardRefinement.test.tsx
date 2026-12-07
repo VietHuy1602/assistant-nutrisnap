@@ -32,7 +32,7 @@ describe('Dashboard visual refinement preserves data and destinations', () => {
   it.each(['/', '/habits', '/capture', '/goal-setup', '/meal-plan'])('keeps the active destination and consistent treatment at %s', path => {
     render(<MemoryRouter initialEntries={[path]}><BottomNav /></MemoryRouter>);
     const links = screen.getAllByRole('link');
-    expect(links.map(link => link.getAttribute('href'))).toEqual(['/', '/habits', '/capture', '/goal-setup', '/meal-plan']);
+    expect(links.map(link => link.getAttribute('href'))).toEqual(['/', '/meal-plan', '/capture', '/habits', '/goal-setup']);
     const active = links.filter(link => link.getAttribute('aria-current') === 'page');
     expect(active).toHaveLength(1);
     expect(active[0]).toHaveAttribute('href', path);
