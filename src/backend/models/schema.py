@@ -63,6 +63,35 @@ class User(SQLModel, table=True):
 
 
 
+# Tài khoản đăng nhập bên ngoài liên kết với người dùng (hiện có: Google). subject = mã người dùng phía Google ("sub").
+class AuthIdentity(SQLModel, table=True):
+    __tablename__ = "auth_identities"
+    __table_args__ = (UniqueConstraint("provider", "subject", name="uq_auth_identity_provider_subject"),)
+
+    id: int | None = Field(default=None, primary_key=True)
+    user_id: int = Field(foreign_key="users.id", ondelete="CASCADE", index=True, nullable=False)
+    provider: str = Field(nullable=False, max_length=20)  # google
+    subject: str = Field(nullable=False, max_length=255)
+    email: str | None = Field(default=None, max_length=255)
+    created_user: bool = Field(default=False, nullable=False)  # tài khoản được tạo bằng chính đăng nhập này (chưa có mật khẩu)
+    created_at: datetime = Field(default_factory=utc_now, nullable=False)
+    last_login_at: datetime | None = Field(default=None)
+
+
+# Nhật ký đăng nhập (thành công / thất bại) để người dùng và quản trị viên theo dõi
+class LoginEvent(SQLModel, table=True):
+    __tablename__ = "login_events"
+
+    id: int | None = Field(default=None, primary_key=True)
+    user_id: int | None = Field(default=None, foreign_key="users.id", ondelete="CASCADE", index=True)
+    method: str = Field(nullable=False, max_length=20)  # password | google
+    success: bool = Field(nullable=False)
+    reason: str | None = Field(default=None, max_length=60)  # lý do thất bại (không lưu mật khẩu)
+    ip: str | None = Field(default=None, max_length=64)
+    user_agent: str | None = Field(default=None, max_length=200)
+    created_at: datetime = Field(default_factory=utc_now, nullable=False, index=True)
+
+
 # 2. Bảng Mục tiêu cá nhân (Khóa ngoại -> users.id, ON DELETE CASCADE)
 # Bổ sung đầy đủ các trường lưu trữ hồ sơ thể trạng và chỉ số Goal Planner
 class Goal(SQLModel, table=True):

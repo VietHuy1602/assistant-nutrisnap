@@ -264,3 +264,50 @@ def admin_delete_user(
     # Mục tiêu, cân nặng, bữa ăn, chat... bị xoá theo ON DELETE CASCADE
     session.delete(target)
     session.commit()
+
+
+class AdminLoginEvent(BaseModel):
+    id: int
+    user_id: int | None
+    email: str | None
+    method: str
+    success: bool
+    reason: str | None
+    ip: str | None
+    user_agent: str | None
+    created_at: datetime
+
+
+class AdminLoginEvents(BaseModel):
+    items: list[AdminLoginEvent]
+    total: int
+    failed_24h: int
+    google_users: int
+
+
+@router.get(
+    "/login-events",
+    response_model=AdminLoginEvents,
+    summary="Nhật ký đăng nhập (mật khẩu / Google), lọc theo kết quả",
+    dependencies=[Depends(rate_limit_dependency("admin_read", max_requests=60, window_seconds=60))],
+)
+def admin_login_events(
+    success: bool | None = Query(default=None, description="true: chỉ thành công, false: chỉ thất bại"),
+    limit: int = Query(default=50, ge=1, le=200),
+    _admin: User = Depends(require_admin),
+    session: Session = Depends(get_session),
+) -> AdminLoginEvents:
+    from src.backend.models.schema import AuthIdentity, LoginEvent
+
+    q = select(LoginEvent, User.email).join(User, User.id == LoginEvent.user_id, isouter=True)
+    if success is not None:
+        q = q.where(LoginEvent.success == success)
+    rows = session.exec(q.order_by(LoginEvent.created_at.desc()).limit(limit)).all()  # type: ignore[attr-defined]
+    day_ago = utc_now() - timedelta(days=1)
+    return AdminLoginEvents(
+        items=[AdminLoginEvent(id=e.id or 0, user_id=e.user_id, email=email, method=e.method, success=e.success, reason=e.reason,
+                               ip=e.ip, user_agent=e.user_agent, created_at=e.created_at) for e, email in rows],
+        total=_count(session, select(func.count(LoginEvent.id))),
+        failed_24h=_count(session, select(func.count(LoginEvent.id)).where(LoginEvent.success == False, LoginEvent.created_at >= day_ago)),  # noqa: E712
+        google_users=_count(session, select(func.count(func.distinct(AuthIdentity.user_id))).where(AuthIdentity.provider == "google")),
+    )

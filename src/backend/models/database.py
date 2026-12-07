@@ -99,6 +99,9 @@ def init_db(target_engine: Engine | None = None) -> None:
         "user_preferences": [
             ("analysis_json", "TEXT"),
         ],
+        "auth_identities": [
+            ("created_user", f"BOOLEAN DEFAULT {false_sql} NOT NULL"),
+        ],
         "daily_steps": [
             ("active_kcal", "FLOAT"),
         ],
