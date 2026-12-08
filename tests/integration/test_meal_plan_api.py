@@ -242,3 +242,54 @@ def test_onboarding_allergies_never_generated(client: TestClient, db: Session):
         assert not banned & _ids(plan)
     rec = str(exec_recommend_meals(db, user.id, remaining_calories=2000, budget_vnd=500000, limit=50))
     assert "Tôm" not in rec and "đậu phộng" not in rec
+
+
+def _fake_recipe(monkeypatch):
+    import src.backend.services.recipe_service as rs
+
+    monkeypatch.setattr(rs, "_generate", lambda name, g: {
+        "servings": 1, "time_minutes": 25, "difficulty": "Dễ", "ingredients": [{"name": "Thịt bò", "amount": "120 g"}],
+        "steps": ["Sơ chế: Thái thịt bò mỏng, ướp tỏi khoảng 10 phút.", "Phi thơm tỏi, xào bò lửa to 2 đến 3 phút cho vừa chín tới."]})
+    return rs
+
+
+def test_recipe_has_overview_titles_and_step_timers(client: TestClient, db: Session, monkeypatch):
+    _login(client, db)
+    _fake_recipe(monkeypatch)
+    food = db.exec(select(FoodReference).where(FoodReference.food_name == "Bò xào cần tây")).first()
+    r = client.get(f"/api/v1/meal-plan/recipe/{food.id}").json()
+    assert r["step_titles"] == ["Sơ chế", "Phi thơm tỏi"]  # phần tổng quát
+    assert r["step_minutes"] == [10, 3]  # gợi ý hẹn giờ theo từng bước
+    assert len(r["steps"]) == 2 and r["ingredients"][0]["name"] == "Thịt bò"
+
+
+def test_ask_ai_about_current_step(client: TestClient, db: Session, monkeypatch):
+    _login(client, db)
+    rs = _fake_recipe(monkeypatch)
+    seen = {}
+
+    class FakeModels:
+        def generate_content(self, model, contents, config):
+            seen["prompt"] = contents
+            return type("R", (), {"text": "Dùng **lửa to** và xào nhanh tay để bò không dai."})()
+
+    class FakeClient:
+        def __init__(self, **_):
+            self.models = FakeModels()
+
+    import google.genai
+
+    monkeypatch.setattr(google.genai, "Client", FakeClient)
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    food = db.exec(select(FoodReference).where(FoodReference.food_name == "Bò xào cần tây")).first()
+    res = client.post(f"/api/v1/meal-plan/recipe/{food.id}/ask", headers=ORIGIN, json={
+        "step_index": 1, "question": "Làm sao để bò không bị dai?", "history": [{"q": "Ướp bao lâu?", "a": "10 phút."}]})
+    assert res.status_code == 200
+    assert res.json() == {"answer": "Dùng lửa to và xào nhanh tay để bò không dai.", "step_index": 1}
+    assert "BƯỚC 2: Phi thơm tỏi" in seen["prompt"] and "bò không bị dai" in seen["prompt"] and "Ướp bao lâu?" in seen["prompt"]
+    bad = client.post(f"/api/v1/meal-plan/recipe/{food.id}/ask", headers=ORIGIN, json={"step_index": 5, "question": "?"})
+    assert bad.status_code == 400
+    monkeypatch.delenv("GEMINI_API_KEY")
+    monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+    assert client.post(f"/api/v1/meal-plan/recipe/{food.id}/ask", headers=ORIGIN, json={"step_index": 0, "question": "?"}).status_code == 503
+    assert rs  # công thức dùng bản đã lưu, không gọi lại AI tạo công thức

@@ -49,7 +49,16 @@ export interface Recipe {
   difficulty: string;
   ingredients: Array<{ name: string; amount: string }>;
   steps: string[];
+  /** tên ngắn từng bước (phần tổng quát) */
+  step_titles?: string[];
+  /** số phút ghi trong từng bước, để gợi ý hẹn giờ khi nấu */
+  step_minutes?: Array<number | null>;
   tip?: string;
+}
+
+export interface CookTurn {
+  q: string;
+  a: string;
 }
 
 export type ReplaceReason = 'taste' | 'ingredient' | 'allergy' | 'too_heavy' | 'too_expensive' | 'hard_to_cook' | 'ate_recently' | 'other';
@@ -131,6 +140,13 @@ export const mealPlanApi = {
   async recipe(foodId: number): Promise<Recipe> {
     const res = await apiClient.get<Recipe>(`/meal-plan/recipe/${foodId}`);
     return res.data;
+  },
+  /** Hỏi AI về đúng bước đang nấu (kèm vài câu hỏi trước đó ở bước này) */
+  async askCookingStep(foodId: number, stepIndex: number, question: string, history: CookTurn[] = []): Promise<string> {
+    const res = await apiClient.post<{ answer: string }>(`/meal-plan/recipe/${foodId}/ask`, {
+      step_index: stepIndex, question, history: history.slice(-3),
+    });
+    return res.data.answer;
   },
   async accept(plan: MealPlan): Promise<void> {
     await apiClient.post('/meal-plan/accept', { plan });

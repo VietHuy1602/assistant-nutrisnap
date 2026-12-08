@@ -25,7 +25,7 @@ from src.backend.services.plan_reminder_service import (
     get_shopping_list,
     get_tomorrow,
 )
-from src.backend.services.recipe_service import RecipeUnavailable, get_recipe
+from src.backend.services.recipe_service import RecipeUnavailable, ask_step, get_recipe
 
 router = APIRouter(prefix="/api/v1/meal-plan", tags=["Meal Plan"])
 VN_TZ = timezone(timedelta(hours=7))
@@ -47,6 +47,17 @@ class ReplaceRequest(BaseModel):
     food_id: int
     reason: str = Field(default="taste", max_length=40)
     note: str | None = Field(default=None, max_length=200)
+
+
+class CookTurn(BaseModel):
+    q: str = Field(..., max_length=300)
+    a: str = Field(..., max_length=1500)
+
+
+class CookAskRequest(BaseModel):
+    step_index: int = Field(..., ge=0, le=20)
+    question: str = Field(..., min_length=1, max_length=300)
+    history: list[CookTurn] = Field(default_factory=list, max_length=6)
 
 
 class RegenerateDaysRequest(BaseModel):
@@ -169,3 +180,17 @@ def recipe(food_id: int, user: AuthenticatedUser = Depends(get_current_user), se
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except RecipeUnavailable as exc:
         raise HTTPException(status_code=503, detail="Chưa tạo được công thức lúc này, vui lòng thử lại sau.") from exc
+
+
+@router.post("/recipe/{food_id}/ask", summary="Hỏi AI về bước đang nấu",
+             dependencies=[Depends(rate_limit_dependency("recipe_ask", max_requests=20, window_seconds=60))])
+def ask_recipe_step(food_id: int, req: CookAskRequest, user: AuthenticatedUser = Depends(get_current_user),
+                    session: Session = Depends(get_session)):
+    try:
+        return ask_step(session, food_id, req.step_index, req.question, [t.model_dump() for t in req.history])
+    except IndexError as exc:  # IndexError là lớp con của LookupError nên phải bắt trước
+        raise HTTPException(status_code=400, detail="Bước nấu không hợp lệ.") from exc
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except RecipeUnavailable as exc:
+        raise HTTPException(status_code=503, detail="AI chưa trả lời được lúc này, bạn thử hỏi lại sau nhé.") from exc
