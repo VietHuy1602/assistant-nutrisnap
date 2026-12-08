@@ -6,7 +6,7 @@
 
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { AlertTriangle, Ban, Beef, Camera, Check, ChefHat, ChevronDown, Clock, Droplets, Frown, Heart, Lightbulb, Minus, PenLine, RefreshCw, Repeat, Sparkles, ShoppingBasket, ThumbsDown, Wallet, X, type LucideIcon } from 'lucide-react';
+import { AlertTriangle, Ban, Beef, Check, ChefHat, ChevronDown, Clock, Droplets, Frown, Heart, Lightbulb, Minus, PenLine, RefreshCw, Repeat, Sparkles, ShoppingBasket, ThumbsDown, Wallet, X, type LucideIcon } from 'lucide-react';
 import { Mascot } from '../components/common/Mascot';
 import { diaryApi, type ChecklistDay } from '../api/diaryApi';
 import { TickMark } from '../components/checklist/ChecklistParts';
@@ -350,7 +350,7 @@ export default function MealPlanPage() {
               <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
                 <div className="h-full rounded-full bg-nutri-primary transition-all" style={{ width: `${checklist.total ? (checklist.done / checklist.total) * 100 : 0}%` }} />
               </div>
-              <p className="mt-2 text-xs text-slate-500">{day.date === todayIso ? 'Mỗi bữa chụp 1 ảnh sau khi ăn để tick vào checklist.' : day.date < todayIso ? 'Xem lại các món đã chụp trong ngày.' : 'Đến ngày này bạn có thể chụp ảnh để tick.'}</p>
+              <p className="mt-2 text-xs text-slate-500">{day.date === todayIso ? 'Sau mỗi bữa, bấm nút Chụp ảnh ở thanh dưới để tick vào checklist.' : day.date < todayIso ? 'Xem lại các món đã chụp trong ngày.' : 'Đến ngày này bạn có thể chụp ảnh để tick.'}</p>
               {day.date >= todayIso && checklist.done < checklist.total && (
                 <Link to="/shopping" className="mt-2 inline-flex min-h-12 items-center gap-1.5 rounded-full px-3 -ml-3 text-sm font-semibold text-nutri-primary hover:bg-nutri-selected focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus">
                   <ShoppingBasket aria-hidden="true" className="h-4 w-4" /> Danh sách đi chợ
@@ -387,15 +387,6 @@ export default function MealPlanPage() {
                             {entry?.note && <p className="mt-0.5 line-clamp-2 text-xs italic text-slate-600">“{entry.note}”</p>}
                             {/* Hàng thao tác riêng để tên món không bị cắt */}
                             <div className="mt-2 flex flex-wrap items-center gap-1">
-                              {showChecklist && !entry && day.date === todayIso && (
-                                <Link
-                                  to={`/capture?meal=${meal.meal_type}&food=${item.food_id}`}
-                                  aria-label={`Chụp ${item.food_name}`}
-                                  className="inline-flex min-h-12 items-center gap-1.5 rounded-full bg-nutri-primary px-4 text-sm font-semibold text-white hover:bg-nutri-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus focus-visible:ring-offset-2"
-                                >
-                                  <Camera aria-hidden="true" className="h-4 w-4" /> Chụp
-                                </Link>
-                              )}
                               <button
                                 type="button"
                                 onClick={() => void toggleRecipe(item.food_id)}
