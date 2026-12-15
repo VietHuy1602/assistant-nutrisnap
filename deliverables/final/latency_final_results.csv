@@ -1,0 +1,6 @@
+stage,n,mean_ms,p50_ms,p95_ms,max_ms,environment
+login (bcrypt + cookie),30,230.5,173.0,347.1,518.6,"in-process TestClient, in-memory SQLite (500 foods), mock LLM, local Windows PC"
+meal preview (no DB write),30,5.3,4.9,5.7,18.9,"in-process TestClient, in-memory SQLite (500 foods), mock LLM, local Windows PC"
+meal confirm (atomic write),30,4.9,4.9,5.2,5.6,"in-process TestClient, in-memory SQLite (500 foods), mock LLM, local Windows PC"
+daily dashboard,30,9.2,9.1,9.7,10.8,"in-process TestClient, in-memory SQLite (500 foods), mock LLM, local Windows PC"
+food search,30,4.4,3.0,3.4,28.3,"in-process TestClient, in-memory SQLite (500 foods), mock LLM, local Windows PC"
