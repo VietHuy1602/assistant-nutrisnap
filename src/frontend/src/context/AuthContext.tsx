@@ -11,6 +11,7 @@ import { UNAUTHORIZED_EVENT } from '../api/client';
 import { AuthResponse, LoginRequest, RegisterRequest, UserPublic } from '../types/api';
 import { isApiError } from '../utils/apiError';
 import { cancelMealReminders } from '../notifications/mealReminders';
+import { clearCalorieWidget } from '../native/widgetBridge';
 import { cancelPlanReminders } from '../notifications/planReminders';
 
 export type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated' | 'unreachable';
@@ -22,6 +23,8 @@ export interface AuthContextType {
   hasGoal: boolean;
   sessionExpired: boolean;
   login: (credentials: LoginRequest) => Promise<boolean>;
+  /** Đăng nhập bằng ID token Google; trả về đã có mục tiêu hay chưa (giống login) */
+  loginWithGoogle: (idToken: string) => Promise<boolean>;
   register: (payload: RegisterRequest) => Promise<void>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
@@ -138,8 +141,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   }, []);
 
-  const login = useCallback(async (credentials: LoginRequest): Promise<boolean> => {
-    await authApi.login(credentials);
+  // Sau khi backend đặt cookie phiên (mật khẩu hoặc Google): đọc lại /auth/me để xác nhận phiên đã lưu
+  const finishLogin = useCallback(async (): Promise<boolean> => {
     try {
       const meRes = await fetchMeDeduped();
       setUser(meRes.user);
@@ -164,6 +167,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, []);
 
+  const login = useCallback(async (credentials: LoginRequest): Promise<boolean> => {
+    await authApi.login(credentials);
+    return finishLogin();
+  }, [finishLogin]);
+
+  const loginWithGoogle = useCallback(async (idToken: string): Promise<boolean> => {
+    await authApi.googleLogin(idToken);
+    return finishLogin();
+  }, [finishLogin]);
+
   const register = useCallback(
     async (payload: RegisterRequest) => {
       await authApi.register(payload);
@@ -185,6 +198,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } finally {
       void cancelMealReminders();
       void cancelPlanReminders();
+      void clearCalorieWidget(); // widget không còn hiện số liệu của tài khoản vừa đăng xuất
       setUser(null);
       setHasGoal(false);
       setStatus('unauthenticated');
@@ -221,6 +235,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     hasGoal,
     sessionExpired,
     login,
+    loginWithGoogle,
     register,
     logout,
     refresh,

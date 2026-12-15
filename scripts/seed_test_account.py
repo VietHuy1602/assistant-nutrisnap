@@ -163,6 +163,17 @@ def seed_buddy(session: Session, tester_id: int, today) -> None:
 
 
 def main() -> None:
+    # --google-email ban@gmail.com: dùng Gmail này làm email của tài khoản tester để "Tiếp tục với Google"
+    # bằng Gmail đó tự liên kết vào tài khoản tester có sẵn dữ liệu (vẫn đăng nhập được bằng mật khẩu).
+    import argparse
+
+    global EMAIL
+    parser = argparse.ArgumentParser(description="Nạp tài khoản test đầy đủ dữ liệu")
+    parser.add_argument("--google-email", help="Gmail dùng để thử đăng nhập Google cho tài khoản tester")
+    args = parser.parse_args()
+    if args.google_email:
+        EMAIL = args.google_email.strip().lower()
+
     init_db()
     today = get_vn_today()
     rnd = random.Random(2026)
@@ -245,6 +256,7 @@ def main() -> None:
                     session.add(MealChecklistEntry(
                         user_id=uid, entry_date=day, meal_type=mt, food_id=item["food_id"], food_name=item["food_name"],
                         note=note_for(item["food_id"], item["food_name"], rnd),
+                        grams=item.get("grams"),  # số gam đã ăn (= khẩu phần thực đơn); calo của bữa đã nằm trong meals ở trên
                         photo=make_photo(item["food_name"], mt, day.strftime("%d/%m/%Y"), offset * 10 + k + len(mt)),
                         photo_content_type="image/jpeg",
                         created_at=datetime.combine(day, MEAL_TIME[mt], tzinfo=UTC) + timedelta(minutes=k * 2),

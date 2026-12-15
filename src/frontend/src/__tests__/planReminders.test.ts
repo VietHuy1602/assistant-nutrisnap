@@ -94,3 +94,19 @@ describe('buildCoachSchedule', () => {
     expect(list.some((n) => n.schedule?.at?.getDate() === 9 && n.schedule?.at?.getHours() === 12)).toBe(true);
   });
 });
+
+describe('nhắc ghi cân nặng 6:00 sáng giờ Việt Nam', () => {
+  it('schedules every day at exactly 06:00 Asia/Ho_Chi_Minh (23:00 UTC hôm trước), regardless of device time zone', async () => {
+    const { buildWeightSchedule, KIND_WEIGHT } = await import('../notifications/planReminders');
+    const before6 = new Date('2026-11-30T22:30:00Z'); // 05:30 sáng 01/12 giờ VN
+    const list = buildWeightSchedule(before6);
+    expect(list[0].schedule?.at?.toISOString()).toBe('2026-11-30T23:00:00.000Z'); // 06:00 01/12 giờ VN
+    expect(list.every((n) => (n.extra as { kind: string }).kind === KIND_WEIGHT)).toBe(true);
+    expect(list.every((n) => n.schedule!.at!.getUTCHours() === 23 && n.schedule!.at!.getUTCMinutes() === 0)).toBe(true);
+    expect(new Set(list.map((n) => n.id)).size).toBe(list.length);
+    expect((list[0].extra as { date: string }).date).toBe('2026-12-01');
+
+    const after6 = buildWeightSchedule(new Date('2026-11-30T23:30:00Z')); // 06:30 giờ VN: hôm nay đã qua giờ nhắc
+    expect((after6[0].extra as { date: string }).date).toBe('2026-12-02');
+  });
+});

@@ -36,9 +36,6 @@ const RewardsPage = React.lazy(() =>
 const GiftsPage = React.lazy(() =>
   import('./pages/GiftsPage').then((m) => ({ default: m.GiftsPage })),
 );
-const ManualMealPage = React.lazy(() =>
-  import('./pages/ManualMealPage').then((m) => ({ default: m.ManualMealPage })),
-);
 const GoalPlannerWizard = React.lazy(() =>
   import('./pages/GoalPlannerWizard').then((m) => ({ default: m.GoalPlannerWizard })),
 );
@@ -48,6 +45,8 @@ const MealPlanPage = React.lazy(() => import('./pages/MealPlanPage'));
 const OnboardingSurvey = React.lazy(() => import('./pages/OnboardingSurvey'));
 const AdminPage = React.lazy(() => import('./pages/AdminPage'));
 const FriendsPage = React.lazy(() => import('./pages/FriendsPage'));
+const RoadmapPage = React.lazy(() => import('./pages/RoadmapPage'));
+const AccountSecurityPage = React.lazy(() => import('./pages/AccountSecurityPage'));
 const FriendChatPage = React.lazy(() => import('./pages/FriendChatPage'));
 
 
@@ -82,7 +81,6 @@ export const App: React.FC = () => {
             <Route element={<AppShell />}>
               <Route path="/" element={<BasicDashboard />} />
               <Route path="/capture" element={<MealDiaryPage />} />
-              <Route path="/log-meal" element={<ManualMealPage />} />
               <Route path="/weekly-recap" element={<WeeklyRecapPage />} />
               <Route path="/shopping" element={<ShoppingListPage />} />
               <Route path="/journey" element={<JourneyPage />} />
@@ -90,6 +88,8 @@ export const App: React.FC = () => {
               <Route path="/rewards" element={<RewardsPage />} />
               <Route path="/gifts" element={<GiftsPage />} />
               <Route path="/friends" element={<FriendsPage />} />
+              <Route path="/roadmap" element={<RoadmapPage />} />
+              <Route path="/security" element={<AccountSecurityPage />} />
               <Route path="/friends/chat" element={<FriendChatPage />} />
               <Route path="/progress" element={<Navigate to="/" replace />} />
               <Route path="/goal-setup" element={<GoalPlannerWizard />} />

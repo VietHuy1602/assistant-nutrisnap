@@ -1,14 +1,16 @@
 /**
  * src/utils/healthConnect.ts
- * Đọc số bước chân và cân nặng từ Health Connect (Android) qua plugin capacitor-health.
- * Chỉ xin 2 quyền đọc: READ_STEPS, READ_WEIGHT. Trên web: không hỗ trợ.
+ * Đọc số bước chân, cân nặng và calo vận động (do điện thoại/đồng hồ đo) từ Health Connect (Android)
+ * qua plugin capacitor-health. Chỉ xin quyền đọc. Trên web: không hỗ trợ.
+ * Bắt buộc: READ_STEPS, READ_WEIGHT. Tùy chọn: READ_ACTIVE_CALORIES (không cho thì vẫn đồng bộ bước chân, cân nặng).
  */
 
 import { Capacitor } from '@capacitor/core';
 import type { HealthPermission } from 'capacitor-health';
 
 export type HealthAvailability = 'unsupported' | 'unavailable' | 'available';
-const PERMISSIONS: HealthPermission[] = ['READ_STEPS', 'READ_WEIGHT'];
+const PERMISSIONS: HealthPermission[] = ['READ_STEPS', 'READ_WEIGHT']; // bắt buộc
+const REQUESTED: HealthPermission[] = [...PERMISSIONS, 'READ_ACTIVE_CALORIES']; // xin cả quyền tùy chọn
 
 // Bọc plugin trong object: plugin Capacitor là Proxy, nếu trả thẳng từ hàm async thì `await`
 // sẽ gọi Proxy.then() sang native và treo mãi.
@@ -46,7 +48,7 @@ export async function hasHealthPermissions(): Promise<boolean> {
 
 export async function requestHealthPermissions(): Promise<boolean> {
   try {
-    return allGranted(await (await plugin()).Health.requestHealthPermissions({ permissions: PERMISSIONS }));
+    return allGranted(await (await plugin()).Health.requestHealthPermissions({ permissions: REQUESTED }));
   } catch {
     return false;
   }
@@ -63,6 +65,8 @@ export async function installHealthConnect(): Promise<void> {
 export interface HealthReadout {
   weights: Array<{ date: string; kg: number }>;
   steps: Array<{ date: string; steps: number }>;
+  /** Calo vận động mỗi ngày do thiết bị đo (rỗng nếu chưa cấp quyền hoặc không có nguồn ghi) */
+  active_calories: Array<{ date: string; kcal: number }>;
 }
 
 /** Đọc dữ liệu `days` ngày gần nhất: tổng bước chân theo ngày và các lần cân. */
@@ -70,9 +74,10 @@ export async function readHealthData(days = 30, now: Date = new Date()): Promise
   const { Health } = await plugin();
   const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (days - 1));
   const range = { startDate: start.toISOString(), endDate: now.toISOString() };
-  const [stepsRes, weightRes] = await Promise.all([
+  const [stepsRes, weightRes, activeRes] = await Promise.all([
     Health.queryAggregated({ ...range, dataType: 'steps', bucket: 'day' }).catch(() => ({ aggregatedData: [] })),
     Health.queryRecords({ ...range, dataType: 'weight' }).catch(() => ({ records: [] })),
+    Health.queryAggregated({ ...range, dataType: 'active-calories', bucket: 'day' }).catch(() => ({ aggregatedData: [] })),
   ]);
   return {
     steps: stepsRes.aggregatedData
@@ -81,6 +86,9 @@ export async function readHealthData(days = 30, now: Date = new Date()): Promise
     weights: weightRes.records
       .map((r) => ({ date: localDay(new Date(r.startDate)), kg: Math.round(r.value * 10) / 10 }))
       .filter((w) => w.kg > 0),
+    active_calories: activeRes.aggregatedData
+      .map((a) => ({ date: localDay(new Date(a.startDate)), kcal: Math.round(a.value) }))
+      .filter((a) => a.kcal > 0),
   };
 }
 

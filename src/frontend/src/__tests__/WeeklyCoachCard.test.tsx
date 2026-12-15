@@ -37,4 +37,34 @@ describe('WeeklyCoachCard', () => {
     await new Promise((r) => setTimeout(r, 0));
     expect(container).toBeEmptyDOMElement();
   });
+
+  it('midweek "Đổi mục tiêu" opens varied, data-based options and keeps the current goal until one is chosen', async () => {
+    const tracking: WeeklyCheckin = {
+      ...base, stage: 'tracking', message: 'Mục tiêu “Chụp ít nhất 1 món mỗi ngày”: đã được 1/7 ngày, còn 6 nữa.',
+      goal: { key: 'daily_photo', title: 'Chụp ít nhất 1 món mỗi ngày', target: 7, value: 1, unit: 'ngày', done: false, category: 'Ghi nhật ký' },
+      options: [
+        { key: 'breakfast', title: 'Ăn sáng 4/7 ngày', reason: 'Tuần qua bạn chụp bữa sáng 2/7 ngày.', category: 'Dinh dưỡng', difficulty: 'Vừa', recommended: true },
+        { key: 'steps', title: 'Đi 6.500 bước 4/7 ngày', reason: 'Tuần qua có 2/7 ngày bạn đi đủ 6.500 bước.', category: 'Vận động', difficulty: 'Vừa' },
+        { key: 'new_dishes', title: 'Thử 2 món mới', reason: 'Tuần qua bạn thử 1 món lần đầu.', category: 'Khám phá', difficulty: 'Dễ' },
+      ],
+    };
+    vi.spyOn(coachApi, 'weekly').mockResolvedValue(tracking);
+    const clear = vi.spyOn(coachApi, 'clearGoal');
+    const set = vi.spyOn(coachApi, 'setGoal').mockResolvedValue({
+      ...tracking, options: [], goal: { key: 'steps', title: 'Đi 6.500 bước 4/7 ngày', target: 4, value: 1, unit: 'ngày', done: false },
+    });
+    const user = userEvent.setup();
+    render(<WeeklyCoachCard now={new Date(2026, 11, 3, 9, 0)} />); // thứ Năm
+    await user.click(await screen.findByRole('button', { name: 'Đổi mục tiêu' }));
+    expect(clear).not.toHaveBeenCalled(); // không xóa mục tiêu cũ
+    expect(screen.getByText('Coach đề xuất')).toBeInTheDocument();
+    expect(screen.getByText('Vận động')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Giữ mục tiêu hiện tại' }));
+    expect(screen.queryByText('Coach đề xuất')).not.toBeInTheDocument();
+    expect(screen.getByRole('progressbar', { name: 'Tiến độ Chụp ít nhất 1 món mỗi ngày' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Đổi mục tiêu' }));
+    await user.click(screen.getByRole('button', { name: /Đi 6\.500 bước/ }));
+    expect(set).toHaveBeenCalledWith('steps');
+    expect(await screen.findByRole('progressbar', { name: 'Tiến độ Đi 6.500 bước 4/7 ngày' })).toBeInTheDocument();
+  });
 });

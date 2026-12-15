@@ -1808,6 +1808,7 @@ class AIOrchestrator:
             result = exec_suggest_swap(
                 session=session,
                 food_name=food_query or "trà sữa",
+                user_id=user_id,
             )
             reply = synthesize_tool_output("suggest_swap", result, profile)
             return OrchestratorResponse(

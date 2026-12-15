@@ -28,13 +28,13 @@ import { MealDeleteDialog } from '../components/dashboard/MealDeleteDialog';
 import { Mascot } from '../components/common/Mascot';
 import { TodayPlanCard } from '../components/dashboard/TodayPlanCard';
 import { TomorrowPlanCard } from '../components/dashboard/TomorrowPlanCard';
-import { WeeklyCoachCard } from '../components/dashboard/WeeklyCoachCard';
-import { MemoryCard } from '../components/dashboard/MemoryCard';
 import { StepsCard } from '../components/dashboard/StepsCard';
 import { DashboardWeightTrend } from '../components/dashboard/DashboardWeightTrend';
-import { PatternInsightsPanel } from '../components/analytics/PatternInsightsPanel';
 import { useProgressAnalytics } from '../hooks/useProgressAnalytics';
 import { DailyQuestsCard } from '../components/dashboard/DailyQuestsCard';
+import { RoadmapBudgetCard } from '../components/dashboard/RoadmapShortcuts';
+import { EnergyBurnedSection } from '../components/dashboard/EnergyBurnedCard';
+import { updateCalorieWidget } from '../native/widgetBridge';
 
 export const BasicDashboard: React.FC = () => {
   const { user, hasGoal } = useAuth();
@@ -60,6 +60,12 @@ export const BasicDashboard: React.FC = () => {
   } = useDailyDashboard();
   // Xu hướng cân nặng + nhận diện thói quen (chuyển từ trang Tiến độ cũ)
   const analytics = useProgressAnalytics(14);
+
+  // Widget màn hình chính Android: cập nhật calo hôm nay mỗi khi số liệu hôm nay tải xong
+  useEffect(() => {
+    if (!data || selectedDate !== toLocalISODate()) return;
+    void updateCalorieWidget(selectedDate, data.target_calories, data.consumed_calories, data.remaining_calories);
+  }, [data, selectedDate]);
 
   const dateLabel = selectedDate === toLocalISODate() ? 'Hôm nay' : `Ngày ${formatVNDate(selectedDate)}`;
   const dateControls = <div className="mx-auto w-full max-w-4xl pb-2"><DateNavigator currentDate={selectedDate} onDateChange={setSelectedDate} /></div>;
@@ -151,67 +157,56 @@ export const BasicDashboard: React.FC = () => {
   }
 
   const meals = data.meals_summary || data.meals || [];
+  const isToday = selectedDate === toLocalISODate();
   const hasMeals = meals.length > 0;
 
   return (
-    <>{deletionFeedback}{dateControls}<div className={`${styles.dashboard} w-full max-w-4xl mx-auto px-0 pt-2 pb-4 flex flex-col gap-4 sm:gap-5`}>
-      {/* Header chào mừng & Bộ điều hướng ngày */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <Mascot pose="wave" size={72} className="shrink-0 -my-2" />
-          <div className="min-w-0">
-          <h1 ref={headingRef} tabIndex={-1} className="break-words text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 focus:outline-none">
+    <>{deletionFeedback}<div className={`${styles.dashboard} w-full max-w-4xl mx-auto px-0 pt-2 pb-4 flex flex-col gap-4 sm:gap-5`}>
+      {/* Một dòng: lời chào (trái) + chọn ngày (phải), không tốn thêm hàng riêng cho bộ chọn ngày */}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <Mascot pose="wave" size={44} className="shrink-0 -my-1" />
+          <h1 ref={headingRef} tabIndex={-1} className="truncate text-xl sm:text-2xl font-semibold tracking-tight text-slate-900 focus:outline-none">
             Chào {user?.username || 'bạn'}
           </h1>
-          <p className="text-sm leading-6 text-nutri-muted mt-1">
-            Theo dõi các bữa ăn và dinh dưỡng của bạn.
-          </p>
         </div>
-        </div>
-
+        <DateNavigator currentDate={selectedDate} onDateChange={setSelectedDate} />
       </div>
 
-      {/* Trên đầu: Tổng calo đã nạp, Dinh dưỡng, Xu hướng cân nặng */}
-      <div className="dashboard-summary grid grid-cols-1 gap-4 items-stretch">
-        <CalorieRing
-          personalized={hasGoal}
-          dateLabel={dateLabel}
-          consumed={data.consumed_calories}
-          target={data.target_calories}
-          remaining={data.remaining_calories}
-          progressPercent={data.calories_progress_percent}
-        />
-
-        <MacroBar macros={data.macros} personalized={hasGoal} />
-
-        <DashboardWeightTrend analytics={analytics} />
-      </div>
-
-      {/* Ngay sau đó: Coach tổng kết tuần & mục tiêu nhỏ của tuần */}
-      {selectedDate === toLocalISODate() && <WeeklyCoachCard />}
+      {/* Bố cục theo quy hoạch ban đầu (docs/08): vòng calo → thực đơn → 3 chất dinh dưỡng → bữa đã ăn.
+          Thực đơn (tính năng chính) đứng ngay dưới vòng calo để xem và chụp món chỉ cần 1 lần chạm. */}
+      <CalorieRing
+        personalized={hasGoal}
+        dateLabel={dateLabel}
+        consumed={data.consumed_calories}
+        target={data.target_calories}
+        remaining={data.remaining_calories}
+        progressPercent={data.calories_progress_percent}
+        footer={
+          <>
+            <EnergyBurnedSection date={selectedDate} isToday={isToday} />
+            {isToday && <StepsCard compact />}
+            {isToday && <RoadmapBudgetCard compact />}
+          </>
+        }
+      />
 
       {/* Thông báo nếu chưa tạo mục tiêu cá nhân */}
       {!hasGoal && <NoGoalNotice target={data.target_calories} />}
 
-      {/* Từ 20h: gợi ý thực đơn ngày mai nếu chưa có (cùng gợi ý với thông báo) */}
-      {selectedDate === toLocalISODate() && <TomorrowPlanCard />}
+      <TodayPlanCard date={selectedDate} meals={meals} />
 
-      {/* Lối tắt: nội dung đã có trang riêng (Chụp ảnh, Phần thưởng, Kết nối sức khỏe, Hành trình)
-          chỉ hiện tóm tắt một dòng, bấm để mở trang đó */}
-      <div role="group" aria-label="Lối tắt" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <TodayPlanCard date={selectedDate} meals={meals} />
-        {selectedDate === toLocalISODate() && <DailyQuestsCard />}
-        {selectedDate === toLocalISODate() && <StepsCard />}
-        {selectedDate === toLocalISODate() && <MemoryCard />}
-      </div>
+      {/* Từ 20h: gợi ý thực đơn ngày mai nếu chưa có (cùng gợi ý với thông báo) */}
+      {isToday && <TomorrowPlanCard />}
+
+      <MacroBar macros={data.macros} personalized={hasGoal} />
 
       {/* Danh sách các bữa ăn trong ngày */}
-      <div>
-        {hasMeals && <MealTimeline meals={meals} onDeleteMeal={requestDeleteMeal} />}
-      </div>
+      {hasMeals && <MealTimeline meals={meals} onDeleteMeal={requestDeleteMeal} />}
 
-      {/* Nhận diện thói quen & xu hướng: cuối trang */}
-      <PatternInsightsPanel data={analytics.insightsData} loading={analytics.insightsStatus === 'loading' && !analytics.insightsData} />
+      {/* Phần phụ: nhiệm vụ & xu hướng cân nặng (đã có trang riêng, ở đây chỉ tóm tắt) */}
+      {isToday && <DailyQuestsCard />}
+      <DashboardWeightTrend analytics={analytics} />
 
       {/* Footer Disclaimer minh bạch y khoa (Guardrail M3, M4) */}
       <div className="pt-3 border-t border-slate-200/80 flex flex-col gap-2 text-sm leading-6 text-nutri-muted">

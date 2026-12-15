@@ -20,6 +20,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 
 from src.ai.config import is_live_ai_available
 from src.backend.core.config import settings
+from src.backend.core.crypto import ensure_encryption_key
 from src.backend.models.database import get_session, init_db
 from src.backend.routers.admin_router import router as admin_router
 from src.backend.routers.analytics_router import router as analytics_router
@@ -37,6 +38,7 @@ from src.backend.routers.meal_router import router as meal_router
 from src.backend.routers.preference_router import router as preference_router
 from src.backend.routers.report_router import router as report_router
 from src.backend.routers.rewards_router import router as rewards_router
+from src.backend.routers.roadmap_router import router as roadmap_router
 from src.backend.schemas.api_contract import (
     RESPONSIBLE_NUTRITION_DISCLAIMER,
     HealthCheckResponse,
@@ -65,6 +67,7 @@ logger = logging.getLogger("nutrisnap.api")
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """Khởi tạo CSDL khi ứng dụng FastAPI khởi động."""
+    ensure_encryption_key()  # fail-fast nếu thiếu/sai khóa mã hóa tin nhắn ở production
     init_db()
     yield
 
@@ -177,6 +180,7 @@ app.include_router(coach_router)
 app.include_router(journey_router)
 app.include_router(health_router)
 app.include_router(rewards_router)
+app.include_router(roadmap_router)
 
 
 

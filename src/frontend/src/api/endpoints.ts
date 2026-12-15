@@ -14,11 +14,12 @@ export const ENDPOINTS = {
   // Goals
   GOALS: '/goals',
 
-  // Checklist món ăn theo thực đơn (chụp ảnh từng món)
+  // Checklist món ăn theo thực đơn (mỗi bữa chụp 1 ảnh)
   DIARY_DAY: '/diary/day',
   DIARY_WEEK_RECAP: '/diary/week-recap',
   DIARY_MONTH: '/diary/month',
   DIARY_ENTRIES: '/diary/entries',
+  DIARY_MEAL_PHOTO: '/diary/meal-photo',
   DIARY_ENTRY: (entryId: number | string) => `/diary/entries/${entryId}`,
   DIARY_PHOTO: (entryId: number | string) => `/diary/entries/${entryId}/photo`,
 

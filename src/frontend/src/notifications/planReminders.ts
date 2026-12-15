@@ -21,14 +21,17 @@ export const ACTION_TYPE_SUGGEST = 'PLAN_SUGGEST';
 export const KIND_COACH = 'nutrisnap-weekly-coach';
 export const COACH_SUNDAY_HOUR = 19;
 export const COACH_MIDWEEK_HOUR = 12;
+export const KIND_WEIGHT = 'nutrisnap-weight';
+export const WEIGHT_HOUR_VN = 6; // 6:00 sáng giờ Việt Nam
+const VN_OFFSET_MS = 7 * 3600 * 1000; // Việt Nam UTC+7, không đổi giờ theo mùa
 
 const pad = (n: number) => String(n).padStart(2, '0');
 export const dayKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const MEAL_SHORT: Record<string, string> = { breakfast: 'Sáng', lunch: 'Trưa', snack: 'Phụ', dinner: 'Tối' };
 
 /** ID cố định theo loại + ngày (vd 7 + 11 + 30 -> 71130) để lên lịch lại không bị trùng. */
-export function planReminderId(kind: 'suggest' | 'shopping' | 'coach', date: Date): number {
-  const prefix = kind === 'suggest' ? 7 : kind === 'shopping' ? 8 : 9;
+export function planReminderId(kind: 'suggest' | 'shopping' | 'coach' | 'weight', date: Date): number {
+  const prefix = kind === 'weight' ? 6 : kind === 'suggest' ? 7 : kind === 'shopping' ? 8 : 9;
   return Number(`${prefix}${date.getMonth() + 1}${pad(date.getDate())}`);
 }
 
@@ -102,6 +105,29 @@ export function buildPlanSchedule(now: Date, input: PlanScheduleInput): LocalNot
     }
   }
   out.push(...buildCoachSchedule(now, input.coach ?? null));
+  out.push(...buildWeightSchedule(now));
+  return out;
+}
+
+/** 6:00 sáng giờ Việt Nam mỗi ngày (7 ngày tới, lên lịch lại mỗi khi mở app): nhắc ghi cân nặng. */
+export function buildWeightSchedule(now: Date): LocalNotificationSchema[] {
+  const out: LocalNotificationSchema[] = [];
+  const vn = new Date(now.getTime() + VN_OFFSET_MS); // đọc ngày theo giờ Việt Nam bằng các hàm getUTC*
+  for (let offset = 0; offset <= DAYS_AHEAD; offset += 1) {
+    const at = new Date(Date.UTC(vn.getUTCFullYear(), vn.getUTCMonth(), vn.getUTCDate() + offset, WEIGHT_HOUR_VN, 0) - VN_OFFSET_MS);
+    if (at.getTime() <= now.getTime()) continue;
+    const vnDay = new Date(at.getTime() + VN_OFFSET_MS);
+    const key = `${vnDay.getUTCFullYear()}-${pad(vnDay.getUTCMonth() + 1)}-${pad(vnDay.getUTCDate())}`;
+    out.push({
+      ...base(at),
+      id: planReminderId('weight', new Date(vnDay.getUTCFullYear(), vnDay.getUTCMonth(), vnDay.getUTCDate())),
+      title: 'Ghi cân nặng sáng nay nhé',
+      body: 'Cân sau khi thức dậy, trước khi ăn sáng để số liệu chính xác và lộ trình cập nhật đúng.',
+      largeBody: 'Cân sau khi thức dậy, trước khi ăn sáng để số liệu chính xác. Mỗi lần cân giúp lộ trình và calo của bạn được điều chỉnh đúng.',
+      largeIcon: 'notif_mascot_running',
+      extra: { kind: KIND_WEIGHT, date: key },
+    });
+  }
   return out;
 }
 
@@ -153,7 +179,7 @@ async function ensureSetup(): Promise<boolean> {
       await LocalNotifications.createChannel({
         id: CHANNEL_ID,
         name: 'Thực đơn & đi chợ',
-        description: 'Gợi ý thực đơn ngày mai lúc 20h và nhắc nguyên liệu cần mua lúc 6h',
+        description: 'Gợi ý thực đơn ngày mai lúc 20h, nhắc ghi cân nặng và nguyên liệu cần mua lúc 6h',
         importance: 4,
         visibility: 1,
         vibration: true,
@@ -171,7 +197,7 @@ async function cancelOurs(): Promise<void> {
   const { notifications } = await LocalNotifications.getPending();
   const ours = notifications.filter((n) => {
     const kind = (n.extra as { kind?: string } | undefined)?.kind;
-    return kind === KIND_SUGGEST || kind === KIND_SHOPPING || kind === KIND_COACH;
+    return kind === KIND_SUGGEST || kind === KIND_SHOPPING || kind === KIND_COACH || kind === KIND_WEIGHT;
   });
   if (ours.length) await LocalNotifications.cancel({ notifications: ours.map((n) => ({ id: n.id })) });
 }
@@ -200,7 +226,8 @@ export async function cancelPlanReminders(): Promise<void> {
 export type PlanReminderTap =
   | { kind: 'suggest'; action: 'accept' | 'view'; date: string }
   | { kind: 'shopping'; date: string }
-  | { kind: 'coach'; date: string };
+  | { kind: 'coach'; date: string }
+  | { kind: 'weight'; date: string };
 
 export function onPlanReminderTapped(handler: (tap: PlanReminderTap) => void): () => void {
   if (!isPlanRemindersSupported()) return () => {};
@@ -209,6 +236,7 @@ export function onPlanReminderTapped(handler: (tap: PlanReminderTap) => void): (
     if (extra?.kind === KIND_SUGGEST) handler({ kind: 'suggest', action: event.actionId === 'accept' ? 'accept' : 'view', date: extra.date ?? '' });
     else if (extra?.kind === KIND_SHOPPING) handler({ kind: 'shopping', date: extra.date ?? '' });
     else if (extra?.kind === KIND_COACH) handler({ kind: 'coach', date: extra.date ?? '' });
+    else if (extra?.kind === KIND_WEIGHT) handler({ kind: 'weight', date: extra.date ?? '' });
   });
   return () => {
     void sub.then((s) => s.remove());

@@ -6,10 +6,11 @@
 
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { AlertTriangle, Ban, Beef, Camera, Check, ChefHat, ChevronDown, Clock, Droplets, Frown, Heart, Lightbulb, Minus, PenLine, RefreshCw, Repeat, Sparkles, ShoppingBasket, ThumbsDown, Wallet, X, type LucideIcon } from 'lucide-react';
+import { AlertTriangle, Ban, Beef, Check, ChefHat, ChevronDown, Clock, Droplets, Frown, Heart, Lightbulb, Minus, PenLine, Play, RefreshCw, Repeat, Sparkles, ShoppingBasket, ThumbsDown, Wallet, X, type LucideIcon } from 'lucide-react';
 import { Mascot } from '../components/common/Mascot';
 import { diaryApi, type ChecklistDay } from '../api/diaryApi';
 import { TickMark } from '../components/checklist/ChecklistParts';
+import { CookingMode } from '../components/cooking/CookingMode';
 import { mealPlanApi, REPLACE_REASONS, type MealPlan, type MealType, type NoteInsight, type PlanItem, type Recipe, type ReplaceReason } from '../api/mealPlanApi';
 import { useBackClose } from '../app/backStack';
 import { MealIcon } from '../components/common/MealIcon';
@@ -50,10 +51,11 @@ export default function MealPlanPage() {
   const [error, setError] = useState<string | null>(null);
   const [swapped, setSwapped] = useState<string | null>(null);
   const [asking, setAsking] = useState<{ mealType: MealType; item: PlanItem } | null>(null);
-  const [reason, setReason] = useState<ReplaceReason>('taste');
+  const [reason, setReason] = useState<ReplaceReason | null>(null);
   const [note, setNote] = useState('');
   const [openRecipe, setOpenRecipe] = useState<number | null>(null);
   const [recipes, setRecipes] = useState<Record<number, Recipe | 'loading' | 'error'>>({});
+  const [cooking, setCooking] = useState<Recipe | null>(null);
   const [checklist, setChecklist] = useState<ChecklistDay | null>(null);
   useBackClose(!!asking, () => setAsking(null));
   const [insights, setInsights] = useState<NoteInsight[]>([]);
@@ -168,12 +170,12 @@ export default function MealPlanPage() {
 
   const askReason = (mealType: MealType, item: PlanItem) => {
     setAsking({ mealType, item });
-    setReason('taste');
+    setReason(null);
     setNote('');
   };
 
   const dislike = async () => {
-    if (!plan || !asking) return;
+    if (!plan || !asking || !reason) return;
     const { mealType, item } = asking;
     const key = `${dayIndex}-${mealType}-${item.food_id}`;
     setAsking(null);
@@ -350,7 +352,7 @@ export default function MealPlanPage() {
               <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
                 <div className="h-full rounded-full bg-nutri-primary transition-all" style={{ width: `${checklist.total ? (checklist.done / checklist.total) * 100 : 0}%` }} />
               </div>
-              <p className="mt-2 text-xs text-slate-500">{day.date === todayIso ? 'Chụp ảnh từng món sau khi ăn để tick vào checklist.' : day.date < todayIso ? 'Xem lại các món đã chụp trong ngày.' : 'Đến ngày này bạn có thể chụp ảnh để tick.'}</p>
+              <p className="mt-2 text-xs text-slate-500">{day.date === todayIso ? 'Sau mỗi bữa, bấm nút Chụp ảnh ở thanh dưới để tick vào checklist.' : day.date < todayIso ? 'Xem lại các món đã chụp trong ngày.' : 'Đến ngày này bạn có thể chụp ảnh để tick.'}</p>
               {day.date >= todayIso && checklist.done < checklist.total && (
                 <Link to="/shopping" className="mt-2 inline-flex min-h-12 items-center gap-1.5 rounded-full px-3 -ml-3 text-sm font-semibold text-nutri-primary hover:bg-nutri-selected focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus">
                   <ShoppingBasket aria-hidden="true" className="h-4 w-4" /> Danh sách đi chợ
@@ -387,15 +389,6 @@ export default function MealPlanPage() {
                             {entry?.note && <p className="mt-0.5 line-clamp-2 text-xs italic text-slate-600">“{entry.note}”</p>}
                             {/* Hàng thao tác riêng để tên món không bị cắt */}
                             <div className="mt-2 flex flex-wrap items-center gap-1">
-                              {showChecklist && !entry && day.date === todayIso && (
-                                <Link
-                                  to={`/capture?meal=${meal.meal_type}&food=${item.food_id}`}
-                                  aria-label={`Chụp ${item.food_name}`}
-                                  className="inline-flex min-h-12 items-center gap-1.5 rounded-full bg-nutri-primary px-4 text-sm font-semibold text-white hover:bg-nutri-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus focus-visible:ring-offset-2"
-                                >
-                                  <Camera aria-hidden="true" className="h-4 w-4" /> Chụp
-                                </Link>
-                              )}
                               <button
                                 type="button"
                                 onClick={() => void toggleRecipe(item.food_id)}
@@ -422,7 +415,7 @@ export default function MealPlanPage() {
                             </div>
                           </div>
                         </div>
-                        {openRecipe === item.food_id && <RecipePanel state={recipes[item.food_id]} onRetry={() => void toggleRecipe(item.food_id)} />}
+                        {openRecipe === item.food_id && <RecipePanel state={recipes[item.food_id]} onRetry={() => void toggleRecipe(item.food_id)} onCook={setCooking} />}
                       </li>
                     );
                   })}
@@ -462,7 +455,7 @@ export default function MealPlanPage() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-lg font-bold text-slate-900">Vì sao bạn không chọn “{asking.item.food_name}”?</h2>
-                <p className="text-sm text-slate-500">NutriSnap sẽ đề xuất món mới dựa trên phản hồi của bạn.</p>
+                <p className="text-sm text-slate-500">NutriSnap ghi nhớ lý do và sẽ không gợi ý lại món này nữa (trừ khi chọn “Mới ăn gần đây”).</p>
               </div>
               <button type="button" aria-label="Đóng" onClick={() => setAsking(null)} className="rounded-full p-1 text-slate-500 hover:bg-slate-100">
                 <X className="h-5 w-5" aria-hidden="true" />
@@ -493,18 +486,19 @@ export default function MealPlanPage() {
                 rows={2}
               />
             )}
-            <button type="button" onClick={() => void dislike()} className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-nutri-primary text-sm font-bold text-white hover:bg-nutri-dark">
+            <button type="button" onClick={() => void dislike()} disabled={!reason} className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-nutri-primary text-sm font-bold text-white hover:bg-nutri-dark disabled:opacity-50">
               <RefreshCw aria-hidden="true" className="h-4 w-4" />
-              Đề xuất món khác
+              {reason ? 'Đề xuất món khác' : 'Chọn một lý do'}
             </button>
           </div>
         </div>
       )}
+      {cooking && <CookingMode recipe={cooking} onClose={() => setCooking(null)} />}
     </div>
   );
 }
 
-function RecipePanel({ state, onRetry }: { state?: Recipe | 'loading' | 'error'; onRetry: () => void }) {
+function RecipePanel({ state, onRetry, onCook }: { state?: Recipe | 'loading' | 'error'; onRetry: () => void; onCook: (r: Recipe) => void }) {
   if (!state || state === 'loading') {
     return <p className="mt-2 rounded-2xl bg-slate-50 px-3 py-2 text-xs text-slate-500">Đang soạn công thức…</p>;
   }
@@ -532,10 +526,15 @@ function RecipePanel({ state, onRetry }: { state?: Recipe | 'loading' | 'error';
         </ul>
       </div>
       <div>
-        <p className="mb-1 font-bold text-slate-800">Cách nấu</p>
-        <ol className="list-decimal space-y-1 pl-5 text-slate-700">
-          {state.steps.map((st, i) => <li key={i}>{st}</li>)}
+        <p className="mb-1 font-bold text-slate-800">Cách nấu <span className="font-normal text-slate-500">· tổng quát {state.steps.length} bước</span></p>
+        {/* Chỉ tên từng bước; chi tiết hiện lần lượt khi bấm "Bắt đầu nấu" */}
+        <ol className="list-decimal space-y-0.5 pl-5 text-slate-700">
+          {state.steps.map((st, i) => <li key={i}>{state.step_titles?.[i] || st}</li>)}
         </ol>
+        <button type="button" onClick={() => onCook(state)}
+          className="mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-nutri-primary text-sm font-bold text-white hover:bg-nutri-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus focus-visible:ring-offset-2">
+          <Play aria-hidden="true" className="h-4 w-4" /> Bắt đầu nấu từng bước
+        </button>
       </div>
       {state.tip && <p className="flex items-start gap-1.5 text-xs text-emerald-800"><Lightbulb aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0" />{state.tip}</p>}
     </div>

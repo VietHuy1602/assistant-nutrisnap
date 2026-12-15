@@ -41,6 +41,16 @@ class Settings(BaseSettings):
     CORS_ORIGINS: str = ""
     DEBUG: bool = True
 
+    # Đăng nhập Google: OAuth Client ID (Google Cloud Console) được chấp nhận làm "aud" của ID token,
+    # phân tách bằng dấu phẩy (Web client ID; app Android dùng chính Web client ID làm serverClientId).
+    # Để trống = tắt đăng nhập Google.
+    GOOGLE_CLIENT_IDS: str = ""
+
+    # Khóa mã hóa nội dung tin nhắn (chat AI, hành động chờ, tin nhắn bạn bè) bằng AES-256-GCM khi lưu CSDL.
+    # Bắt buộc ở production (>= 32 ký tự, vd: openssl rand -hex 32). Để trống ở dev/test thì suy ra từ JWT_SECRET_KEY.
+    # KHÔNG đổi khóa khi đã có dữ liệu: tin nhắn cũ sẽ không giải mã được.
+    CHAT_ENCRYPTION_KEY: str = ""
+
     # Cấu hình AI Orchestrator & LLM Client
     GEMINI_MODEL: str = "gemini-1.5-flash"
     LLM_TIMEOUT_SECONDS: int = 8
@@ -90,6 +100,10 @@ class Settings(BaseSettings):
         if self.DEV_MOBILE_ORIGIN:
             origins.append(self.DEV_MOBILE_ORIGIN)
         return origins
+
+    @property
+    def google_client_ids(self) -> list[str]:
+        return [c.strip() for c in self.GOOGLE_CLIENT_IDS.split(",") if c.strip()]
 
     @property
     def extra_cors_origins(self) -> list[str]:

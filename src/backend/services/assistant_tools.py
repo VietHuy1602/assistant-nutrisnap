@@ -612,7 +612,10 @@ def exec_recommend_meals(
         effective_budget_vnd = int(budget_vnd)
         display_budget_vnd = effective_budget_vnd
 
-    all_foods = session.exec(select(FoodReference)).all()
+    from src.backend.services.food_blocklist import user_blocklist
+
+    # Không bao giờ gợi ý món dị ứng hoặc món người dùng đã đổi vì không hợp
+    all_foods = user_blocklist(session, uid).filter(list(session.exec(select(FoodReference)).all()))
 
     eligible: list[tuple[FoodReference, float, int, float, str]] = []
     for f in all_foods:
@@ -937,10 +940,14 @@ def exec_suggest_swap(
     session: Session,
     food_name: str,
     goal: str | None = None,
+    user_id: int | None = None,
 ) -> dict[str, Any]:
-    """Gợi ý món ăn thay thế ít calo / giàu đạm hơn / rẻ hơn từ CSDL food_references."""
+    """Gợi ý món ăn thay thế ít calo / giàu đạm hơn / rẻ hơn từ CSDL food_references.
+    Có user_id thì bỏ món dị ứng / món người dùng đã đổi vì không hợp."""
+    from src.backend.services.food_blocklist import user_blocklist
+
     orig = resolve_food_reference(session, food_name=food_name)
-    all_foods = session.exec(select(FoodReference)).all()
+    all_foods = user_blocklist(session, user_id).filter(list(session.exec(select(FoodReference)).all()))
 
     clean_goal = (goal or "").lower().strip()
     if clean_goal in ("higher_protein", "giau_dam", "nhieu_dam"):
@@ -1391,6 +1398,7 @@ def dispatch_tool_call(
             session=session,
             food_name=str(fname),
             goal=goal_val,
+            user_id=ctx.authenticated_user_id,
         )
         log_tool_audit(ctx, clean_name, "ok")
         return res

@@ -11,6 +11,11 @@ import { useBackClose } from '../../app/backStack';
 
 export const focusRing = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus focus-visible:ring-offset-2';
 
+// Nút trên thanh trên cùng (AI Coach, tài khoản): cùng một kiểu viên thuốc 48px, nền trắng, viền mảnh,
+// màu thương hiệu chỉ dùng ở biểu tượng – không gradient, không đổ bóng màu.
+export const headerPill =
+  `flex h-12 min-w-12 shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-white text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50 active:bg-slate-100 ${focusRing}`;
+
 export const btn = {
   primary: `inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-nutri-primary px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-nutri-dark disabled:opacity-50 ${focusRing}`,
   secondary: `inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-nutri-border bg-white px-5 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50 disabled:opacity-50 ${focusRing}`,

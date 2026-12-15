@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useNavigate } from 'react-router-dom';
+import { GoogleSignInButton } from '../components/GoogleSignInButton';
 import { User, Mail, ArrowRight, AlertCircle, CheckCircle2, Circle } from 'lucide-react';
 import { DisclaimerBadge } from '../components/DisclaimerBadge';
 import { FormField } from '../components/FormField';
@@ -242,6 +243,11 @@ export const RegisterPage: React.FC = () => {
             <ArrowRight className="w-4 h-4" />
           </button>
         </form>
+
+        <GoogleSignInButton
+          label="Đăng ký bằng Google"
+          onSuccess={(hasGoal) => navigate(hasGoal ? '/' : '/onboarding', { replace: true })}
+        />
 
         <p className="text-center text-xs text-slate-500">
           Đã có tài khoản?{' '}

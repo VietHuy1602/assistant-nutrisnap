@@ -6,7 +6,7 @@ Router tích hợp Phân hệ Xác thực (Authentication) + Mục tiêu Dinh d�
 
 from datetime import UTC, datetime
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from pydantic import BaseModel, Field
 from sqlmodel import Session, select
 
@@ -53,6 +53,15 @@ from src.backend.services.goal_service import (
     GoalPlanResponse,
     log_user_weight,
     save_or_update_user_goal,
+)
+from src.backend.services.login_service import (
+    AccountSecurityOut,
+    GoogleLoginError,
+    account_security,
+    google_enabled,
+    login_with_google,
+    record_login,
+    verify_google_id_token,
 )
 
 router = APIRouter(prefix="/api/v1", tags=["Auth & Goal Management"])
@@ -186,6 +195,7 @@ def register_user(
 def login_user(
     req: UserLoginRequest,
     response: Response,
+    request: Request,
     session: Session = Depends(get_session),
 ):
     """Đăng nhập hệ thống, kiểm tra mật khẩu bcrypt và cấp phát HttpOnly Cookie SameSite=Lax.
@@ -196,17 +206,20 @@ def login_user(
     try:
         user = authenticate_user(session, ident, req.password)
     except InactiveUserError as exc:
+        record_login(session, request, "password", False, reason="tai_khoan_bi_khoa", user_id=_user_id_for(session, ident))
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Tài khoản đã bị vô hiệu hóa",
         ) from exc
     except (InvalidCredentialsError, Exception) as exc:
+        record_login(session, request, "password", False, reason="sai_thong_tin", user_id=_user_id_for(session, ident))
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Email hoặc mật khẩu không chính xác",
             headers={"WWW-Authenticate": "Bearer"},
         ) from exc
 
+    record_login(session, request, "password", True, user_id=user.id)
     token, expires_in = create_access_token(
         subject=str(user.id),
         extra_claims={"username": user.username, "email": user.email},
@@ -222,6 +235,63 @@ def login_user(
         token_type="bearer",
         expires_in=expires_in,
     )
+
+
+def _user_id_for(session: Session, ident: str) -> int | None:
+    """Gắn lần đăng nhập thất bại vào đúng tài khoản (nếu có) để chủ tài khoản thấy trong lịch sử."""
+    ident = (ident or "").strip()
+    if not ident:
+        return None
+    from src.backend.models.schema import User
+
+    u = session.exec(select(User).where((User.email == ident.lower()) | (User.username == ident))).first()
+    return u.id if u else None
+
+
+class GoogleLoginRequest(BaseModel):
+    id_token: str = Field(..., min_length=20, max_length=4096, description="ID token Google nhận được ở ứng dụng")
+
+
+@router.get("/auth/google/config", summary="Đăng nhập Google có được bật trên máy chủ không")
+def google_config():
+    return {"enabled": google_enabled()}
+
+
+@router.post(
+    "/auth/google",
+    response_model=AuthResponse,
+    summary="Đăng nhập / đăng ký bằng Google (ID token) và cấp HttpOnly Cookie JWT",
+    dependencies=[
+        Depends(rate_limit_dependency("auth_google", settings.AUTH_RATE_LIMIT)),
+        Depends(verify_csrf_protection),
+    ],
+)
+def login_google(req: GoogleLoginRequest, response: Response, request: Request, session: Session = Depends(get_session)):
+    try:
+        claims = verify_google_id_token(req.id_token)
+        user, created = login_with_google(session, claims)
+    except GoogleLoginError as exc:
+        record_login(session, request, "google", False, reason="token_khong_hop_le")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=str(exc)) from exc
+    except PermissionError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
+    record_login(session, request, "google", True, user_id=user.id, reason="tao_tai_khoan" if created else None)
+    token, expires_in = create_access_token(subject=str(user.id), extra_claims={"username": user.username, "email": user.email})
+    set_auth_cookie(response, token)
+    existing_goal = session.exec(select(Goal).where(Goal.user_id == user.id)).first()
+    return AuthResponse(
+        success=True,
+        message="Đăng nhập Google thành công." if not created else "Đã tạo tài khoản bằng Google.",
+        has_goal=existing_goal is not None,
+        user=UserPublicResponse.model_validate(user),
+        token_type="bearer",
+        expires_in=expires_in,
+    )
+
+
+@router.get("/auth/security", response_model=AccountSecurityOut, summary="Tài khoản đăng nhập liên kết và lịch sử đăng nhập gần đây")
+def account_security_endpoint(current_user: AuthenticatedUser = Depends(get_current_active_user), session: Session = Depends(get_session)):
+    return account_security(session, current_user)
 
 
 @router.get(

@@ -17,7 +17,7 @@ from sqlmodel import Session, col, or_, select
 
 from src.backend.models.schema import BuddyLink, Goal, MealChecklistEntry, WeeklyGoal, WeightLog, get_vn_today
 from src.backend.services.challenge_service import _daily_stats, get_challenges
-from src.backend.services.coach_service import GOALS
+from src.backend.services.coach_service import GOALS, _load as _load_coach_data, goal_title, goal_value
 
 DISH_STEPS = (10, 50, 100, 200, 500, 1000)
 DAY_STEPS = (7, 30, 60, 100, 200, 365)
@@ -135,15 +135,15 @@ def get_journey(session: Session, user_id: int) -> JourneyOut:
 
     milestones += _weight_milestones(session, user_id)
 
+    coach_data = _load_coach_data(session, user_id)
     for row in session.exec(select(WeeklyGoal).where(WeeklyGoal.user_id == user_id)).all():
-        g = GOALS.get(row.goal_key)
-        if not g:
+        if row.goal_key not in GOALS:
             continue
         week = [row.week_start + timedelta(days=i) for i in range(7) if row.week_start + timedelta(days=i) <= today]
-        reached = next((week[i] for i in range(len(week)) if g.value(stats, week[: i + 1]) >= row.target), None)
+        reached = next((week[i] for i in range(len(week)) if goal_value(coach_data, row, week[: i + 1]) >= row.target), None)
         if reached:
             milestones.append(Milestone(key=f"weekly_{row.week_start.isoformat()}", title="Hoàn thành mục tiêu tuần", icon="target",
-                                        date=reached, description=g.title))
+                                        date=reached, description=goal_title(row)))
 
     link = session.exec(
         select(BuddyLink).where(or_(BuddyLink.user_low_id == user_id, BuddyLink.user_high_id == user_id)).order_by(BuddyLink.created_at)

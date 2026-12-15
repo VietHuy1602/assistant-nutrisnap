@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_label">Calo hôm nay</string>
+    <string name="widget_description">Calo còn lại hôm nay theo mục tiêu của bạn</string>
+    <string name="widget_remaining">Còn %1$s kcal</string>
+    <string name="widget_over">Vượt %1$s kcal</string>
+    <string name="widget_consumed">Đã nạp %1$s / %2$s</string>
+    <string name="widget_open_app">NutriSnap</string>
+    <string name="widget_not_updated">Mở app để cập nhật calo hôm nay</string>
+</resources>

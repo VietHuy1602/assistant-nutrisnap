@@ -42,13 +42,13 @@ describe('Health Connect', () => {
     vi.mocked(hc.healthAvailability).mockResolvedValue('available');
     vi.mocked(hc.hasHealthPermissions).mockResolvedValue(false);
     vi.mocked(hc.requestHealthPermissions).mockResolvedValue(true);
-    vi.mocked(hc.readHealthData).mockResolvedValue({ steps: [{ date: '2026-11-30', steps: 6500 }], weights: [{ date: '2026-11-30', kg: 72 }] });
+    vi.mocked(hc.readHealthData).mockResolvedValue({ steps: [{ date: '2026-11-30', steps: 6500 }], weights: [{ date: '2026-11-30', kg: 72 }], active_calories: [] });
     vi.spyOn(healthApi, 'summary').mockResolvedValue(summary);
     const sync = vi.spyOn(healthApi, 'sync').mockResolvedValue({ steps_saved: 1, weights_saved: 1, weights_skipped: 0 });
     const user = userEvent.setup();
     render(<MemoryRouter><HealthConnectPage /></MemoryRouter>);
     await user.click(await screen.findByRole('button', { name: 'Kết nối Health Connect' }));
-    expect(sync).toHaveBeenCalledWith({ steps: [{ date: '2026-11-30', steps: 6500 }], weights: [{ date: '2026-11-30', kg: 72 }] });
+    expect(sync).toHaveBeenCalledWith({ steps: [{ date: '2026-11-30', steps: 6500 }], weights: [{ date: '2026-11-30', kg: 72 }], active_calories: [] });
     expect(await screen.findByText('Đã đồng bộ 1 ngày bước chân, 1 lần cân.')).toBeInTheDocument();
     expect(screen.getByRole('switch', { name: 'Tự đồng bộ khi mở app' })).toHaveAttribute('aria-checked', 'true');
     expect(hc.isAutoSyncOn()).toBe(true);

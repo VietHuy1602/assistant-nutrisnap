@@ -4,6 +4,8 @@ from datetime import UTC, date, datetime, timedelta, timezone
 from sqlalchemy import Column, LargeBinary, UniqueConstraint
 from sqlmodel import Field, SQLModel
 
+from src.backend.core.crypto import EncryptedText
+
 # Múi giờ chuẩn Việt Nam (UTC+7)
 VN_TIMEZONE = timezone(timedelta(hours=7))
 
@@ -61,6 +63,35 @@ class User(SQLModel, table=True):
     def hashed_password(self, value: str) -> None:
         self.password_hash = value
 
+
+
+# Tài khoản đăng nhập bên ngoài liên kết với người dùng (hiện có: Google). subject = mã người dùng phía Google ("sub").
+class AuthIdentity(SQLModel, table=True):
+    __tablename__ = "auth_identities"
+    __table_args__ = (UniqueConstraint("provider", "subject", name="uq_auth_identity_provider_subject"),)
+
+    id: int | None = Field(default=None, primary_key=True)
+    user_id: int = Field(foreign_key="users.id", ondelete="CASCADE", index=True, nullable=False)
+    provider: str = Field(nullable=False, max_length=20)  # google
+    subject: str = Field(nullable=False, max_length=255)
+    email: str | None = Field(default=None, max_length=255)
+    created_user: bool = Field(default=False, nullable=False)  # tài khoản được tạo bằng chính đăng nhập này (chưa có mật khẩu)
+    created_at: datetime = Field(default_factory=utc_now, nullable=False)
+    last_login_at: datetime | None = Field(default=None)
+
+
+# Nhật ký đăng nhập (thành công / thất bại) để người dùng và quản trị viên theo dõi
+class LoginEvent(SQLModel, table=True):
+    __tablename__ = "login_events"
+
+    id: int | None = Field(default=None, primary_key=True)
+    user_id: int | None = Field(default=None, foreign_key="users.id", ondelete="CASCADE", index=True)
+    method: str = Field(nullable=False, max_length=20)  # password | google
+    success: bool = Field(nullable=False)
+    reason: str | None = Field(default=None, max_length=60)  # lý do thất bại (không lưu mật khẩu)
+    ip: str | None = Field(default=None, max_length=64)
+    user_agent: str | None = Field(default=None, max_length=200)
+    created_at: datetime = Field(default_factory=utc_now, nullable=False, index=True)
 
 
 # 2. Bảng Mục tiêu cá nhân (Khóa ngoại -> users.id, ON DELETE CASCADE)
@@ -203,7 +234,8 @@ class ChatMessage(SQLModel, table=True):
         nullable=False,
     )
     sender_role: str = Field(nullable=False)  # user / assistant
-    content: str = Field(nullable=False)
+    # Mã hóa AES-256-GCM khi lưu (src/backend/core/crypto.py)
+    content: str = Field(sa_column=Column(EncryptedText, nullable=False))
     tool_name: str | None = Field(default=None)
     created_at: datetime = Field(default_factory=utc_now, nullable=False)
 
@@ -224,7 +256,7 @@ class PendingAction(SQLModel, table=True):
         nullable=False,
     )
     tool_name: str = Field(default="log_meal", nullable=False)
-    payload: str = Field(nullable=False)  # JSON string chứa tham số đã validate
+    payload: str = Field(sa_column=Column(EncryptedText, nullable=False))  # JSON tham số đã validate, mã hóa khi lưu
     status: str = Field(default="pending", index=True, nullable=False)  # pending | confirmed | cancelled | expired
     created_at: datetime = Field(default_factory=utc_now, nullable=False)
     expires_at: datetime = Field(nullable=False)
@@ -314,6 +346,9 @@ class MealChecklistEntry(SQLModel, table=True):
     food_id: int = Field(nullable=False)
     food_name: str = Field(nullable=False, max_length=200)
     note: str | None = Field(default=None, max_length=500)
+    # Số gam người dùng nhập khi chụp (không đoán); calo tính từ food_references và lưu thành bữa ăn ở bảng meals
+    grams: float | None = Field(default=None)
+    meal_id: int | None = Field(default=None, foreign_key="meals.id", ondelete="SET NULL")
     photo: bytes = Field(sa_column=Column(LargeBinary, nullable=False))
     photo_content_type: str = Field(default="image/jpeg", nullable=False)
     created_at: datetime = Field(default_factory=utc_now, nullable=False)
@@ -350,6 +385,7 @@ class WeeklyGoal(SQLModel, table=True):
     week_start: date = Field(nullable=False, index=True)  # thứ Hai của tuần áp dụng
     goal_key: str = Field(nullable=False, max_length=40)
     target: int = Field(nullable=False)
+    param: int | None = Field(default=None)  # tham số riêng của mục tiêu (ví dụ số bước mỗi ngày)
     created_at: datetime = Field(default_factory=utc_now, nullable=False)
 
 
@@ -373,7 +409,7 @@ class BuddyMessage(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     link_id: int = Field(foreign_key="buddy_links.id", ondelete="CASCADE", index=True, nullable=False)
     from_user_id: int = Field(foreign_key="users.id", ondelete="CASCADE", index=True, nullable=False)
-    body: str = Field(nullable=False, max_length=500)
+    body: str = Field(sa_column=Column(EncryptedText, nullable=False))  # mã hóa khi lưu; giới hạn 500 ký tự ở API
     read: bool = Field(default=False, nullable=False)
     created_at: datetime = Field(default_factory=utc_now, nullable=False, index=True)
 
@@ -411,6 +447,8 @@ class DailySteps(SQLModel, table=True):
     user_id: int = Field(foreign_key="users.id", ondelete="CASCADE", index=True, nullable=False)
     day: date = Field(nullable=False, index=True)
     steps: int = Field(nullable=False)
+    # Calo vận động do điện thoại/đồng hồ đo, đọc từ Health Connect (ActiveCaloriesBurned) – không quy đổi từ bước chân
+    active_kcal: float | None = Field(default=None)
     source: str = Field(default="health_connect", nullable=False, max_length=30)
     updated_at: datetime = Field(default_factory=utc_now, nullable=False)
 

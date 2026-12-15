@@ -31,7 +31,7 @@ export const ShortcutCard: React.FC<ShortcutCardProps> = ({ to, icon: Icon, titl
     </span>
     <span className="min-w-0 flex-1">
       <span className="block text-sm font-bold text-slate-900">{title}</span>
-      <span className="block text-sm text-slate-500">{summary}</span>
+      <span className="block text-sm leading-5 text-slate-500">{summary}</span>
       <span className="sr-only">Mở {pageName}</span>
       {progress !== undefined && (
         <span aria-hidden="true" className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-slate-100">

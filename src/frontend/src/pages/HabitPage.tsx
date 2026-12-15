@@ -1,17 +1,17 @@
 /**
  * src/frontend/src/pages/HabitPage.tsx
  * Trang quản lý Thói quen (/habits) theo đặc tả Tuần 6 (Mục 9.1).
- * Tích hợp HabitCalendar, HabitStreakBadge, HabitMilestone và BackOnTrackBanner.
+ * Tích hợp HabitCalendar, HabitStreakBadge (kèm mục "Phong độ & thói quen") và HabitMilestone.
  */
 
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Camera, Calendar as CalendarIcon, ChevronRight, Flag } from 'lucide-react';
+import { Camera, Calendar as CalendarIcon } from 'lucide-react';
 import { useHabitMonth } from '../hooks/useHabitMonth';
 import { HabitCalendar } from '../components/HabitCalendar';
 import { HabitStreakBadge } from '../components/habit/HabitStreakBadge';
-import { BackOnTrackBanner } from '../components/habit/BackOnTrackBanner';
-import { ChallengesPanel } from '../components/challenge/ChallengesPanel';
+import { HabitInsightsPanel } from '../components/habit/HabitInsightsPanel';
+import { CoachChallengesPanel } from '../components/habit/CoachChallengesPanel';
 import { currentMonthKey, todayDateKey, parseMonthKey } from '../utils/month';
 import type { CalendarMonth } from '../types/habit';
 
@@ -47,27 +47,15 @@ export const HabitPage: React.FC = () => {
 
       {/* Cards Summary Grid */}
       {habitStatus && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="flex flex-col gap-3">
           <HabitStreakBadge streak={habitStatus.streak} />
-          <BackOnTrackBanner backOnTrack={habitStatus.backOnTrack} />
+          {/* Mục nhỏ ngay dưới Chuỗi ngày: trạng thái phong độ + nhận diện thói quen & xu hướng (gộp) */}
+          <HabitInsightsPanel backOnTrack={habitStatus.backOnTrack} />
         </div>
       )}
 
-      <ChallengesPanel logChallenge={habitStatus?.sevenDayChallenge} />
-
-      <Link
-        to="/journey"
-        className="flex min-h-16 items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-colors hover:border-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nutri-focus"
-      >
-        <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-nutri-selected text-nutri-primary">
-          <Flag className="h-5 w-5" />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-base font-bold text-slate-900">Hành trình của tôi</span>
-          <span className="block text-sm text-slate-500">Các cột mốc và ảnh “Ngày này tháng trước”.</span>
-        </span>
-        <ChevronRight aria-hidden="true" className="h-5 w-5 text-slate-400" />
-      </Link>
+      {/* Coach tuần này + Thử thách & huy hiệu (gộp, chuyển bằng tab) */}
+      <CoachChallengesPanel logChallenge={habitStatus?.sevenDayChallenge} />
 
       {/* Empty State Banner (nếu chưa có bất kỳ bữa ăn nào) */}
       {isCompletelyEmpty && (

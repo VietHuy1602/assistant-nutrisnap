@@ -8,10 +8,23 @@ import { apiClient } from './client';
 export interface WeeklyGoalProgress {
   key: string;
   title: string;
+  category?: string;
   target: number;
   value: number;
   unit: string;
   done: boolean;
+}
+
+/** Mục tiêu Coach đề xuất từ số liệu thật của người dùng (chỉ tiêu vừa sức theo mức hiện tại). */
+export interface WeeklyGoalOption {
+  key: string;
+  title: string;
+  reason: string;
+  category?: string;
+  difficulty?: string; // Dễ / Vừa / Thử thách
+  target?: number;
+  unit?: string;
+  recommended?: boolean;
 }
 
 export interface WeeklyCheckin {
@@ -22,7 +35,7 @@ export interface WeeklyCheckin {
   starts_tomorrow: boolean;
   summary: string[];
   goal: WeeklyGoalProgress | null;
-  options: Array<{ key: string; title: string; reason: string }>;
+  options: WeeklyGoalOption[];
   midweek: boolean;
   message: string;
 }

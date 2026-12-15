@@ -53,7 +53,11 @@ export function usePlanReminders(enabled: boolean): void {
         return;
       }
       if (tap.kind === 'coach') {
-        navigate('/');
+        navigate('/habits'); // Coach tuần nằm trong "Coach & thử thách" ở trang Thói quen
+        return;
+      }
+      if (tap.kind === 'weight') {
+        navigate('/?weigh=1'); // mở Tổng quan và bảng ghi cân nặng
         return;
       }
       if (tap.action === 'accept') {
