@@ -87,7 +87,10 @@ class Settings(BaseSettings):
     def mobile_dev_origins(self) -> list[str]:
         if self.APP_ENV != "development":
             return []
-        return ["https://localhost"] + ([self.DEV_MOBILE_ORIGIN] if self.DEV_MOBILE_ORIGIN else [])
+        origins = ["https://localhost", "http://localhost", "capacitor://localhost"]
+        if self.DEV_MOBILE_ORIGIN:
+            origins.append(self.DEV_MOBILE_ORIGIN)
+        return origins
 
     @property
     def extra_cors_origins(self) -> list[str]:

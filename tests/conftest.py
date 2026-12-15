@@ -5,12 +5,16 @@ import os
 # Đảm bảo môi trường kiểm thử có JWT_SECRET_KEY an toàn >= 32 ký tự trước khi import bất kỳ module nào
 os.environ["JWT_SECRET_KEY"] = "test_nutrisnap_secure_jwt_secret_key_minimum_32_characters_for_pytest_runner_suite!"
 os.environ.setdefault("APP_ENV", "testing")
+os.environ.setdefault("NUTRISNAP_VISION_CROSS_CHECK", "0")
 os.environ.setdefault("DATABASE_URL", "sqlite:///nutrisnap.db")
 
 import pytest
 from sqlmodel import Session, select
 
 import src.ai.config  # noqa: F401  (nạp .env trước, để phần dưới có thể ghi đè)
+
+# Test luôn chạy trên SQLite cục bộ, không bao giờ đụng database thật (Neon) trong .env
+os.environ["DATABASE_URL"] = os.getenv("NUTRISNAP_TEST_DATABASE_URL", "sqlite:///nutrisnap.db")
 
 # Bộ test chạy tất định, không gọi Gemini thật dù máy dev có GEMINI_API_KEY trong .env.
 # Muốn chạy cả test gọi API thật: đặt NUTRISNAP_LIVE_LLM_TESTS=1.

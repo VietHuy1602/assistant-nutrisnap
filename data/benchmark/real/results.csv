@@ -1,0 +1,376 @@
+sample_id,truth,predicted,reason,exact,in_list,seconds
+R002_1,Cơm tấm sườn nướng,Cơm tấm sườn nướng | Canh rong biển đậu hũ | Trà xanh không đường,,1,1,7.4
+R002_2,Cơm tấm sườn nướng,Cơm tấm sườn bì chả,,0,0,3.2
+R003_1,Cơm tấm sườn bì chả,Cơm tấm sườn bì chả,,1,1,33.9
+R003_2,Cơm tấm sườn bì chả,Cơm tấm sườn bì chả,,1,1,4.2
+R004_1,Phở bò tái,Phở bò tái,,1,1,5.1
+R004_2,Phở bò tái,Phở bò chín,,0,0,5.3
+R006_1,Bún bò Huế,Bún nước lèo,,0,0,5.8
+R006_2,Bún bò Huế,Bún bò Huế,,1,1,3.6
+R007_1,Bún chả Hà Nội,Bún chả Hà Nội,,1,1,3.8
+R007_2,Bún chả Hà Nội,Bún chả Hà Nội,,1,1,5.1
+R008_1,Bún thịt nướng,Bún thịt nướng,,1,1,3.1
+R008_2,Bún thịt nướng,Bún thịt nướng,,1,1,26.7
+R009_1,Bún riêu cua,Bún riêu cua,,1,1,56.3
+R009_2,Bún riêu cua,Bún thịt nướng,,0,0,3.8
+R010_1,Bánh mì kẹp thịt pate,Bánh mì thịt nguội,,0,0,4.4
+R010_2,Bánh mì kẹp thịt pate,Bánh mì thịt nguội,,0,0,3.8
+R014_1,Thịt heo luộc,Bún thịt nướng,,0,0,4.7
+R014_2,Thịt heo luộc,Thịt heo luộc,,1,1,6.7
+R016_1,Canh chua cá lóc,Canh chua cá lóc,,1,1,5.3
+R016_2,Canh chua cá lóc,Canh chua cá lóc,,1,1,4.5
+R017_1,Rau muống xào tỏi,Rau muống xào tỏi | Chả giò rán,,1,1,28.7
+R017_2,Rau muống xào tỏi,Rau muống xào tỏi,,1,1,5.8
+R019_1,Đậu hũ rán,Đậu hũ rán,,1,1,5.0
+R021_1,Chả giò rán,Chả giò rán,,1,1,33.8
+R021_2,Chả giò rán,Chả giò rán,,1,1,19.0
+R024_1,Hủ tiếu Nam Vang,Hủ tiếu Nam Vang,,1,1,5.0
+R024_2,Hủ tiếu Nam Vang,Bún sườn,,0,0,3.2
+R026_1,Bò xào hành tây,Bò né,,0,0,7.6
+R026_2,Bò xào hành tây,Bò né | Khoai tây chiên,,0,0,7.6
+R030_1,Cơm chiên dương châu,Cơm chiên dương châu,,1,1,6.4
+R032_1,Cơm chiên trứng,Cơm tấm chả trứng | Rau muống xào tỏi,,0,0,8.8
+R032_2,Cơm chiên trứng,Cơm trắng | Rau muống xào tỏi | Chả trứng,,0,0,4.1
+R033_1,Cơm chiên cá mặn,Cơm trắng | Cá nục chiên,,0,0,45.8
+R033_2,Cơm chiên cá mặn,Cơm trắng | Canh cải thịt băm | Nước sâm,,0,0,5.0
+R034_1,Cơm rang thập cẩm,Cơm chiên chay,,0,0,49.6
+R035_1,Cơm niêu,Cơm niêu | Gà chiên giòn,,1,1,30.0
+R039_1,Cơm bò lúc lắc,Cơm bò lúc lắc,,1,1,15.1
+R040_1,Cơm cá kho,Cá cơm rim,,0,0,16.5
+R040_2,Cơm cá kho,Cá lóc kho tộ,,0,0,48.8
+R044_1,Cơm bò xào,Cơm sườn non,,0,0,20.1
+R044_2,Cơm bò xào,Cơm bò xào,,1,1,40.3
+R048_1,Xôi xéo,Xôi xéo,,1,1,48.2
+R049_1,Xôi gấc,Xôi gấc,,1,1,3.2
+R049_2,Xôi gấc,Xôi gấc | Gà luộc,,1,1,15.1
+R050_1,Xôi đậu xanh,Bánh chưng | Chè hạt sen | Đậu phộng rang,,0,0,35.1
+R053_1,Xôi gà,Xôi mặn,,0,0,15.0
+R053_2,Xôi gà,Xôi gà,,1,1,4.9
+R055_1,Xôi lạp xưởng,Xôi lạp xưởng,,1,1,3.9
+R055_2,Xôi lạp xưởng,Xôi mặn,,0,0,0.0
+R058_1,Xôi lá cẩm,Xôi lá cẩm | Bánh rán mặn,,1,1,2.6
+R058_2,Xôi lá cẩm,Xôi gấc | Bánh cam,,0,0,4.3
+R061_1,Cơm hến,Cơm hến,,1,1,20.7
+R061_2,Cơm hến,Cơm hến,,1,1,3.2
+R063_1,Cơm tấm bì,Cơm tấm sườn bì chả,,0,0,3.2
+R063_2,Cơm tấm bì,Cơm tấm sườn bì chả,,0,0,0.0
+R064_1,Cơm tấm chả trứng,Cơm tấm chả trứng,,1,1,5.0
+R064_2,Cơm tấm chả trứng,Cơm tấm sườn bì chả,,0,0,4.6
+R068_1,Phở bò chín,Phở bò chín,,1,1,0.0
+R068_2,Phở bò chín,Phở bò tái,,0,0,0.0
+R073_1,Phở cuốn,,not_food,0,0,3.8
+R073_2,Phở cuốn,,not_food,0,0,4.6
+R075_1,Bún mọc,Bún mọc,,1,1,5.2
+R075_2,Bún mọc,Bún mọc,,1,1,5.1
+R076_1,Bún măng vịt,Bún măng vịt,,1,1,23.8
+R078_1,Bún cá Nha Trang,Bún chả cá,,0,0,2.9
+R078_2,Bún cá Nha Trang,,not_food,0,0,3.1
+R079_1,Bún cá rô,Bún cá rô,,1,1,17.4
+R079_2,Bún cá rô,Bún chả cá,,0,0,3.3
+R080_1,Bún thang,Bún thang,,1,1,7.1
+R080_2,Bún thang,Phở gà xé,,0,0,6.9
+R081_1,Bún ốc,Bún bò Huế,,0,0,39.0
+R081_2,Bún ốc,Bún riêu cua,,0,0,19.3
+R082_1,Bún sứa,,not_food,0,0,10.6
+R082_2,Bún sứa,,not_food,0,0,3.7
+R083_1,Bún cá cay,Bún hải sản,,0,0,7.2
+R083_2,Bún cá cay,Bún cá Nha Trang,,0,0,17.4
+R084_1,Bún nước lèo,Bánh đa cá,,0,0,4.7
+R084_2,Bún nước lèo,Bún mắm,,0,0,7.7
+R086_1,Bún mắm,Bún hải sản,,0,0,3.0
+R086_2,Bún mắm,Bún đậu mắm tôm,,0,0,14.3
+R089_1,Bún sườn,Bún mọc,,0,0,0.0
+R089_2,Bún sườn,Bún mọc,,0,0,0.0
+R091_1,Bún vịt,Bún thang,,0,0,19.9
+R091_2,Bún vịt,Bún măng vịt,,0,0,0.0
+R092_1,Bún chả cá,Bún chả cá,,1,1,7.1
+R092_2,Bún chả cá,Bún chả Hà Nội,,0,0,4.3
+R093_1,Bún đậu mắm tôm,Bún đậu mắm tôm,,1,1,6.6
+R093_2,Bún đậu mắm tôm,Bún đậu mắm tôm,,1,1,4.8
+R095_1,Hủ tiếu bò kho,Phở sốt vang,,0,0,3.5
+R101_1,Mì Quảng tôm thịt,Mì Quảng tôm thịt,,1,1,8.2
+R103_1,Mì vịt tiềm,Mì vịt tiềm,,1,1,4.0
+R108_1,Miến gà,Miến gà,,1,1,29.0
+R108_2,Miến gà,Miến gà,,1,1,49.7
+R109_1,Miến lươn,Bún cá rô,,0,0,7.8
+R110_1,Miến ngan,Miến ngan,,1,1,5.5
+R110_2,Miến ngan,,not_food,0,0,3.5
+R112_1,Miến cua,Súp hải sản,,0,0,3.3
+R112_2,Miến cua,Miến cua,,1,1,3.3
+R113_1,Miến xào hải sản,Miến xào hải sản,,1,1,3.1
+R113_2,Miến xào hải sản,Miến xào hải sản,,1,1,3.8
+R114_1,Bánh canh cua,Bánh canh giò heo,,0,0,3.7
+R114_2,Bánh canh cua,Bánh canh tôm,,0,0,19.7
+R115_1,Bánh canh ghẹ,Lẩu thái hải sản,,0,0,4.1
+R116_1,Bánh canh giò heo,Bún mọc,,0,0,6.5
+R117_1,Bánh canh cá lóc,Bánh canh cá lóc,,1,1,8.4
+R117_2,Bánh canh cá lóc,Bánh canh cá lóc,,1,1,3.3
+R119_1,Bánh canh tôm,Lẩu thái hải sản,,0,0,0.0
+R119_2,Bánh canh tôm,Bánh canh tôm,,1,1,15.6
+R120_1,Bánh đa cua,Bánh đa cua,,1,1,3.4
+R120_2,Bánh đa cua,Bánh đa cua,,1,1,5.6
+R122_1,Cháo gà,Gà xé phay,,0,0,7.7
+R122_2,Cháo gà,Cháo trắng | Đậu hũ luộc,,0,0,7.5
+R123_1,Cháo vịt,Bánh canh vịt,,0,0,8.5
+R123_2,Cháo vịt,Bún măng vịt,,0,0,3.6
+R124_1,Cháo cá,Bánh canh chả cá,,0,0,5.8
+R124_2,Cháo cá,Lẩu gà lá é,,0,0,4.6
+R125_1,Cháo lòng,Cháo lòng,,1,1,23.6
+R125_2,Cháo lòng,Cháo lòng,,1,1,5.1
+R126_1,Cháo hàu,Cơm hến,,0,0,16.5
+R126_2,Cháo hàu,,not_food,0,0,12.4
+R127_1,Cháo tôm,Nem nướng Nha Trang,,0,0,5.6
+R127_2,Cháo tôm,Bún thịt nướng,,0,0,5.8
+R129_1,Cháo trắng,Cháo trắng,,1,1,8.1
+R129_2,Cháo trắng,,not_food,0,0,6.1
+R130_1,Súp cua,Súp cua | Khoai tây chiên,,1,1,8.1
+R130_2,Súp cua,Súp gà,,0,0,14.2
+R133_1,Canh bún,Bún riêu cua,,0,0,9.1
+R133_2,Canh bún,Bún riêu cua,,0,0,10.0
+R139_1,Lẩu bò,Lẩu mắm,,0,0,6.3
+R139_2,Lẩu bò,Lẩu bò,,1,1,24.1
+R140_1,Lẩu dê,,not_food,0,0,2.6
+R141_1,Bánh mì thịt nướng,Bánh mì thịt nướng,,1,1,9.2
+R141_2,Bánh mì thịt nướng,Bánh mì thịt nướng,,1,1,9.5
+R142_1,Bánh mì xíu mại,Bánh mì xíu mại,,1,1,7.6
+R142_2,Bánh mì xíu mại,Bánh mì thịt nướng,,0,0,6.0
+R143_1,Bánh mì chả lụa,Bánh mì chả lụa,,1,1,4.2
+R143_2,Bánh mì chả lụa,Bánh mì kẹp thịt pate,,0,0,9.5
+R145_1,Bánh mì bò kho,Phở sốt vang | Bánh mì kẹp thịt pate,,0,0,19.9
+R145_2,Bánh mì bò kho,Bánh mì kẹp thịt pate,,0,0,20.3
+R148_1,Bánh mì thịt nguội,Bánh mì thịt nguội,,1,1,2.6
+R148_2,Bánh mì thịt nguội,Bánh mì nướng muối ớt | Trà đào,,0,0,6.0
+R149_1,Bánh mì chà bông,Bánh mì chà bông,,1,1,5.9
+R149_2,Bánh mì chà bông,Bánh mì kẹp thịt pate,,0,0,0.0
+R150_1,Bánh mì bơ đường,Bánh mì kẹp thịt pate,,0,0,19.7
+R150_2,Bánh mì bơ đường,Bánh mì kẹp thịt pate,,0,0,0.0
+R152_1,Bánh bao xá xíu,Bánh bao xá xíu,,1,1,5.4
+R154_1,Bánh bao chay,Bánh bao nhân thịt,,0,0,22.3
+R154_2,Bánh bao chay,Bánh bao nhân thịt,,0,0,11.5
+R155_1,Bánh giò,Bánh ít trần,,0,0,19.8
+R155_2,Bánh giò,Bánh dày kẹp chả,,0,0,3.1
+R156_1,Bánh cuốn nhân thịt,Bánh cuốn nhân thịt,,1,1,4.7
+R156_2,Bánh cuốn nhân thịt,Bánh cuốn chả lụa,,0,0,4.7
+R157_1,Bánh cuốn chả lụa,Bánh cuốn chả lụa,,1,1,5.1
+R157_2,Bánh cuốn chả lụa,Bánh cuốn chả lụa,,1,1,0.0
+R158_1,Bánh ướt thịt nướng,Ốc bươu nhồi thịt,,0,0,5.5
+R158_2,Bánh ướt thịt nướng,Bò xào hành tây,,0,0,11.7
+R160_1,Bánh nậm,Bánh nậm,,1,1,4.8
+R160_2,Bánh nậm,Bánh mì kẹp thịt pate,,0,0,2.8
+R162_1,Bánh ít trần,Bánh ít trần,,1,1,3.7
+R162_2,Bánh ít trần,Bánh ít trần,,1,1,4.3
+R163_1,Bánh khọt,Bánh khọt,,1,1,2.8
+R163_2,Bánh khọt,Bánh ít trần,,0,0,9.9
+R164_1,Bánh căn trứng,Bánh canh cua,,0,0,8.1
+R168_1,Bánh hỏi heo quay,Bánh hỏi heo quay,,1,1,15.3
+R170_1,Bánh tráng nướng,Bánh tráng nướng,,1,1,5.2
+R170_2,Bánh tráng nướng,Bánh tráng nướng,,1,1,4.1
+R171_1,Bánh tráng cuốn thịt heo,Bánh tráng cuốn thịt heo | Nước gạo rang,,1,1,20.5
+R171_2,Bánh tráng cuốn thịt heo,Bánh tráng cuốn thịt heo,,1,1,4.5
+R172_1,Bánh tráng trộn,,not_food,0,0,25.0
+R172_2,Bánh tráng trộn,,not_food,0,0,9.2
+R175_1,Bánh chưng,Bánh chưng,,1,1,7.9
+R175_2,Bánh chưng,Bánh chưng,,1,1,5.7
+R177_1,Bánh tét chuối,Bánh chuối hấp,,0,0,9.2
+R177_2,Bánh tét chuối,Bánh tét nhân thịt,,0,0,15.7
+R179_1,Bánh tiêu,Bánh tiêu,,1,1,2.9
+R182_1,Bánh mì que,Bánh mì que,,1,1,3.6
+R182_2,Bánh mì que,Bánh mì que,,1,1,6.4
+R183_1,Bánh mì chảo,Bánh mì chảo,,1,1,8.7
+R183_2,Bánh mì chảo,,not_food,0,0,5.7
+R184_1,Bánh mì nướng muối ớt,Bánh mì nướng muối ớt,,1,1,5.4
+R187_1,Bánh gối,Chả giò rán,,0,0,12.9
+R187_2,Bánh gối,Bánh gối,,1,1,18.9
+R188_1,Bánh rán mặn,Bánh cam | Bánh rán mặn,,0,1,10.3
+R189_1,Bánh tôm Hồ Tây,Bánh tôm Hồ Tây,,1,1,10.6
+R189_2,Bánh tôm Hồ Tây,Bánh khọt,,0,0,12.1
+R190_1,Bánh cuốn trứng,Bánh cuốn trứng | Chả lụa,,1,1,4.3
+R190_2,Bánh cuốn trứng,Bánh cuốn trứng | Chả lụa,,1,1,17.1
+R193_1,Gà nướng mật ong,Gà nướng mật ong,,1,1,2.9
+R193_2,Gà nướng mật ong,Gà nướng mật ong,,1,1,23.5
+R194_1,Gà nướng sả,Chân gà nướng | Xúc xích nướng,,0,0,8.4
+R194_2,Gà nướng sả,Chân gà nướng | Xúc xích nướng,,0,0,9.4
+R195_1,Gà chiên nước mắm,Gà chiên nước mắm,,1,1,4.0
+R195_2,Gà chiên nước mắm,Gà chiên nước mắm,,1,1,4.0
+R196_1,Gà chiên giòn,Gà nướng mật ong | Heo quay,,0,0,19.9
+R196_2,Gà chiên giòn,Gà nướng mật ong | Heo quay,,0,0,11.3
+R199_1,Gà kho sả,Cơm gà hấp hành,,0,0,13.7
+R199_2,Gà kho sả,Gà kho sả,,1,1,4.6
+R203_1,Cánh gà nướng,Chân gà nướng | Xúc xích nướng,,0,0,0.2
+R203_2,Cánh gà nướng,Chân gà nướng | Cánh gà nướng | Xúc xích nướng,,0,1,11.6
+R204_1,Đùi gà chiên,,error: Lỗi thực thi Vision API: [WinError 10054] An existing connection was forc,0,0,10892.6
+R204_2,Đùi gà chiên,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R206_1,Ức gà nướng,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R206_2,Ức gà nướng,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R208_1,Gà xé phay,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.8
+R208_2,Gà xé phay,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.0
+R211_1,Vịt quay,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R216_1,Heo quay,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R216_2,Heo quay,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R220_1,Thịt heo nướng sả,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R220_2,Thịt heo nướng sả,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R223_1,Sườn xào chua ngọt,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R223_2,Sườn xào chua ngọt,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R224_1,Sườn non kho,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.0
+R224_2,Sườn non kho,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R229_1,Chả lụa,Bánh cuốn chả lụa,,0,0,0.0
+R229_2,Chả lụa,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R231_1,Nem chua,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R231_2,Nem chua,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R232_1,Nem nướng Nha Trang,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R232_2,Nem nướng Nha Trang,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R234_1,Thịt đông,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R234_2,Thịt đông,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R235_1,Giò thủ,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R235_2,Giò thủ,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.0
+R241_1,Bao tử hầm tiêu,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.0
+R242_1,Bò lúc lắc,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R242_2,Bò lúc lắc,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R243_1,Bò kho,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R243_2,Bò kho,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.0
+R244_1,Bò né,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R244_2,Bò né,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R246_1,Bò nướng lá lốt,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.0
+R246_2,Bò nướng lá lốt,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.0
+R247_1,Bò xào cần tây,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R247_2,Bò xào cần tây,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R249_1,Bò sốt vang,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R249_2,Bò sốt vang,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R257_1,Bò viên chiên,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R257_2,Bò viên chiên,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R258_1,Bò bít tết,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R258_2,Bò bít tết,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.0
+R263_1,Cá lóc nướng trui,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.0
+R263_2,Cá lóc nướng trui,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.0
+R266_1,Cá basa chiên,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R266_2,Cá basa chiên,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R269_1,Cá thu sốt cà,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R269_2,Cá thu sốt cà,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R273_1,Cá hồi nướng,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R273_2,Cá hồi nướng,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R276_1,Cá diêu hồng chiên,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R276_2,Cá diêu hồng chiên,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R287_1,Cá chim nướng,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R287_2,Cá chim nướng,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R290_1,Mực hấp gừng,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R290_2,Mực hấp gừng,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R292_1,Mực chiên giòn,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R292_2,Mực chiên giòn,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.0
+R295_1,Bạch tuộc nướng,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R295_2,Bạch tuộc nướng,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R297_1,Tôm hấp,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R297_2,Tôm hấp,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R299_1,Tôm rim thịt,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R299_2,Tôm rim thịt,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R301_1,Tôm chiên bột,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R301_2,Tôm chiên bột,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R304_1,Cua hấp,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R304_2,Cua hấp,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R306_1,Cua sốt ớt,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R309_1,Nghêu hấp sả,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R309_2,Nghêu hấp sả,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R311_1,Sò huyết rang me,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R313_1,Hàu nướng phô mai,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R313_2,Hàu nướng phô mai,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R314_1,Hàu nướng mỡ hành,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R314_2,Hàu nướng mỡ hành,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R317_1,Ốc bươu nhồi thịt,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.0
+R317_2,Ốc bươu nhồi thịt,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R318_1,Ốc móng tay xào rau muống,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R318_2,Ốc móng tay xào rau muống,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R320_1,Chả mực Hạ Long,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R320_2,Chả mực Hạ Long,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R324_1,Rau cải xào tỏi,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R324_2,Rau cải xào tỏi,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R326_1,Rau lang luộc,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R330_1,Canh bí đỏ,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R333_1,Canh khổ qua nhồi thịt,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R333_2,Canh khổ qua nhồi thịt,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R338_1,Canh khoai mỡ,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R350_1,Nấm đùi gà nướng,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R350_2,Nấm đùi gà nướng,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R354_1,Đậu hũ hấp nấm,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R354_2,Đậu hũ hấp nấm,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R359_1,Chả giò chay,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R359_2,Chả giò chay,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.0
+R361_1,Phở chay,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.0
+R364_1,Gỏi cuốn chay,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R366_1,Nộm hoa chuối,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R371_1,Kho quẹt ăn rau luộc,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.0
+R373_1,Su su xào tỏi,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R376_1,Súp lơ xào,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R376_2,Súp lơ xào,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R377_1,Khoai lang luộc,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R377_2,Khoai lang luộc,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R380_1,Bắp xào bơ,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R380_2,Bắp xào bơ,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R384_1,Khoai lang chiên,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R387_1,Bắp xào tép,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R387_2,Bắp xào tép,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R390_1,Xúc xích chiên,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R390_2,Xúc xích chiên,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R391_1,Xúc xích nướng,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R391_2,Xúc xích nướng,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R392_1,Nem chua rán,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.0
+R397_1,Chân gà nướng,Chân gà nướng | Xúc xích nướng,,1,1,0.1
+R397_2,Chân gà nướng,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R400_1,Khô bò,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R400_2,Khô bò,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.0
+R401_1,Khô mực nướng,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R406_1,Bánh tráng cuốn bơ,Bánh tráng cuốn thịt heo,,0,0,0.0
+R406_2,Bánh tráng cuốn bơ,Bánh tráng cuốn thịt heo | Nước gạo rang,,0,0,0.1
+R410_1,Gỏi khô bò,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R410_2,Gỏi khô bò,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R411_1,Gỏi đu đủ,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R411_2,Gỏi đu đủ,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.0
+R414_1,Chuối chiên,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.0
+R415_1,Khoai mì hấp,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R415_2,Khoai mì hấp,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R416_1,Bánh chuối hấp,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.0
+R416_2,Bánh chuối hấp,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.0
+R417_1,Bánh chuối nướng,Bánh chuối hấp,,0,0,0.0
+R417_2,Bánh chuối nướng,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.0
+R418_1,Bánh khoai mì nướng,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R419_1,Bánh bò hấp,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.0
+R419_2,Bánh bò hấp,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R420_1,Bánh da lợn,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R420_2,Bánh da lợn,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.0
+R421_1,Bánh cam,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.0
+R421_2,Bánh cam,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.0
+R423_1,Bánh thuẫn,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R423_2,Bánh thuẫn,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R424_1,Bánh in,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R424_2,Bánh in,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R425_1,Bánh đậu xanh,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R425_2,Bánh đậu xanh,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R426_1,Bánh cốm,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R426_2,Bánh cốm,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.0
+R427_1,Bánh khảo,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R428_1,Bánh trôi nước,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.0
+R428_2,Bánh trôi nước,,blurry,0,0,0.0
+R429_1,Bánh chay,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.0
+R429_2,Bánh chay,Bánh bao nhân thịt,,0,0,0.0
+R432_1,Rau câu dừa,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R432_2,Rau câu dừa,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R434_1,Kem dừa,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R434_2,Kem dừa,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,11.2
+R438_1,Chè đậu xanh,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R438_2,Chè đậu xanh,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.0
+R439_1,Chè đậu đen,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R439_2,Chè đậu đen,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R441_1,Chè bắp,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R442_1,Chè chuối,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R442_2,Chè chuối,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.0
+R444_1,Chè thái,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R444_2,Chè thái,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R445_1,Chè ba màu,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R445_2,Chè ba màu,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.0
+R447_1,Chè khúc bạch,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R447_2,Chè khúc bạch,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R448_1,Chè dưỡng nhan,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R449_1,Chè hạt sen,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.0
+R449_2,Chè hạt sen,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R451_1,Chè mè đen,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.0
+R451_2,Chè mè đen,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.0
+R452_1,Chè đậu trắng,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R452_2,Chè đậu trắng,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1

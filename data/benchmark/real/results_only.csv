@@ -1,0 +1,86 @@
+sample_id,truth,predicted,reason,exact,in_list,seconds
+R019_1,Đậu hũ rán,Đậu hũ nhồi thịt,,0,0,6.3
+R026_1,Bò né,Bò né | Khoai tây chiên,,1,1,4.9
+R026_2,Bò né,Bò né | Trà đá,,1,1,5.7
+R030_1,Cơm chiên dương châu,Cơm chiên dương châu,,1,1,4.0
+R033_2,Cơm trắng,Cơm cá kho | Canh cải thịt băm | Nước ép dưa hấu,,0,0,4.8
+R034_1,Cơm rang thập cẩm,Cơm chiên trứng,,0,0,4.8
+R035_1,Cơm niêu,Cơm niêu | Gà viên chiên,,1,1,6.7
+R039_1,Cơm bò lúc lắc,Cơm bò lúc lắc,,1,1,6.5
+R044_2,Cơm bò xào,Cơm bò xào | Rau cải xào tỏi,,1,1,3.3
+R049_1,Xôi gấc,Xôi gấc,,1,1,11.0
+R055_1,Xôi lạp xưởng,Xôi lạp xưởng,,1,1,5.9
+R061_1,Cơm hến,Cơm hến,,1,1,10.8
+R063_1,Cơm tấm bì,Cơm tấm sườn bì chả,,1,1,3.9
+R064_1,Cơm tấm chả trứng,Cơm tấm sườn bì chả,,0,0,3.7
+R064_2,Cơm tấm chả trứng,Cơm tấm sườn bì chả,,1,1,3.8
+R075_1,Bún mọc,Bún sườn,,0,0,5.2
+R080_2,Bún thang,Bún thang,,1,1,4.4
+R081_1,Bún ốc,Bún bò Huế,,0,0,7.0
+R083_1,Bún cá cay,Bún hải sản,,0,0,4.6
+R083_2,Bún cá cay,Bún cá Nha Trang,,1,1,3.6
+R086_2,Bún đậu mắm tôm,Bún đậu mắm tôm | Chả giò rán | Đậu hũ rán,,1,1,5.2
+R092_1,Bún chả cá,Bún chả cá,,1,1,3.8
+R101_1,Mì Quảng tôm thịt,Mì Quảng tôm thịt,,1,1,4.6
+R109_1,Miến lươn,Miến lươn,,1,1,5.1
+R110_1,Miến ngan,Miến măng vịt,,0,0,4.0
+R114_1,Bánh canh cua,Bánh canh giò heo,,0,0,4.0
+R119_2,Bánh canh tôm,Bánh canh tôm,,1,1,6.9
+R125_1,Cháo lòng,,error: Lỗi thực thi Vision API: [Errno 11001] getaddrinfo failed,0,0,0.1
+R129_1,Cháo trắng,Cháo trắng,,1,1,48.0
+R142_2,Bánh mì thịt nướng,Bánh mì thịt nướng,,1,1,8.6
+R145_1,Bánh mì bò kho,Bánh mì bò kho,,1,1,5.5
+R149_1,Bánh mì chà bông,Bánh mì chà bông,,1,1,5.4
+R154_2,Bánh bao nhân thịt,Bánh bao nhân thịt,,1,1,6.7
+R155_1,Bánh giò,Bánh ít trần,,0,0,6.8
+R155_2,Bánh dày kẹp chả,Bánh dày kẹp chả,,1,1,9.4
+R158_1,Bánh ướt thịt nướng,Gà kho sả,,0,0,8.1
+R158_2,Bánh ướt thịt nướng,Bò xào hành tây,,0,0,6.4
+R163_1,Bánh khọt,Bánh căn hải sản,,0,0,9.9
+R163_2,Bánh khọt,Bánh ít trần,,0,0,6.2
+R164_1,Bánh canh cua,Bánh canh cua,,1,1,7.9
+R170_2,Bánh tráng nướng,Bánh tráng nướng,,1,1,6.2
+R187_1,Bánh gối,Chả giò rán,,0,0,6.7
+R188_1,Bánh rán mặn,Bánh cam,,0,0,10.5
+R189_2,Bánh tôm Hồ Tây,Bánh khọt,,0,0,8.0
+R195_1,Gà chiên nước mắm,Gà chiên nước mắm,,1,1,8.6
+R195_2,Gà chiên nước mắm,Gà chiên nước mắm,,1,1,10.4
+R199_1,Gà kho sả,Gà kho sả,,1,1,9.0
+R203_2,Cánh gà nướng,Chân gà nướng | Cánh gà nướng | Xúc xích chiên,,0,1,13.2
+R204_1,Đùi gà chiên,Gà nướng mật ong | Heo quay,,0,0,26.6
+R211_1,Vịt quay,Vịt quay,,1,1,11.6
+R220_2,Thịt heo nướng sả,Thịt heo nướng sả,,1,1,20.8
+R229_1,Bánh cuốn chả lụa,Bánh cuốn chả lụa,,1,1,11.9
+R232_2,Nem nướng Nha Trang,Bò cuốn lá lốt,,0,0,18.9
+R243_2,Bò kho,Phở sốt vang,,1,1,18.7
+R258_1,Bò bít tết,Bánh mì chảo,,0,0,15.1
+R269_2,Cá thu sốt cà,Cá thu sốt cà,,1,1,6.8
+R273_2,Cá hồi nướng,Cá hồi nướng,,1,1,7.0
+R287_1,Cá chim nướng,Cá chim chiên,,1,1,7.4
+R287_2,Cá chim nướng,,error: Tất cả model Vision đều không khả dụng: 503 UNAVAILABLE. {'error': {'code,0,0,9.8
+R292_1,Mực chiên giòn,Mực chiên giòn,,1,1,6.4
+R301_2,Tôm chiên bột,Mực chiên giòn | Cơm cá kho | Rau xà lách,,0,0,6.9
+R306_1,Cua rang me,Cua sốt ớt,,1,1,8.2
+R309_1,Nghêu hấp sả,Nghêu hấp sả,,1,1,7.7
+R320_1,Chả mực Hạ Long,Chả cá chiên,,1,1,7.0
+R324_2,Rau muống xào tỏi,Rau muống xào tỏi,,1,1,9.2
+R333_1,Canh khổ qua nhồi thịt,Canh khổ qua nhồi thịt,,1,1,6.7
+R350_2,Gà nướng mật ong,Gà nướng mật ong,,1,1,8.5
+R371_1,Kho quẹt ăn rau luộc,Cơm cháy chà bông | Kho quẹt ăn rau luộc,,0,1,9.5
+R376_2,Bông cải xanh xào mộc nhĩ,Bông cải xanh xào mộc nhĩ,,1,1,7.0
+R380_2,Bắp xào tép,Bắp xào tép,,1,1,8.9
+R391_2,Xúc xích nướng,Xúc xích nướng,,1,1,7.0
+R392_1,Nem chua rán,Nem chua rán | Dưa leo,,1,1,7.2
+R414_1,Chuối chiên,Bánh tôm Hồ Tây,,0,0,8.0
+R417_2,Bánh chuối nướng,Bánh chuối hấp,,1,1,4.9
+R418_1,Bánh khoai mì nướng,Bánh khoai mì nướng | Bánh da lợn,,1,1,7.2
+R423_2,Bánh thuẫn,Bánh thuẫn | Tôm hấp | Mực xào cần tây | Bánh quy,,1,1,8.5
+R425_2,Bánh đậu xanh,Bánh đậu xanh,,1,1,7.8
+R432_2,Rau câu dừa,Rau câu dừa,,1,1,6.0
+R438_2,Chè sen long nhãn,Chè sen long nhãn,,1,1,6.8
+R439_2,Chè đậu đen,Chè đậu đen,,1,1,18.0
+R441_1,Chè bắp,Xôi bắp,,0,0,8.2
+R445_1,Chè sương sa hạt lựu,Chè khúc bạch,,1,1,10.9
+R445_2,Chè bắp,Xôi bắp,,0,0,0.0
+R449_1,Chè hạt sen,Chè hạt sen,,1,1,9.7
+R451_1,Chè thập cẩm,Chè thập cẩm,,1,1,7.7
