@@ -1,0 +1,272 @@
+1
+00:00:00,500 --> 00:00:03,057
+NutriSnap is an AI nutrition assistant that makes logging
+
+2
+00:00:03,107 --> 00:00:05,711
+meals fast, accurate and sustainable for Vietnamese users.
+
+3
+00:00:05,761 --> 00:00:07,266
+This is a demo of the Android app.
+
+4
+00:00:08,716 --> 00:00:11,313
+We start by creating a new demo account.
+
+5
+00:00:11,363 --> 00:00:13,630
+The password must be strong enough,
+
+6
+00:00:13,680 --> 00:00:16,674
+and the session is kept in an HttpOnly cookie,
+
+7
+00:00:16,724 --> 00:00:19,586
+so the token is never exposed to JavaScript.
+
+8
+00:00:29,929 --> 00:00:32,950
+A short survey of eleven questions covers age,
+
+9
+00:00:33,000 --> 00:00:35,888
+activity level, taste, allergies and budget.
+
+10
+00:00:35,938 --> 00:00:39,293
+AI summarizes the answers into an eating profile to
+
+11
+00:00:39,343 --> 00:00:40,895
+personalize suggestions.
+
+12
+00:00:56,785 --> 00:00:59,875
+The goal wizard takes your height and weight,
+
+13
+00:00:59,925 --> 00:01:03,991
+then lets you choose Lose weight, Maintain or Build muscle.
+
+14
+00:01:04,041 --> 00:01:06,294
+The backend calculates BMR, TDEE,
+
+15
+00:01:06,344 --> 00:01:09,992
+a calorie budget and the protein, carb and fat split.
+
+16
+00:01:10,042 --> 00:01:13,271
+Every figure is clearly labeled as an estimate.
+
+17
+00:01:14,721 --> 00:01:16,345
+From your goal and profile,
+
+18
+00:01:16,395 --> 00:01:19,444
+NutriSnap builds a Vietnamese meal plan for today,
+
+19
+00:01:19,494 --> 00:01:21,738
+with cooking steps and a swap button.
+
+20
+00:01:21,788 --> 00:01:23,350
+Tap Accept all to save it,
+
+21
+00:01:23,400 --> 00:01:26,263
+and a shopping list is generated from the plan.
+
+22
+00:01:37,478 --> 00:01:40,706
+Tap Capture on a dish in the meal plan and the app opens
+
+23
+00:01:40,756 --> 00:01:41,701
+the phone camera.
+
+24
+00:01:41,751 --> 00:01:45,154
+After taking the photo, we add a note and save to tick that
+
+25
+00:01:45,204 --> 00:01:45,447
+dish.
+
+26
+00:01:45,497 --> 00:01:48,373
+The current version uses photos as a food journal;
+
+27
+00:01:48,423 --> 00:01:50,772
+it does not recognize dishes with AI yet.
+
+28
+00:02:03,729 --> 00:02:05,321
+For dishes outside the plan,
+
+29
+00:02:05,371 --> 00:02:07,608
+we search the Vietnamese food database,
+
+30
+00:02:07,658 --> 00:02:10,951
+for example broken rice, choose dinner and pick the dish.
+
+31
+00:02:12,401 --> 00:02:15,685
+In the review step, we change the portion size and add a
+
+32
+00:02:15,735 --> 00:02:16,757
+hidden ingredient:
+
+33
+00:02:16,807 --> 00:02:17,650
+fish sauce dip.
+
+34
+00:02:17,700 --> 00:02:20,985
+The backend recalculates calories and macros right away,
+
+35
+00:02:21,035 --> 00:02:23,784
+with a reminder that the numbers are estimates.
+
+36
+00:02:23,834 --> 00:02:26,463
+The meal is saved only after tapping Confirm.
+
+37
+00:02:38,681 --> 00:02:41,007
+The Overview screen shows calories eaten,
+
+38
+00:02:41,057 --> 00:02:44,193
+calories remaining against the goal, three macro rings,
+
+39
+00:02:44,243 --> 00:02:47,032
+the list of meals and tips from the weekly Coach.
+
+40
+00:02:48,481 --> 00:02:50,570
+The highlight is the AI Assistant.
+
+41
+00:02:50,620 --> 00:02:52,896
+Ask how many calories are left today,
+
+42
+00:02:52,946 --> 00:02:55,097
+and it answers from your real data.
+
+43
+00:02:55,147 --> 00:02:58,682
+Ask for a dinner under forty thousand dong for a student,
+
+44
+00:02:58,732 --> 00:03:01,512
+and it suggests dishes with estimated prices.
+
+45
+00:03:02,961 --> 00:03:05,040
+When asked to log a bowl of bun bo,
+
+46
+00:03:05,090 --> 00:03:07,838
+the assistant only creates a draft for review.
+
+47
+00:03:07,888 --> 00:03:11,305
+We have to tap Confirm save before the meal goes into the
+
+48
+00:03:11,355 --> 00:03:11,791
+journal.
+
+49
+00:03:13,241 --> 00:03:16,124
+The assistant can also suggest a healthier alternative to
+
+50
+00:03:16,174 --> 00:03:17,514
+broken rice with pork chop,
+
+51
+00:03:17,564 --> 00:03:19,623
+and summarize your progress for the week.
+
+52
+00:03:21,073 --> 00:03:24,916
+The Progress screen charts weight trends and daily calorie
+
+53
+00:03:24,966 --> 00:03:27,198
+intake, over seven to ninety days.
+
+54
+00:03:27,248 --> 00:03:30,017
+The weekly review summarizes days on plan,
+
+55
+00:03:30,067 --> 00:03:32,231
+average calories and meal photos.
+
+56
+00:03:33,681 --> 00:03:36,700
+Habits tracks your streak of consecutive logging days,
+
+57
+00:03:36,750 --> 00:03:39,199
+your best record, and challenges and badges.
+
+58
+00:03:40,649 --> 00:03:43,920
+The monthly report summarizes logged days, weight change,
+
+59
+00:03:43,970 --> 00:03:45,726
+average calories and strengths,
+
+60
+00:03:45,776 --> 00:03:48,639
+and can be exported as an image or printed to PDF.
+
+61
+00:03:50,089 --> 00:03:52,130
+There is also Journey with milestones,
+
+62
+00:03:52,180 --> 00:03:54,275
+Rewards with a garden and daily quests,
+
+63
+00:03:54,325 --> 00:03:57,575
+and Friends who keep you on track through a connection code.
+
+64
+00:03:59,025 --> 00:03:59,699
+NutriSnap:
+
+65
+00:03:59,749 --> 00:04:02,016
+meal logging with little effort,
+
+66
+00:04:02,066 --> 00:04:05,781
+users always stay in control and confirm their data,
+
+67
+00:04:05,831 --> 00:04:10,052
+and it is always clear that the numbers are only estimates.
+
+68
+00:04:10,102 --> 00:04:12,151
+Project CSC10014, FIT, HCMUS.
+
