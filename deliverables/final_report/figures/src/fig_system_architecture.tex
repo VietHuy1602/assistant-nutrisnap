@@ -1,0 +1,45 @@
+\documentclass[border=4pt]{standalone}
+\input{figpre}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+% ---------- Client ----------
+\node[boxb,text width=4.5cm] (cl1) at (2.4,8.0) {\textbf{Presentation layer}\\React 18, TypeScript, Vite,\\Tailwind CSS, Recharts\\(pages, components, hooks, api/)};
+\node[boxb,text width=4.5cm] (cl2) at (2.4,5.7) {\textbf{Capacitor 8 (Android WebView)}\\plugins: Camera, Local Notifications,\\Health Connect, Share, App};
+\node[boxg,text width=4.5cm] (os) at (2.4,3.6) {Android OS services\\camera, notifications, Health Connect};
+\node[boxb,text width=4.5cm] (cl3) at (2.4,1.6) {\textbf{On-device storage}\\localStorage: theme, settings};
+\begin{scope}[on background layer]
+ \node[group,fit=(cl1)(cl2)(os)(cl3),label={[gl,anchor=south]above:Client (Android app)}] (clientg) {};
+\end{scope}
+% ---------- Backend ----------
+\node[boxb,text width=5.3cm] (be0) at (9.4,8.0) {\textbf{Middleware}\\CORS allow-list, security headers,\\default GET rate limit};
+\node[boxb,text width=5.3cm] (be1) at (9.4,6.3) {\textbf{Routers} (17 FastAPI modules)\\auth, meals, diary, meal-plan, assistant,\\analytics, reports, rewards, buddies,\\health, admin, \dots};
+\node[boxb,text width=5.3cm] (be2) at (9.4,4.4) {\textbf{Services} (business logic)\\goal, nutrition, meal\_plan, habit, diary,\\rewards, buddy, assistant\_tools,\\auth\_guard, api\_security, tool\_security};
+\node[boxb,text width=5.3cm] (be3) at (9.4,2.7) {\textbf{Models}\\SQLModel tables (30) + Pydantic schemas};
+\node[boxo,text width=5.3cm] (be4) at (9.4,1.0) {\textbf{AI layer} (src/ai)\\intent classifier, orchestrator, guardrails,\\llm\_client, tool\_definitions};
+\begin{scope}[on background layer]
+ \node[group,fit=(be0)(be1)(be2)(be3)(be4),label={[gl,anchor=south]above:Backend (Python 3.11+, FastAPI, Uvicorn)}] (backg) {};
+\end{scope}
+% ---------- External & data ----------
+\node[boxg,text width=3.7cm] (gid) at (15.9,6.3) {\textbf{Google Identity}\\ID-token verification};
+\node[boxb,text width=3.7cm] (ref) at (15.9,4.5) {\textbf{Reference data}\\vn\_foods.csv (500 dishes)\\USDA FoodData Central};
+\node[boxb,text width=3.7cm] (db) at (15.9,2.7) {\textbf{PostgreSQL (Neon)}\\or SQLite (local, tests)};
+\node[boxo,text width=3.7cm] (gem) at (15.9,1.0) {\textbf{Google Gemini API}\\function calling, JSON output};
+\begin{scope}[on background layer]
+ \node[group,fit=(gid)(ref)(db)(gem),label={[gl,anchor=south]above:External services and data}] (extg) {};
+\end{scope}
+% ---------- Arrows ----------
+\draw[barr] (cl1.east |- be1) -- (be1.west);
+\node[lab,align=center] at ($(cl1.east |- be1)!0.5!(be1.west)+(0,0.05)$) {HTTPS / JSON\\HttpOnly JWT\\cookie};
+\draw[arr] (be0) -- (be1);
+\draw[arr] (be1) -- (be2);
+\draw[arr] (be2) -- (be3);
+\draw[barr] (be2.west) -- ++(-0.15,0) |- (be4.west);
+\draw[arr] (be4.east) -- node[lab,above]{tool calls} (gem.west);
+\draw[arr] (be1.east) -- (gid.west);
+\draw[arr] (be3.east) -- (db.west);
+\draw[darr] (ref) -- node[lab,right]{seed scripts} (db);
+\draw[arr] (cl1) -- (cl2);
+\draw[arr] (cl2) -- (os);
+\draw[arr] (cl1.west) -- ++(-0.12,0) |- (cl3.west);
+\end{tikzpicture}
+\end{document}
