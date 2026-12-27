@@ -262,28 +262,45 @@ Open the Animation Pane in PowerPoint to compare.
 - Animations: none
 - Script [CLICK] markers: 0
 
-## Slide 50 · Section 08 · Demo
-- Transition: Push (from bottom)
-- Animations: none
-- Script [CLICK] markers: 0
-
-## Slide 51 · Demo video
+## Slide 50 · User feedback: 5 people tried it
 - Transition: Fade
-- Animations: none
-- Script [CLICK] markers: 0
+- Click 1: fade → They liked
+- After previous: fade → They liked icon
+- After previous: fade → They liked heading
+- After previous: fade → They liked list
+- Click 2: fade → They want
+- After previous: fade → They want icon
+- After previous: fade → They want heading
+- After previous: fade → They want list
+- Script [CLICK] markers: 2
 
-## Slide 52 · Section 09 · Wrap-up
+## Slide 51 · Section 08 · Demo
 - Transition: Push (from bottom)
 - Animations: none
 - Script [CLICK] markers: 0
 
-## Slide 53 · Limitations & future work
+## Slide 52 · Demo video
+- Transition: Fade
+- Click 1: media → video
+- Script [CLICK] markers: 1
+
+## Slide 53 · Section 09 · Wrap-up
+- Transition: Push (from bottom)
+- Animations: none
+- Script [CLICK] markers: 0
+
+## Slide 54 · Limitations & future work
 - Transition: Fade
 - Click 1: fade → c1
 - Click 2: fade → c2
 - Script [CLICK] markers: 2
 
-## Slide 54 · Conclusion · Thank you
+## Slide 55 · NutriSnap in one slide
 - Transition: Fade
-- Click 1: fade → takeaways
-- Script [CLICK] markers: 1
+- Animations: none
+- Script [CLICK] markers: 0
+
+## Slide 56 · Thank you · Any questions?
+- Transition: Fade
+- Animations: none
+- Script [CLICK] markers: 0

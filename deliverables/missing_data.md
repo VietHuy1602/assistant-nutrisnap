@@ -22,9 +22,8 @@ Anything not measured shows as **TBD** in the deck. Nothing was invented.
 
 ## 2. Placeholders you must fill
 
-- Slide 1: `[Date]`.
 - Slide 2 is filled in (names and student IDs, no roles).
-- Slide 51: insert the demo video into the dashed frame (Insert → Video → This Device).
+- Slide 50 (user feedback): the date and place of each trial are not recorded in the notes.
 - Script: one presenter, Nguyễn Trần Minh Đức (updated 2026-12-15).
 
 ## 3. Screenshots
