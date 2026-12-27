@@ -1,0 +1,26 @@
+\documentclass[border=4pt]{standalone}
+\input{figpre}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\tikzset{band/.style={box,text width=8.6cm,minimum height=1.55cm,align=left,inner sep=4pt},
+         thr/.style={box,fill=cg,text width=4.6cm,minimum height=1.55cm,align=left}}
+% layers
+\node[band,fill=cb] (l1) at (0,0)  {\textbf{L1. Client and transport}\\ HTTPS in production; The Android WebView keeps the cookie, JavaScript cannot read it; redirects restricted to internal paths};
+\node[band,fill=cb] (l2) at (0,-2.0) {\textbf{L2. Session and authentication}\\ JWT (HS256, 7 days) in an \texttt{HttpOnly} cookie; bcrypt (12 rounds); secret key $\geq$ 32 characters or the server refuses to start; Google ID-token verification; the cookie is the only accepted credential};
+\node[band,fill=cb] (l3) at (0,-4.0) {\textbf{L3. Request gate}\\ CORS origin allow-list; Origin/Referer check on POST/PUT/PATCH/DELETE (CSRF); sliding-window rate limits (login 10/min, chat 15/min, writes 20/min, GET 120/min); Pydantic input validation; security headers};
+\node[band,fill=cb] (l4) at (0,-6.0) {\textbf{L4. Authorization}\\ \texttt{get\_current\_user}: \texttt{user\_id} always comes from the token, never from body or query; admin accounts reach only \texttt{/admin/*}; ownership checks for sessions, meals and buddy links};
+\node[band,fill=co] (l5) at (0,-8.0) {\textbf{L5. AI safety}\\ input guardrails (injection, medical, starvation); tool schemas contain no \texttt{user\_id}; \texttt{sanitize\_llm\_tool\_arguments} and allow-list; two-step confirmation before any write; output number check; audit log per tool call};
+\node[band,fill=cb] (l6) at (0,-10.0) {\textbf{L6. Data}\\ every query filtered by \texttt{user\_id}; foreign keys with \texttt{ON DELETE CASCADE}; chat and buddy messages and pending payloads encrypted at rest (AES-256-GCM); secrets only in environment variables};
+% threats
+\node[thr] (r1) at (7.4,0)    {\textbf{Threat}: eavesdropping, token theft by XSS};
+\node[thr] (r2) at (7.4,-2.0) {\textbf{Threat}: credential stuffing, weak secrets, forged tokens};
+\node[thr] (r3) at (7.4,-4.0) {\textbf{Threat}: CSRF, brute force, malformed input, abuse of expensive endpoints};
+\node[thr] (r4) at (7.4,-6.0) {\textbf{Threat}: IDOR / BOLA, privilege escalation};
+\node[thr] (r5) at (7.4,-8.0) {\textbf{Threat}: prompt injection, unsafe advice, invented numbers, unconfirmed writes};
+\node[thr] (r6) at (7.4,-10.0){\textbf{Threat}: data leak, orphaned personal data, secret leakage};
+\foreach \i in {1,...,6}{\draw[arr] (l\i.east) -- (r\i.west);}
+\foreach \i/\j in {1/2,2/3,3/4,4/5,5/6}{\draw[arr] ([xshift=-3cm]l\i.south) -- ([xshift=-3cm]l\j.north);}
+\node[font=\scriptsize\bfseries] at (0,1.05) {Defence in depth (request flow, top to bottom)};
+\node[font=\scriptsize\bfseries] at (7.4,1.05) {Addressed by the layer};
+\end{tikzpicture}
+\end{document}

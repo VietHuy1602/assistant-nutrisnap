@@ -1,0 +1,27 @@
+\documentclass[border=4pt]{standalone}
+\input{figpre}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\tikzset{st/.style={boxb,text width=2.45cm,minimum height=1.5cm}}
+% ---------- lane 1: online path ----------
+\node[st,text width=2.6cm] (in) at (1.35,6.0) {\textbf{Inputs}\\meal photo + grams per dish; chat text; goal, survey, weight; Health Connect steps};
+\node[st] (va) at (4.5,6.0) {\textbf{1. Validate}\\Pydantic schemas; grams 1--3000; safe weekly pace; photo type and size};
+\node[st] (lk) at (7.55,6.0) {\textbf{2. Look up food}\\food\_references (500 VN dishes): id, exact, substring, fuzzy (difflib $\geq$ 0.6)};
+\node[st] (cp) at (10.6,6.0) {\textbf{3. Compute}\\kcal, protein, carbs, fat = value/100g $\times$ grams/100 (deterministic)};
+\node[st] (cf) at (13.65,6.0) {\textbf{4. Confirm}\\save sheet (diary) or action card (chat, \texttt{pending\_actions})};
+\node[st] (ps) at (16.7,6.0) {\textbf{5. Persist}\\PostgreSQL (Neon) or SQLite: meals, meal\_items, checklist, weight\_logs};
+\node[boxo,text width=5.6cm] (ai) at (6.0,8.6) {\textbf{AI role (Gemini)}\\understands dish names and user intent in chat;\\never produces nutrition values};
+% ---------- lane 2: derived data ----------
+\node[st] (an) at (16.7,3.2) {\textbf{6. Derive}\\computed on read: streaks, EMA weight trend, monthly report, coach, rewards};
+\node[st,text width=3.4cm] (ds) at (12.7,3.2) {\textbf{7. Present}\\React dashboard, habits, monthly report (PNG/PDF), AI coach answers};
+% ---------- arrows ----------
+\draw[arr] (in) -- (va);
+\draw[arr] (va) -- (lk);
+\draw[arr] (lk) -- (cp);
+\draw[arr] (cp) -- (cf);
+\draw[arr] (cf) -- (ps);
+\draw[darr] (ai.south) -- ++(0,-0.45) -| ([xshift=-0.4cm]va.north) node[lab,pos=0.1,above]{intent, dish names};
+\draw[arr] (ps.south) -- (an.north);
+\draw[arr] (an.west) -- (ds.east);
+\end{tikzpicture}
+\end{document}

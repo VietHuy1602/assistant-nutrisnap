@@ -1,0 +1,107 @@
+\documentclass[border=4pt]{standalone}
+\input{figpre}
+\tikzset{
+  uc/.style={ellipse,draw=black!75,line width=0.4pt,fill=cb,align=center,font=\footnotesize,
+             inner sep=1pt,minimum width=3.7cm,minimum height=0.82cm,text width=3.05cm},
+  ucai/.style={uc,fill=co},
+  ucp/.style={uc,fill=cg,dashed,text=black!70},
+  assoc/.style={line width=0.4pt,black!80},
+  rel/.style={-{Stealth[length=4pt,width=3pt]},dashed,line width=0.4pt,black!80},
+  rl/.style={font=\scriptsize,fill=white,inner sep=0.5pt,text=black!80},
+}
+\newcommand{\actor}[4]{%
+  \begin{scope}[shift={(#2,#3)}]
+    \draw[line width=0.5pt] (0,0.62) circle (0.17);
+    \draw[line width=0.5pt] (0,0.45)--(0,-0.05) (-0.3,0.32)--(0.3,0.32) (0,-0.05)--(-0.22,-0.52) (0,-0.05)--(0.22,-0.52);
+    \node[font=\footnotesize,align=center,anchor=north] at (0,-0.55) {#4};
+    \coordinate (#1) at (0,0.2);
+  \end{scope}}
+\newcommand{\inc}[2]{\draw[rel] (#1) -- node[rl]{\guillemotleft include\guillemotright} (#2);}
+\newcommand{\ext}[2]{\draw[rel] (#1) -- node[rl]{\guillemotleft extend\guillemotright} (#2);}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+% row helper: y = -1.0 - 1.1*(r-1)
+\def\ya{-1.0}  \def\yb{-2.1}  \def\yc{-3.2}  \def\yd{-4.3}  \def\ye{-5.4}  \def\yf{-6.5}
+\def\yg{-7.6}  \def\yh{-8.7}  \def\yi{-9.8}  \def\yj{-10.9} \def\yk{-12.0} \def\yl{-13.1}
+\def\ym{-14.2} \def\yn{-15.3} \def\yo{-16.4} \def\yp{-17.5} \def\yq{-18.6} \def\yr{-19.7}
+\def\ys{-20.8} \def\yt{-21.9}
+% ---- system boundary ----
+\draw[line width=0.7pt,draw=black!70,rounded corners=2pt] (0,0.5) rectangle (14.4,-26.1);
+\node[font=\small\bfseries,anchor=north] at (7.2,0.4) {NutriSnap};
+% ---- column 1: primary use cases ----
+\node[uc]   (u1)  at (2.3,\ya) {Manage account};
+\node[uc]   (u2)  at (2.3,\yb) {Set dietary goals};
+\node[uc]   (u3)  at (2.3,\yc) {Log meal by photo};
+\node[uc]   (u5)  at (2.3,\ye) {View daily nutrition};
+\node[uc]   (u6)  at (2.3,\yf) {Record weight};
+\node[uc]   (u7)  at (2.3,\yg) {Track habits and progress};
+\node[uc]   (u8)  at (2.3,\yh) {View monthly report};
+\node[uc]   (u9)  at (2.3,\yi) {Plan meals and shopping list};
+\node[ucai] (u10) at (2.3,-13.65) {Chat with AI coach};
+\node[uc]   (u15) at (2.3,-17.5) {Earn leaves and redeem rewards};
+\node[uc]   (u16) at (2.3,-18.6) {Chat with friends, group challenges};
+\node[uc]   (u17) at (2.3,-19.7) {Connect health app};
+\node[uc]   (u18) at (2.3,-20.8) {Receive reminders};
+% ---- column 2 ----
+\node[uc]   (s1)  at (7.2,\ya) {Sign in with Google};
+\node[uc]   (s2)  at (7.2,\yb) {Compute BMR, TDEE and macro targets};
+\node[uc]   (s3)  at (7.2,\yc) {Review and confirm entry};
+\node[uc]   (s8)  at (7.2,\yh) {Export report as PNG or PDF};
+\node[uc]   (s9)  at (7.2,\yi) {Replace disliked dish};
+\node[uc]   (s10) at (7.2,\yj) {Cook step by step with timers};
+\node[ucai] (a1)  at (7.2,\yk) {Ask nutrition question};
+\node[ucai] (a2)  at (7.2,\yl) {Get budget meal suggestions};
+\node[ucai] (a3)  at (7.2,\ym) {Suggest healthier food swap};
+\node[ucai] (a4)  at (7.2,\yn) {Log meal via chat};
+\node[uc]   (s15) at (7.2,-17.5) {Gift leaves to a friend};
+\node[uc]   (s17) at (7.2,-19.7) {Sync steps and weight};
+\node[uc]   (s18) at (7.2,-20.8) {Meal, plan and shopping reminders};
+% ---- column 3 ----
+\node[uc]   (t2)  at (12.1,\yb) {Validate safe weekly pace};
+\node[ucai] (t10) at (12.1,\yj) {Ask AI about a cooking step};
+\node[uc]   (t14) at (12.1,-16.4) {Confirm draft card};
+% ---- user bus ----
+\actor{user}{-1.4}{-11.5}{User}
+\draw[assoc] (user) -- (-0.45,-11.3);
+\draw[assoc] (-0.45,-0.9) -- (-0.45,-21.9);
+\coordinate (bus) at (-0.45,0);
+\foreach \n in {u1,u2,u3,u5,u6,u7,u8,u9,u10,u15,u16,u17,u18} {\draw[assoc] (bus |- \n.west) -- (\n.west);}
+% ---- relationships ----
+\ext{s1}{u1}
+\inc{u2}{s2}  \inc{s2}{t2}
+\inc{u3}{s3}
+\ext{s8}{u8}
+\ext{s9}{u9}  \ext{s10}{u9}  \inc{s10}{t10}
+\inc{u10}{a1} \inc{u10}{a2} \ext{a3}{u10} \ext{a4}{u10} \inc{a4}{t14}
+\ext{s15}{u15}
+\inc{u17}{s17}
+\inc{u18}{s18}
+% ---- external actors ----
+\actor{gid}{16.2}{-1.0}{Google\\Identity}
+\actor{gem}{16.2}{-12.4}{AI Assistant\\(Gemini)}
+\actor{hc}{16.2}{-17.6}{Health\\Connect}
+\actor{ns}{16.2}{-20.4}{Notification\\Service}
+\actor{adm}{-1.4}{-24.7}{Admin}
+\draw[assoc] (s1.east) -- (gid);
+\draw[assoc] (s17.east) -- (hc);
+\draw[assoc] (s18.east) -- (ns);
+% AI bus
+\draw[assoc] (14.7,-10.9) -- (14.7,-15.3);
+\draw[assoc] (14.7,-12.4) -- (gem);
+\foreach \n/\yy in {t10/-10.9,a1/-12.0,a2/-13.1,a3/-14.2} {\draw[assoc] (\n.east) -| (14.7,\yy) ;}
+\draw[assoc] (a4.east) -- (14.7,-15.3);
+% ---- admin (separate boundary region) ----
+\node[uc] (ad1) at (2.3,-24.2) {View statistics and login events};
+\node[uc] (ad2) at (2.3,-25.3) {Manage users (lock, unlock, delete)};
+\coordinate (abus) at (-0.45,-24.75);
+\draw[assoc] (adm) -- (abus);
+\draw[assoc] (abus) -- (abus |- ad1.west) -- (ad1.west);
+\draw[assoc] (abus) -- (abus |- ad2.west) -- (ad2.west);
+
+% ---- legend ----
+\node[uc,minimum width=1.2cm,text width=0.7cm,minimum height=0.45cm] at (3.0,-26.9) {};
+\node[font=\scriptsize,anchor=west] at (3.7,-26.9) {application};
+\node[uc,fill=co,minimum width=1.2cm,text width=0.7cm,minimum height=0.45cm] at (6.6,-26.9) {};
+\node[font=\scriptsize,anchor=west] at (7.2,-26.9) {AI-supported};
+\end{tikzpicture}
+\end{document}

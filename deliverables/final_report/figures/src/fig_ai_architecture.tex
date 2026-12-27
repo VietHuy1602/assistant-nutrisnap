@@ -1,0 +1,48 @@
+\documentclass[border=4pt]{standalone}
+\input{figpre}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+% ---------- left: client side ----------
+\node[boxb,text width=2.9cm] (ui) at (1.5,10.0) {\textbf{Chat drawer}\\(React)\\message, action card};
+\node[boxb,text width=2.9cm] (rt) at (1.5,7.6) {\textbf{assistant\_router}\\cookie auth, CSRF,\\rate limit 15/min,\\store messages\\(AES-256-GCM)};
+\node[boxo,text width=2.9cm] (gem) at (1.5,4.6) {\textbf{Google Gemini API}\\(google-genai)\\model failover chain};
+% ---------- middle: orchestrator ----------
+\node[boxo,text width=5.6cm] (o1) at (7.4,10.0) {\textbf{1. Input guardrails} (check\_input)\\medical, starvation, compensation,\\prompt injection, off-topic $\rightarrow$ safe reply};
+\node[boxo,text width=5.6cm] (o2) at (7.4,8.4) {\textbf{2. User context} (fetch\_user\_profile\_context)\\goal, TDEE, macros, budget, behaviour\\patterns $\rightarrow$ system prompt};
+\node[boxo,text width=5.6cm] (o3) at (7.4,6.9) {\textbf{3. Clarification check}\\ambiguous request $\rightarrow$ ask one short question};
+\node[boxo,text width=2.7cm] (o4a) at (5.95,4.95) {\textbf{4a. LLM path}\\Gemini function\\calling (GeminiLLM-\\Client, retries)};
+\node[boxo,text width=2.7cm] (o4b) at (8.85,4.95) {\textbf{4b. Fallback path}\\intent\_classifier\\(keywords) $\rightarrow$ tool\\$\rightarrow$ template reply};
+\node[boxo,text width=5.6cm] (o5) at (7.4,3.0) {\textbf{5. Output guardrails}\\check\_output, verify\_number\_consistency\\(numbers must come from tool results)};
+\begin{scope}[on background layer]
+ \node[group,fit=(o1)(o2)(o3)(o4a)(o4b)(o5),label={[gl,anchor=south]above:AIOrchestrator.process\_message (src/ai/orchestrator.py)}] (orchg) {};
+\end{scope}
+% ---------- right: tool layer ----------
+\node[boxb,text width=4.4cm] (t1) at (14.6,10.0) {\textbf{tool\_definitions.py}\\JSON-schema declarations;\\no \texttt{user\_id} parameter};
+\node[boxb,text width=4.4cm] (t2) at (14.6,8.2) {\textbf{dispatch\_tool\_call}\\ToolContext(user\_id from session),\\sanitize\_llm\_tool\_arguments,\\tool allow-list, audit log};
+\node[boxb,text width=4.4cm,font=\tiny] (t3) at (14.6,5.9) {{\scriptsize\textbf{Read-only tools}}\\get\_daily\_nutrition, list\_meals, get\_goal\_summary,\\get\_user\_profile, get\_progress\_summary,\\get\_food\_info, compare\_foods, search\_foods,\\recommend\_meals, suggest\_swap,\\suggest\_food\_swap, get\_habit\_summary,\\get\_monthly\_report, get\_eating\_patterns};
+\node[boxb,text width=4.4cm] (t4) at (14.6,3.4) {\textbf{log\_meal} (write, two steps)\\creates a preview and a\\\texttt{pending\_actions} row;\\saved only after user confirmation};
+\node[boxb,text width=4.4cm] (t5) at (14.6,1.5) {\textbf{Services and database}\\deterministic nutrition: kcal = kcal/100g $\times$ g/100};
+\begin{scope}[on background layer]
+ \node[group,fit=(t1)(t2)(t3)(t4)(t5),label={[gl,anchor=south]above:Tool layer (src/backend/services)}] (toolg) {};
+\end{scope}
+% ---------- bottom notes ----------
+\node[boxo,text width=5.4cm] (oth) at (3.7,0.5) {\textbf{Other Gemini calls} (JSON output, no tools)\\preference\_service: survey summary, needs analysis\\recipe\_service: recipes, cooking-step Q\&A};
+% ---------- arrows ----------
+\draw[arr] (ui) -- (rt);
+\draw[arr] (rt.east) -- ++(0.4,0) |- (o1.west);
+\draw[arr] (o1) -- (o2);
+\draw[arr] (o2) -- (o3);
+\draw[arr] (o3.south) -- ++(0,-0.35) -| (o4a.north);
+\draw[arr] (o3.south) -- ++(0,-0.35) -| (o4b.north);
+\draw[arr] (o4a.south) -- ++(0,-0.4) -| (o5.north west);
+\draw[arr] (o4b.south) -- ++(0,-0.4) -| (o5.north east);
+\draw[barr] (o4a.west) -- node[lab,above,pos=0.5]{prompt, tools} (gem.east |- o4a.west);
+\draw[barr] (orchg.east |- t2) -- node[lab,above,align=center]{function call\\and result} (t2.west);
+\draw[arr] (t1) -- (t2);
+\draw[arr] (t2) -- (t3);
+\draw[arr] (t2.east) -- ++(0.15,0) |- (t4.east);
+\draw[arr] (t3.south) -- ++(0,-0.2) -| ([xshift=-1.2cm]t5.north);
+\draw[arr] (t4.south) -- ([xshift=1.2cm]t5.north |- t4.south);
+\draw[arr] (o5.west) -- ++(-0.6,0) |- (rt.south east) node[lab,pos=0.2,above]{reply, action card};
+\end{tikzpicture}
+\end{document}
