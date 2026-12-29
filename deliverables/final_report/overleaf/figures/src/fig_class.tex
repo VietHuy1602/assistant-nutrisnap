@@ -1,0 +1,57 @@
+\documentclass[border=4pt]{standalone}
+\input{figpre}
+\usetikzlibrary{shapes.multipart}
+\tikzset{
+  cls/.style={rectangle split,rectangle split parts=2,draw=black!75,line width=0.4pt,fill=white,
+              font=\scriptsize,align=left,inner sep=2.5pt,text width=3.1cm,anchor=north,
+              rectangle split part fill={cb,white}},
+  clsc/.style={cls,rectangle split part fill={cg,white},dashed},
+  asc/.style={line width=0.4pt,black!80},
+  mul/.style={font=\tiny,inner sep=1pt,text=black!80,fill=white},
+}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+% ---- User (top, wide) ----
+\node[cls,text width=14.6cm,anchor=north] (user) at (7.7,0) {\textbf{User}\nodepart{second}
+ +id : int (PK), +username : str, +email : str (unique), +password\_hash : str (bcrypt)\\
+ +full\_name : str?, +is\_active : bool, +is\_admin : bool, +created\_at : datetime};
+% ---- row 1 ----
+\node[cls] (goal) at (1.7,-2.5) {\textbf{Goal}\nodepart{second}
+ +user\_id : int (FK)\\ +gender, age, height\_cm\\ +current\_weight\_kg\\ +target\_weight\\ +activity\_level, goal\_type\\ +weekly\_pace\_kg : float\\ +bmr, tdee, target\_calories\\ +target\_protein/carbs/fat\_g\\ +daily\_budget\_vnd : int};
+\node[cls] (wl) at (5.7,-2.5) {\textbf{WeightLog}\nodepart{second}
+ +user\_id : int (FK)\\ +weight\_kg : float\\ +logged\_date : date};
+\node[cls] (meal) at (9.7,-2.5) {\textbf{Meal}\nodepart{second}
+ +user\_id : int (FK)\\ +meal\_type : str\\ +image\_path : str?\\ +logged\_at : datetime};
+\node[cls] (plan) at (13.7,-2.5) {\textbf{MealPlan}\nodepart{second}
+ +user\_id : int (FK)\\ +start\_date, days\\ +plan\_json : str\\ +status : accepted |\\ \hspace*{0.9em}suggested};
+% ---- row 2 (through the gaps) ----
+\node[cls] (cs) at (3.7,-7.3) {\textbf{ChatSession}\nodepart{second}
+ +user\_id : int (FK)\\ +started\_at : datetime};
+\node[cls] (pa) at (7.7,-6.1) {\textbf{PendingAction}\nodepart{second}
+ +id : UUID (PK)\\ +user\_id : int (FK)\\ +tool\_name = log\_meal\\ +payload : encrypted JSON\\ +status : pending |\\ \hspace*{0.9em}confirmed | cancelled |\\ \hspace*{0.9em}expired\\ +expires\_at : datetime};
+\node[cls] (ck) at (11.7,-5.7) {\textbf{MealChecklistEntry}\nodepart{second}
+ +user\_id : int (FK)\\ +meal\_id : int? (FK)\\ +entry\_date, meal\_type\\ +food\_id, grams\\ +note : str?\\ +photo : bytes};
+% ---- row 3 ----
+\node[cls] (cm) at (3.7,-10.3) {\textbf{ChatMessage}\nodepart{second}
+ +session\_id : int (FK)\\ +sender\_role : user |\\ \hspace*{0.9em}assistant\\ +content : encrypted\\ +tool\_name : str?};
+\node[cls] (mi) at (9.7,-9.5) {\textbf{MealItem}\nodepart{second}
+ +meal\_id : int (FK)\\ +food\_id : int (FK)\\ +estimated\_gram : float\\ +estimated\_calories};
+\node[clsc,text width=3.1cm] (hab) at (13.9,-10.3) {\textbf{HabitSummary}\\ \guillemotleft computed\guillemotright\nodepart{second}
+ +current\_streak\\ +longest\_streak\\ +seven\_day\_challenge\\ +back\_on\_track};
+% ---- row 4 ----
+\node[cls] (food) at (9.7,-12.3) {\textbf{Food (FoodReference)}\nodepart{second}
+ +food\_name : str (unique)\\ +calories\_per\_100g\\ +protein/carbs/fat\_per\_100g\\ +avg\_price\_vnd : int\\ +default\_serving\_g\\ +serving\_label : str};
+% ---- associations ----
+\draw[asc] (goal.north |- user.south) -- node[mul,pos=0.15,right]{1} node[mul,pos=0.85,right]{0..1} (goal.north);
+\draw[asc] (wl.north |- user.south) -- node[mul,pos=0.15,right]{1} node[mul,pos=0.85,right]{*} (wl.north);
+\draw[asc] (meal.north |- user.south) -- node[mul,pos=0.15,right]{1} node[mul,pos=0.85,right]{*} (meal.north);
+\draw[asc] (plan.north |- user.south) -- node[mul,pos=0.15,right]{1} node[mul,pos=0.85,right]{*} (plan.north);
+\draw[asc] (cs.north |- user.south) -- node[mul,pos=0.1,right]{1} node[mul,pos=0.93,right]{*} (cs.north);
+\draw[asc] (pa.north |- user.south) -- node[mul,pos=0.1,right]{1} node[mul,pos=0.93,right]{*} (pa.north);
+\draw[asc] (ck.north |- user.south) -- node[mul,pos=0.1,right]{1} node[mul,pos=0.93,right]{*} (ck.north);
+\draw[asc] (cs.south) -- node[mul,pos=0.2,right]{1} node[mul,pos=0.8,right]{*} (cm.north);
+\draw[asc] (meal.south) -- node[mul,pos=0.1,right]{1} node[mul,pos=0.9,right]{*} (mi.north);
+\draw[asc] (mi.south) -- node[mul,pos=0.2,right]{*} node[mul,pos=0.8,right]{1} (food.north);
+\draw[asc,dashed] (ck.south) -- node[mul,pos=0.5,above,sloped]{derived from} (hab.north);
+\end{tikzpicture}
+\end{document}

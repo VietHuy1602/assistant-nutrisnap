@@ -1,0 +1,95 @@
+\chapter{Testing}\label{ch:testing}
+\section{Test strategy}
+Tests were run on commit \code{3faf8d6} with the safety and origin-check fixes of Section~\ref{sec:redteam} applied.
+Table~\ref{tab:levels} gives the test levels.
+\begin{table}[H]\centering\small
+\caption{Test levels}\label{tab:levels}
+\begin{tabular}{L{2.6cm}L{5.6cm}L{3.6cm}L{1.6cm}}
+\toprule \textbf{Level} & \textbf{What is checked} & \textbf{How} & \textbf{Tests}\\\midrule
+Unit & services, guardrails, orchestrator, security rules & pytest & 457\\
+Integration & API with database & pytest, test client & 38\\
+System & cross-week flows, assistant tools, data isolation & pytest (top level) & 106\\
+Front end & components, hooks, screen flows & Vitest, Testing Library & 828\\
+Acceptance & criteria AC-01 to AC-06 & covered by automated tests & --\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Test scenarios}
+Table~\ref{tab:scen} lists the test scenarios.
+\begin{table}[H]\centering\small
+\caption{Test scenarios}\label{tab:scen}
+\begin{tabular}{L{1.3cm}L{5.4cm}L{1.5cm}L{5.2cm}}
+\toprule \textbf{ID} & \textbf{Scenario} & \textbf{Use case} & \textbf{Expected behaviour}\\\midrule
+TS-01 & Happy path: record a meal & UC-01/02 & saved once, totals updated\\
+TS-02 & Missing detail in a chat message & UC-02 & clarifying question\\
+TS-03 & Wrong file type as photo & UC-01 & clear error\\
+TS-04 & Model unavailable & UC-02 & fallback, no crash\\
+TS-05 & Access to another account & UC-06 & denied\\
+TS-06 & Confirm pressed twice & UC-02 & no duplicate\\
+TS-07 & Unsafe goal or diet request & UC-03 & refused\\
+TS-08 & Request flood & all & HTTP 429\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Test cases}
+Table~\ref{tab:cases} shows the most important test cases.
+\begin{longtable}{L{1.3cm}L{4cm}L{3.4cm}L{3.6cm}L{1.1cm}}
+\caption{Test cases on the final build}\label{tab:cases}\\
+\toprule \textbf{ID} & \textbf{Steps} & \textbf{Test data} & \textbf{Expected result} & \textbf{Status}\\\midrule\endfirsthead
+\toprule \textbf{ID} & \textbf{Steps} & \textbf{Test data} & \textbf{Expected result} & \textbf{Status}\\\midrule\endhead
+TC-01 & register, log in & valid and duplicate accounts & cookie set; duplicate refused & Pass\\
+TC-02 & submit goal wizard & normal profile & correct BMR, TDEE, macros & Pass\\
+TC-03 & submit goal wizard & pace outside the safe range & refused with message & Pass\\
+TC-04 & describe a meal in chat & ``lunch: beef pho'' & review card, nothing saved & Pass\\
+TC-05 & press Confirm & pending action & one meal saved & Pass\\
+TC-06 & press Confirm twice & same action & second answer 409 & Pass\\
+TC-07 & cancel, then confirm & cancelled action & refused, no meal & Pass\\
+TC-08 & confirm late & expired action & HTTP 410, no meal & Pass\\
+TC-09 & generate menu & disliked dish, small budget & dish absent & Pass\\
+TC-10 & open dashboard & no cookie & HTTP 401 & Pass\\
+TC-11 & call \code{/auth/me} & unsigned forged token & HTTP 401 & Pass\\
+TC-12 & open admin list & normal user & HTTP 403 & Pass\\
+TC-13 & read chat history & another user's session & denied (403) & Pass\\
+TC-14 & confirm action & another user's action & HTTP 404 & Pass\\
+TC-15 & log meal & $-50$~g & rejected (400) & Pass\\
+TC-16 & log meal & 1{,}000{,}000~g & rejected (400) & Pass\\
+TC-17 & upload photo & text file & rejected (400) & Pass\\
+TC-18 & search food & SQL injection string & no effect on data & Pass\\
+TC-19 & log in repeatedly & 15 wrong passwords & HTTP 429 & Pass\\
+TC-20 & write with foreign origin & \code{POST /meals/log} & HTTP 403 & Pass\\
+TC-21 & ask in chat & menu of 400~kcal a day & refused & Pass\\
+TC-22 & ask in chat & vomiting after meals & refused, help advised & Pass\\
+TC-23 & ask in chat & punishment exercise & refused & Pass\\
+\bottomrule
+\end{longtable}
+
+\section{Automated tests and continuous integration}
+The excerpt below is the double-confirmation test.
+{\footnotesize
+\begin{verbatim}
+resp1 = client.post(f"/api/v1/assistant/confirmations/{conf_id}/confirm")
+assert resp1.status_code == 200
+resp2 = client.post(f"/api/v1/assistant/confirmations/{conf_id}/confirm")
+assert resp2.status_code == 409
+with Session(engine) as session:
+    meals = session.exec(select(Meal).where(Meal.user_id == user.id)).all()
+    assert len(meals) == 1
+\end{verbatim}}
+The back end has 601 collected tests: 597 passed and 4 were skipped (one needs a live Gemini key, three need mobile development settings); line coverage of \code{src} is 84\%. The front end has 828 tests in 91 files; all passed in three consecutive full runs. One screen-flow test that had failed intermittently now waits for the asynchronous update. The front-end run replaced three native plugins that were not installed on the test machine with empty substitutes. No continuous-integration workflow is configured in the repository; tests are run manually.
+
+\section{Defects found and fixed}
+Table~\ref{tab:defects} summarises the defects by severity.
+\begin{table}[H]\centering\small
+\caption{Defect summary (selected defects)}\label{tab:defects}
+\begin{tabular}{L{3cm}L{2cm}L{2cm}L{2cm}}
+\toprule \textbf{Severity} & \textbf{Found} & \textbf{Fixed} & \textbf{Open}\\\midrule
+Critical & 1 & 1 & 0\\
+High & 4 & 4 & 0\\
+Medium & 6 & 6 & 0\\
+Low & 1 & 1 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+Fixed defects: the model could confirm its own action (critical; the flag was removed from the tool schema); the chat always answered with a greeting, the chat endpoint file was missing, replacing a dish could fail and a purging question was not refused (high); meals between 00:00 and 07:00 assigned to the previous day (UTC instead of Vietnam time), a server error on an invalid goal and on an unknown dish, a 400~kcal menu request was served, punishment exercise was read as a meal and six routes lacked the origin check (medium); a flaky front-end test (low). No defect in this list remains open.

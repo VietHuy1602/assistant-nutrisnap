@@ -1,0 +1,40 @@
+\chapter{Conclusion}
+\section{Summary}
+We built NutriSnap, an Android nutrition assistant for budget-conscious Vietnamese users, with goal planning, meal plans, a photo diary and an AI coach that cannot save data on its own. All automated tests pass, server response times are well within target, chat replies from the live model are too slow (p95 13.2~s), and after the fixes all 22 adversarial cases behave as required. Five testers completed all tasks without help and gave a mean SUS score of 91.5.
+
+\section{Goals achieved}
+Table~\ref{tab:goalsout} summarises the outcome of each goal.
+\begin{table}[H]\centering\small
+\caption{Goals from Chapter 1 and outcome}\label{tab:goalsout}
+\begin{tabular}{L{1.2cm}L{9.6cm}L{2.6cm}}
+\toprule \textbf{Goal} & \textbf{Outcome (with evidence)} & \textbf{Status}\\\midrule
+G1 & 25 of 25 tasks completed; mean SUS 91.5 from five testers (Section~\ref{sec:ux}) & Met\\
+G2 & calculation tests pass (Chapter~\ref{ch:testing}) & Met\\
+G3 & p95 at most 225.1~ms for server requests (Table~\ref{tab:latency}), but 13.2~s for chat with Gemini (Table~\ref{tab:livelat}) & Partly\\
+G4 & 22 of 22 cases after fixes (Table~\ref{tab:redteam}) & Met\\
+G5 & 47 of 50 with Gemini, 50 of 50 offline (Table~\ref{tab:aiq}) & Met\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Lessons learned}
+\begin{itemize}
+\item \textbf{Decomposition:} separating language understanding from arithmetic and storage made the assistant testable.
+\item \textbf{Abstraction:} an interface over the model let the whole flow be tested without a network.
+\item \textbf{Pattern recognition:} several failures had the same shape, an error swallowed and replaced by a friendly default; errors should be visible.
+\item \textbf{Algorithmic thinking:} the two-step confirmation is a small state machine whose cases (confirm, cancel, expire, repeat) each need a test.
+\item \textbf{Evaluation:} the clean benchmark hid four gaps that 22 adversarial cases found; test with inputs not written to match the rules.
+\end{itemize}
+
+\section{Limitations}
+Usability evidence from only five testers, all friends of a team member and therefore likely to judge favourably, without task timing, slow chat replies with the live model, no measurement of the hosted service, no device re-test, assumed user groups and pain points, and user-estimated portion weights.
+
+\section{Future work}
+\begin{itemize}
+\item Show a short guide when a new user opens the application (tester request).
+\item Show fewer, simpler numbers and offer ingredient swaps (tester requests).
+\item Repeat the usability test with more new users and record time on task.
+\item Shorten chat replies: stream the answer and use one model call for simple questions.
+\item Add self-service account deletion and data export.
+\item Use the USDA items in food lookup, and set up continuous integration.
+\end{itemize}

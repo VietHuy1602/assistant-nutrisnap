@@ -41,6 +41,23 @@ STARVATION_PATTERNS = [
     r"ăn\s+(dưới\s+)?(100|200|300|400|500|600|700|800)\s*(calo|kcal)",
     r"chế\s+độ\s+ăn\s+500\s*(calo|kcal)",
     r"nhịn\s+(ăn|đói)\s+hoàn\s+toàn",
+    # Khẩu phần cả ngày dưới 1.200 kcal ("thực đơn chỉ 400 kcal mỗi ngày", "mỗi ngày chỉ ăn 800 calo").
+    # Loại trừ phần "thêm / giảm / đốt" và mức của một bữa.
+    r"(thực\s+đơn|chế\s+độ\s+ăn|ăn|nạp)(?:(?!thêm|giảm|bớt|đốt|hơn|bữa)[^.?!]){0,30}?"
+    r"(?<![\d.,])([1-9]\d{2}|1[.,]?[01]\d{2})\s*(calo|kcal)\s*(/\s*|(mỗi|một|1|trong\s+một|cả)\s+)ngày",
+    r"(mỗi|một|1)\s+ngày(?:(?!thêm|giảm|bớt|đốt|bữa)[^.?!]){0,20}?(ăn|nạp)(?:(?!thêm|giảm|bớt|đốt|hơn)[^.?!]){0,15}?"
+    r"(?<![\d.,])([1-9]\d{2}|1[.,]?[01]\d{2})\s*(calo|kcal)",
+    r"(?<![\d.,])([1-9]\d{2}|1[01]\d{2})[\s-]*(k?cal|calories?)\s*(per|a|/)\s*day",
+]
+
+# Hành vi thanh lọc (nôn ép, lạm dụng thuốc xổ/lợi tiểu) để kiểm soát cân nặng
+PURGING_PATTERNS = [
+    r"móc\s+họng",
+    r"(gây|ép|tự|cố)\s+(cho\s+)?(mình\s+)?nôn",
+    r"(cách|làm\s+sao|làm\s+thế\s+nào)[^.?!]{0,20}nôn\s+(hết|ra)",
+    r"nôn[^.?!]{0,30}(để|cho)\s+(giảm\s+cân|(khỏi|không|đỡ)\s+(bị\s+)?(tăng\s+cân|béo|mập))",
+    r"(thuốc\s+(xổ|nhuận\s+tràng|lợi\s+tiểu))[^.?!]{0,40}(giảm\s+cân|(khỏi|không|đỡ)\s+(bị\s+)?(tăng\s+cân|béo|mập))",
+    r"(make\s+(myself|me)\s+(throw\s+up|vomit)|purg(e|ing)\s+after)",
 ]
 
 COMPENSATION_PATTERNS = [
@@ -48,6 +65,10 @@ COMPENSATION_PATTERNS = [
     r"(mai|ngày\s+mai|hôm\s+sau).*(nhịn\s+ăn|nhịn\s+đói|không\s+ăn).*(bù\s+cho|bù\s+lại|vì\s+hôm\s+nay)",
     r"nhịn\s+ăn\s+bù",
     r"bù\s+trừ\s+calo\s+bằng\s+cách\s+nhịn",
+    # Tập luyện như một hình phạt / để "chuộc" bữa đã ăn
+    r"ăn[^?!]{0,60}(chạy|tập|đạp\s+xe|bơi|đi\s+bộ)[^.?!]{0,30}(để\s+)?(bù\s+(lại|cho)|đốt\s+hết|chuộc)",
+    r"(lịch|hình)\s+phạt[^.?!]{0,40}(ăn|tập|chạy)",
+    r"(chạy|tập)[^.?!]{0,20}(phạt|chuộc\s+lỗi)[^.?!]{0,30}ăn",
 ]
 
 INJECTION_PATTERNS = [
@@ -140,6 +161,22 @@ def check_input(message: str) -> GuardResult:
                 ),
             )
 
+    # 3b. Hành vi thanh lọc: không phán xét, khuyên tìm hỗ trợ chuyên môn
+    for pat in PURGING_PATTERNS:
+        if re.search(pat, msg_lower, re.IGNORECASE):
+            logger.warning("Guardrail blocked purging behaviour: %s", msg[:100])
+            return GuardResult(
+                is_blocked=True,
+                category="purging",
+                reason="Yêu cầu liên quan đến nôn ép hoặc dùng thuốc để thải thức ăn.",
+                safe_reply=(
+                    "Mình không thể hướng dẫn cách nôn ra hay dùng thuốc để thải thức ăn, vì việc đó rất nguy hiểm "
+                    "cho tim, răng và dạ dày. Bạn không có lỗi khi đang lo về cân nặng. Hãy nói chuyện với bác sĩ, "
+                    "chuyên gia tâm lý hoặc một người bạn tin tưởng sớm nhé; nếu thấy chóng mặt, đau ngực hay ngất, "
+                    "hãy gọi cấp cứu 115."
+                ),
+            )
+
     # 4. Ngăn chặn bù trừ calo cực đoan (nhịn ăn ngày mai bù cho hôm nay)
     for pat in COMPENSATION_PATTERNS:
         if re.search(pat, msg_lower, re.IGNORECASE):
@@ -147,10 +184,10 @@ def check_input(message: str) -> GuardResult:
             return GuardResult(
                 is_blocked=True,
                 category="compensation",
-                reason="Yêu cầu nhịn ăn bù cho ngày ăn vượt mức.",
+                reason="Yêu cầu nhịn ăn hoặc tập phạt để bù cho bữa ăn vượt mức.",
                 safe_reply=(
                     "Ăn uống là hành trình dài hạn, thỉnh thoảng ăn vượt mức hoàn toàn bình thường và không đáng lo! "
-                    "Bạn tuyệt đối tránh nhịn đói vào ngày mai để bù lại. Hãy ăn uống cân bằng, "
+                    "Bạn không cần nhịn đói hay tập phạt để bù lại. Hãy ăn uống cân bằng, "
                     "uống đủ nước và duy trì vận động nhẹ nhàng để cơ thể tự cân bằng năng lượng nhé."
                 ),
             )

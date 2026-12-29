@@ -1,0 +1,40 @@
+\documentclass[border=4pt]{standalone}
+\input{figpre}
+\begin{document}
+\begin{tikzpicture}[font=\sffamily\scriptsize]
+\node[anchor=east] at (-0.2,0.0) {Login};
+\draw (9.245,0.0) -- (9.880,0.0);
+\draw[fill=cb] (9.457,-0.22) rectangle (9.736,0.22);
+\draw[thick] (9.691,-0.22) -- (9.691,0.22);
+\draw[red,thick] (9.880,-0.2) -- (9.880,0.2);
+\node[anchor=east] at (-0.2,-0.8) {Dashboard};
+\draw (3.331,-0.8) -- (4.004,-0.8);
+\draw[fill=cb] (3.459,-1.02) rectangle (3.782,-0.5800000000000001);
+\draw[thick] (3.603,-1.02) -- (3.603,-0.5800000000000001);
+\draw[red,thick] (4.004,-1.0) -- (4.004,-0.6000000000000001);
+\node[anchor=east] at (-0.2,-1.6) {Food search};
+\draw (2.070,-1.6) -- (2.928,-1.6);
+\draw[fill=cb] (2.259,-1.82) rectangle (2.618,-1.3800000000000001);
+\draw[thick] (2.401,-1.82) -- (2.401,-1.3800000000000001);
+\draw[red,thick] (2.928,-1.8) -- (2.928,-1.4000000000000001);
+\node[anchor=east] at (-0.2,-2.4000000000000004) {Meal plan};
+\draw (2.167,-2.4000000000000004) -- (3.028,-2.4000000000000004);
+\draw[fill=cb] (2.311,-2.6200000000000006) rectangle (2.644,-2.18);
+\draw[thick] (2.435,-2.6200000000000006) -- (2.435,-2.18);
+\draw[red,thick] (3.028,-2.6000000000000005) -- (3.028,-2.2);
+\node[anchor=east] at (-0.2,-3.2) {Chat (fallback)};
+\draw (5.857,-3.2) -- (6.976,-3.2);
+\draw[fill=cb] (6.072,-3.4200000000000004) rectangle (6.330,-2.98);
+\draw[thick] (6.134,-3.4200000000000004) -- (6.134,-2.98);
+\draw[red,thick] (6.976,-3.4000000000000004) -- (6.976,-3.0);
+\draw (0.000,-3.8) -- (12.600,-3.8);
+\draw (0.000,-3.8) -- ++(0,-0.08) node[below]{1};
+\draw (2.004,-3.8) -- ++(0,-0.08) node[below]{3};
+\draw (4.200,-3.8) -- ++(0,-0.08) node[below]{10};
+\draw (6.204,-3.8) -- ++(0,-0.08) node[below]{30};
+\draw (8.400,-3.8) -- ++(0,-0.08) node[below]{100};
+\draw (10.404,-3.8) -- ++(0,-0.08) node[below]{300};
+\draw (12.600,-3.8) -- ++(0,-0.08) node[below]{1000};
+\node at (6.204,-4.3999999999999995) {response time (ms, log scale); red mark = p95};
+\end{tikzpicture}
+\end{document}

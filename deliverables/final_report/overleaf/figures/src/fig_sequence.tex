@@ -1,0 +1,47 @@
+\documentclass[border=4pt]{standalone}
+\input{figpre}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\tikzset{pt/.style={box,fill=cb,minimum width=2.3cm,minimum height=0.8cm,text width=2.2cm},
+         ll/.style={dashed,line width=0.35pt,black!60},
+         m/.style={-{Stealth[length=4pt,width=3pt]},line width=0.45pt},
+         r/.style={m,dashed},
+         mt/.style={font=\scriptsize,fill=white,inner sep=1.2pt,align=center}}
+\def\xu{0}\def\xr{3.2}\def\xo{6.4}\def\xg{9.6}\def\xt{12.6}\def\xd{15.6}
+\node[pt] (u) at (\xu,0) {\textbf{User / app UI}};
+\node[pt] (r) at (\xr,0) {\textbf{assistant\_router}};
+\node[pt,fill=co] (o) at (\xo,0) {\textbf{AIOrchestrator}};
+\node[pt,fill=co] (g) at (\xg,0) {\textbf{Gemini API}};
+\node[pt] (t) at (\xt,0) {\textbf{Tools and services}};
+\node[pt] (d) at (\xd,0) {\textbf{Database}};
+\foreach \n/\x in {u/\xu,r/\xr,o/\xo,g/\xg,t/\xt,d/\xd}{\draw[ll] (\n.south) -- (\x,-18.2);}
+% messages: from x1 to x2 at y
+\newcommand{\msg}[5][m]{\draw[#1] (#2,#4) -- (#3,#4);
+  \ifdim #3pt>#2pt \node[mt,anchor=south west,inner sep=0.5pt] at (#2+0.08,#4+0.01) {#5};
+  \else \node[mt,anchor=south west,inner sep=0.5pt] at (#3+0.08,#4+0.01) {#5};\fi}
+\newcommand{\msgR}[5][m]{\draw[#1] (#2,#4) -- (#3,#4);
+  \node[mt,anchor=south east,inner sep=0.5pt] at (#3-0.08,#4+0.01) {#5};}
+\newcommand{\selfm}[3]{\draw[m] (#1,#2) -- ++(0.55,0) -- ++(0,-0.55) -- ++(-0.55,0); \node[mt,anchor=west,align=left] at (#1+0.62,#2-0.27) {#3};}
+\msg{\xu}{\xr}{-1.4}{1. POST /assistant/chat \{message, session\_id\}}
+\selfm{\xr}{-2.0}{2. cookie auth, CSRF, rate limit; store message}
+\msg{\xr}{\xo}{-3.3}{3. process\_message(user\_id from token)}
+\selfm{\xo}{-3.9}{4. check\_input; load profile}
+\msg{\xo}{\xg}{-5.2}{5. system prompt, history, tool schemas}
+\msg[r]{\xg}{\xo}{-6.0}{6. function\_call log\_meal(meal\_type, items)}
+\msg{\xo}{\xt}{-6.9}{7. dispatch\_tool\_call(ToolContext(user\_id), args)}
+\msgR{\xt}{\xd}{-7.8}{8. resolve dishes; kcal; INSERT pending\_actions}
+\msg[r]{\xd}{\xt}{-8.6}{9. rows}
+\msg[r]{\xt}{\xo}{-9.4}{10. preview, action\_card}
+\selfm{\xo}{-10.0}{11. check\_output; verify numbers}
+\msg[r]{\xo}{\xr}{-11.3}{12. reply + action\_card (pending)}
+\msg[r]{\xr}{\xu}{-12.1}{13. show card: dishes, grams, kcal}
+\draw[dashed,line width=0.35pt,black!60] (-1.3,-12.75) -- (16.9,-12.75);
+\node[mt,anchor=east] at (16.9,-12.55) {user reviews and presses Confirm};
+\msg{\xu}{\xr}{-13.5}{14. POST /assistant/confirmations/\{id\}/confirm}
+\msg{\xr}{\xt}{-14.4}{15. confirm(id, user\_id)}
+\msgR{\xt}{\xd}{-15.3}{16. atomic UPDATE pending$\rightarrow$confirmed; INSERT meals, meal\_items}
+\msg[r]{\xt}{\xr}{-16.2}{17. meal\_id, total\_calories}
+\msg[r]{\xr}{\xu}{-17.0}{18. 201 Created}
+\selfm{\xu}{-17.5}{19. refresh dashboard}
+\end{tikzpicture}
+\end{document}

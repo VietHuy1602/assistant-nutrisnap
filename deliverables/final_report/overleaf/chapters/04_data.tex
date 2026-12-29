@@ -1,0 +1,41 @@
+\chapter{Data Storage and Management}
+\section{Data inventory}
+Table~\ref{tab:inventory} lists the data the product keeps.
+\begin{table}[H]\centering\small
+\caption{Data inventory}\label{tab:inventory}
+\begin{tabular}{L{3.8cm}L{2.2cm}L{2.4cm}L{2.6cm}L{2.6cm}}
+\toprule \textbf{Data} & \textbf{Source} & \textbf{Sensitivity} & \textbf{Stored in} & \textbf{Kept for}\\\midrule
+Account (e-mail, password hash) & sign-up & Personal & database & until deleted\\
+Body profile, goals, weight & user & Sensitive (health) & database & until deleted\\
+Meals, diary, plans & user, server & Personal & database & until deleted\\
+Meal photos & camera & Personal & database (bytes) & until deleted\\
+Chat and friend messages & user, AI & Personal, encrypted & database & until deleted\\
+Pending actions & AI & Internal, encrypted & database & 10-minute validity\\
+Login events (IP, device) & server & Personal & database & until deleted\\
+Steps, active energy & Health Connect & Sensitive & database & until deleted\\
+Food catalogue, USDA items & public sources & Public & database & permanent\\
+Settings & app & Internal & device & until cleared\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Data model}
+Figure~\ref{fig:er} shows the core tables and their relationships; all user-owned tables reference \code{users} with cascading delete.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/fig_er.pdf}
+\caption{Data model}\label{fig:er}
+\end{figure}
+The 30 tables fall into five groups: identity (\code{users}, \code{auth_identities}, \code{login_events}); nutrition (\code{goals}, \code{food_references}, \code{usda_foods}, \code{meals}, \code{meal_items}, \code{meal_checklist_entries}, \code{weight_logs}, \code{daily_steps}); planning (\code{meal_plans}, \code{food_dislikes}, \code{food_recipes}, \code{user_preferences}, \code{weekly_goals}); assistant (\code{chat_sessions}, \code{chat_messages}, \code{pending_actions}); and social and rewards (buddy, challenge and reward tables).
+
+\section{Storage choices}
+A relational database fits the data: meals, items, foods and users are strongly related and need transactions, especially for confirmation. SQLite keeps development and tests free of setup; production uses PostgreSQL hosted by Neon. Photos are stored as bytes in the database, which is simple and keeps access control in one place, at the cost of database size; object storage would be the next step. No vector store is used, because answers are grounded in structured tool results rather than documents.
+
+\section{Data lifecycle and management}
+\begin{itemize}
+\item \textbf{Collection and validation:} Pydantic schemas check types and ranges; photo uploads are checked for type and size; dishes are matched to the food table.
+\item \textbf{Access:} every query is filtered by the user id from the session; administrators see account data and statistics through \code{/admin} only.
+\item \textbf{Backup and recovery:} relies on the hosting provider's database features; the team has not tested a restore.
+\item \textbf{Retention and deletion:} pending actions expire after 10 minutes; deleting an account removes all owned rows. An administrator performs account deletion; there is no self-service button yet.
+\item \textbf{Catalogue updates:} the food table is loaded by an idempotent script that updates existing names.
+\item \textbf{Data sent to third parties:} chat text and the profile summary in the system prompt, the onboarding survey and recipe requests go to the Gemini API. Meal photos are not sent. Free-tier terms may allow the provider to use submitted data, so real users should be told before use.
+\end{itemize}

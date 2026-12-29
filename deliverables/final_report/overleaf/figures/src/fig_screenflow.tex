@@ -1,0 +1,21 @@
+\documentclass[border=4pt]{standalone}
+\input{figpre}
+\begin{document}
+\begin{tikzpicture}[font=\sffamily\scriptsize]
+\tikzset{n/.style={boxb,text width=2.4cm,minimum height=0.8cm}}
+\node[n] (lo) at (0,0) {Login / Register};
+\node[n] (on) at (3.6,0) {Survey and goal wizard};
+\node[n] (db) at (7.2,0) {Dashboard (home)};
+\node[n] (pl) at (0,-2) {Meal plan};
+\node[n] (di) at (3.6,-2) {Photo diary};
+\node[n] (ha) at (7.2,-2) {Habits};
+\node[n] (re) at (10.8,-2) {Rewards};
+\node[boxo,text width=2.4cm] (ch) at (10.8,0) {AI chat drawer (any screen)};
+\node[n] (sh) at (0,-3.6) {Shopping list, cooking steps};
+\node[n] (mr) at (7.2,-3.6) {Monthly report};
+\node[n] (fr) at (10.8,-3.6) {Friends and gifts};
+\draw[arr] (lo) -- (on); \draw[arr] (on) -- (db); \draw[darr] (ch) -- (db);
+\foreach \t in {pl,di,ha,re}{\draw[arr] (db.south) -- ++(0,-0.3) -| (\t.north);}
+\draw[arr] (pl) -- (sh); \draw[arr] (pl) -- (di); \draw[arr] (ha) -- (mr); \draw[arr] (re) -- (fr);
+\end{tikzpicture}
+\end{document}

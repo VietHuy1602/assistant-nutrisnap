@@ -21,6 +21,7 @@ from src.backend.services.api_security import (
 from src.backend.services.auth_guard import (
     AuthenticatedUser,
     get_current_user,
+    verify_csrf_protection,
 )
 from src.backend.services.habit_service import (
     generate_monthly_report,
@@ -104,7 +105,7 @@ def get_habits_status_endpoint(
     "/security/verify-guardrail",
     summary="Kiểm tra hàng rào bảo mật đầu vào & chống Prompt Injection / Extreme Diet",
     response_model=GuardrailVerifyResponse,
-    dependencies=[Depends(rate_limit_dependency("security_guardrail", max_requests=5, window_seconds=60))],
+    dependencies=[Depends(verify_csrf_protection), Depends(rate_limit_dependency("security_guardrail", max_requests=5, window_seconds=60))],
 )
 def verify_guardrail_endpoint(
     payload: GuardrailVerifyRequest,

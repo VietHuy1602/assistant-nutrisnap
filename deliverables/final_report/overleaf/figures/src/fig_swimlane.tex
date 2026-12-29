@@ -1,0 +1,25 @@
+\documentclass[border=4pt]{standalone}
+\input{figpre}
+\usetikzlibrary{shapes.geometric}
+\begin{document}
+\begin{tikzpicture}[font=\sffamily\scriptsize]
+\tikzset{n/.style={boxb,text width=2.5cm,minimum height=0.8cm},dec/.style={diamond,draw,fill=co,aspect=2,inner sep=1pt,align=center}}
+\foreach \y/\l in {0/User,-2.2/NutriSnap,-4.4/AI service}{\node[rotate=90] at (-1.9,\y) {\textbf{\l}};}
+\foreach \y in {-1.1,-3.3}{\draw[gray!60] (-2.2,\y) -- (13.6,\y);}
+\node[n] (a) at (0,0) {Type the meal in chat};
+\node[n] (g) at (0,-2.2) {Guardrails};
+\node[dec] (d1) at (3.2,-2.2) {LLM\\available?};
+\node[n] (llm) at (3.2,-4.4) {Gemini picks tool \texttt{log\_meal}};
+\node[n] (fb) at (6.4,-4.4) {Rule-based intent classifier (fallback)};
+\node[n] (lk) at (6.4,-2.2) {Look up food, compute kcal, store pending action};
+\node[n] (c) at (9.6,0) {Review card};
+\node[dec] (d2) at (9.6,-2.2) {Confirm\\in 10 min?};
+\node[n] (s) at (12.2,-2.2) {Save meal};
+\node[n] (r) at (12.2,0) {Dashboard updated};
+\draw[arr] (a) -- (g); \draw[arr] (g) -- (d1);
+\draw[arr] (d1) -- node[left]{yes} (llm); \draw[arr] (d1.south east) -- node[pos=0.25,above right]{no} (fb.north west);
+\draw[arr] (llm.north east) -- (lk.south west); \draw[arr] (fb) -- (lk);
+\draw[arr] (lk.north) |- (c.west); \draw[arr] (c) -- (d2); \draw[arr] (d2) -- node[pos=0.3,below]{yes} (s); \draw[arr] (s) -- (r);
+\draw[darr] (d2.south) -- ++(0,-0.6) node[below]{no: nothing is saved};
+\end{tikzpicture}
+\end{document}

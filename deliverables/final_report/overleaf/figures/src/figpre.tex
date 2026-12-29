@@ -1,0 +1,24 @@
+% Shared preamble for all NutriSnap report figures (TikZ, compiled with pdflatex).
+% Style: white background, thin lines, sans-serif font, two light fills.
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,shapes.geometric,calc}
+\definecolor{cb}{HTML}{E4EDF8}  % light blue  : application components
+\definecolor{co}{HTML}{FCEBD8}  % light orange: AI-related components
+\definecolor{cg}{HTML}{F1F1F1}  % light grey  : external / planned
+\tikzset{
+  box/.style={draw=black!75,line width=0.4pt,fill=white,rounded corners=1.2pt,
+              align=center,inner sep=3pt,font=\scriptsize},
+  boxb/.style={box,fill=cb},
+  boxo/.style={box,fill=co},
+  boxg/.style={box,fill=cg},
+  planned/.style={box,fill=cg,dashed,text=black!70},
+  group/.style={draw=black!55,dashed,line width=0.4pt,rounded corners=3pt,inner sep=6pt},
+  arr/.style={-{Stealth[length=4pt,width=3pt]},line width=0.45pt},
+  darr/.style={arr,dashed},
+  barr/.style={{Stealth[length=4pt,width=3pt]}-{Stealth[length=4pt,width=3pt]},line width=0.45pt},
+  lab/.style={font=\tiny,fill=white,inner sep=1pt,text=black!80},
+  gl/.style={font=\scriptsize\bfseries,text=black!80},
+}
