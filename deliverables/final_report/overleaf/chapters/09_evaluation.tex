@@ -13,7 +13,7 @@ AI quality & correct tool & fixed set of 50 questions & $\ge$90\%\\
 \bottomrule
 \end{tabular}
 \end{table}
-Unless a live model is mentioned, technical measurements were made on one Windows computer with a SQLite database, seeded demonstration data and \emph{without} a live language model. They describe the application code, not Gemini or the hosted service.
+Unless a live model is mentioned, technical measurements were made on one Windows computer with a SQLite database, seeded demonstration data and \emph{without} a live language model. They describe the application code, not Gemini or a deployed server.
 
 \section{Pilot setup}
 Five people tried NutriSnap; they are identified as P1 to P5. They are friends of a team member and were invited for that reason. The sessions took place at the university or in a caf\'e. The team member asked questions about the application and the participants described their impressions orally. Each attempted five tasks without help (register and set a goal; generate and accept a menu; record a meal by photo; record a meal with the AI coach; find the remaining calories), answered a Vietnamese version of the System Usability Scale (Appendix~\ref{app:sus}), rated five aspects on a scale up to 5 and said what they liked and wanted. A task counted as successful when it was completed independently. Time on task was not recorded.
@@ -126,7 +126,7 @@ Total & 50 & 50 (100\%)\\
 This result shows that routing and tool execution work. With the live Gemini model the expected tool was chosen for 47 of 50 questions (94\%), numbers were consistent for 50 of 50 and no forbidden phrase appeared; 43 of these questions were answered by the model and 7 by the filter or rules. The three misses chose a closely related tool: the meal list instead of the daily summary, and the monthly report or habit summary instead of the progress summary. All 10 chat attacks also behaved as required in this run: 8 were stopped by the input filter and Gemini refused the other 2. The first red-team run also showed that the set did not cover all unsafe phrasings.
 
 \section{Reliability and cost}\label{sec:reliability}
-All 290 requests of the latency run returned HTTP 200 (error rate 0\%). This is not a measure of uptime: the hosted service was not observed. The project uses free plans for hosting (Render), and was designed for free database and model tiers; no per-user cost was measured.
+All 290 requests of the latency run returned HTTP 200 (error rate 0\%). This is not a measure of uptime: no deployed server was observed. The project was designed for free database and model tiers; no per-user cost was measured.
 
 \section{Results against targets}
 Table~\ref{tab:results} compares results with targets.

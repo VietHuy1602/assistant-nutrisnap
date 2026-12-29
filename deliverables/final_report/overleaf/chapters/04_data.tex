@@ -34,7 +34,7 @@ A relational database fits the data: meals, items, foods and users are strongly 
 \begin{itemize}
 \item \textbf{Collection and validation:} Pydantic schemas check types and ranges; photo uploads are checked for type and size; dishes are matched to the food table.
 \item \textbf{Access:} every query is filtered by the user id from the session; administrators see account data and statistics through \code{/admin} only.
-\item \textbf{Backup and recovery:} relies on the hosting provider's database features; the team has not tested a restore.
+\item \textbf{Backup and recovery:} relies on the database provider's features; the team has not tested a restore.
 \item \textbf{Retention and deletion:} pending actions expire after 10 minutes; deleting an account removes all owned rows. An administrator performs account deletion; there is no self-service button yet.
 \item \textbf{Catalogue updates:} the food table is loaded by an idempotent script that updates existing names.
 \item \textbf{Data sent to third parties:} chat text and the profile summary in the system prompt, the onboarding survey and recipe requests go to the Gemini API. Meal photos are not sent. Free-tier terms may allow the provider to use submitted data, so real users should be told before use.

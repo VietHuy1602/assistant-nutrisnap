@@ -30,7 +30,7 @@ Work was organised by feature branches and pull requests on GitHub. Table~\ref{t
 \toprule \textbf{Sprint} & \textbf{Dates (2026)} & \textbf{Goal and delivered} & \textbf{Lesson or change}\\\midrule
 1 & 12--18 Oct & Blueprint, data set of 500 dishes, first tables, data governance policy & agree on the API contract early\\
 2 & 19--25 Oct & Goals, sign-in, AI tools, analytics, habits, reports, rate limiting & tests are needed to integrate parallel work\\
-3 & 26 Oct--8 Nov & Interface refinement, Android fixes, USDA data import & device problems differ from web problems\\
+3 & 26 Oct--8 Nov & Interface refinement, Android fixes, USDA data import & some problems only appear on a phone\\
 4 & 30 Nov--27 Dec & Roadmap, simpler photo diary, meal plan and cooking, encryption, final fixes & fewer steps beat more features\\
 \bottomrule
 \end{tabular}
@@ -68,7 +68,6 @@ scripts/        seeding, import and evaluation scripts
 \item Chat replies from the live model can take more than 10~s (Section~\ref{sec:latency}).
 \item There is no introduction for first-time users yet, which testers asked for (Section~\ref{sec:ux}).
 \item There is no self-service account deletion.
-\item The free hosting plan can respond slowly after inactivity; this was not measured.
 \end{itemize}
 
 \section{Team contributions}
