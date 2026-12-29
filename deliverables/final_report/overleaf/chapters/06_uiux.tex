@@ -1,0 +1,54 @@
+\chapter{UI/UX Design}
+\section{Design principles}
+\begin{itemize}
+\item \textbf{Phone first:} one column, large touch targets and a bottom bar with the photo button in the middle.
+\item \textbf{One main action per screen:} for example ``Generate a menu'' or ``Take this meal's photo''.
+\item \textbf{Estimates are labelled:} calorie values carry an estimate notice and the assistant states that it does not replace medical advice.
+\item \textbf{Nothing is saved silently:} AI proposals appear as a card with Confirm, Edit and Cancel.
+\item \textbf{No punishment:} a missed day is presented as normal and the streak screen encourages a return.
+\end{itemize}
+\section{User flow}
+Figure~\ref{fig:flow} shows how the main screens connect.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/fig_screenflow.pdf}
+\caption{Screen flow of the main use cases}\label{fig:flow}
+\end{figure}
+\section{Final screens}
+The screenshots were taken from the final code on a local build with a seeded demonstration account and a phone-sized window (390 $\times$ 844). The interface language is Vietnamese.
+\newcommand{\shot}[3]{\begin{subfigure}[t]{0.3\linewidth}\centering\includegraphics[width=\linewidth]{figures/screens/#1.png}\caption{#2}\label{fig:s-#3}\end{subfigure}}
+\begin{figure}[H]\centering
+\shot{login}{Sign in}{login}\hfill\shot{goal}{Goal wizard}{goal}\hfill\shot{dashboard}{Dashboard}{dash}
+\caption{Signing in, setting a goal and reading the day}\label{fig:screens1}
+\end{figure}
+Figure~\ref{fig:screens1}: the user signs in, enters body data step by step, and then sees calories eaten, remaining and spent.
+\begin{figure}[H]\centering
+\shot{plan}{Meal plan}{plan}\hfill\shot{diary}{Photo diary}{diary}\hfill\shot{shopping}{Shopping list}{shop}
+\caption{Planning, recording and shopping}\label{fig:screens2}
+\end{figure}
+Figure~\ref{fig:screens2}: a menu is generated and accepted, each meal is photographed with its grams, and missing ingredients can be listed.
+\begin{figure}[H]\centering
+\shot{chat}{AI coach}{chat}\hfill\shot{habits}{Habits}{habit}\hfill\shot{report}{Monthly report}{report}
+\caption{Coach, habits and monthly report}\label{fig:screens3}
+\end{figure}
+Figure~\ref{fig:screens3}: the coach proposes a meal record for confirmation; the habit screen shows streaks; the report can be exported.
+\begin{figure}[H]\centering
+\shot{rewards}{Rewards}{rew}\hfill\shot{friends}{Friends}{friend}\hfill\shot{security}{Account security}{sec}
+\caption{Rewards, friends and account security}\label{fig:screens4}
+\end{figure}
+Figure~\ref{fig:screens4}: the user collects rewards, connects with a friend by code and reviews recent logins.
+\section{Design iterations}
+The changes in Table~\ref{tab:ux} are taken from the commit history. They came from the team's own review. The later feedback from five testers is reported in Section~\ref{sec:ux}.
+\begin{table}[H]\centering\small
+\caption{UX changes made during development}\label{tab:ux}
+\begin{tabular}{L{4.4cm}L{5cm}L{4.4cm}}
+\toprule \textbf{Finding (team review)} & \textbf{Change} & \textbf{Result}\\\midrule
+Too many capture buttons in the plan & removed per-dish capture buttons & one capture entry point\\
+One photo per dish was tedious & one photo per meal, grams per dish & fewer steps\\
+Dashboard and habits were crowded & merged cards, moved weekly coach to Habits & shorter screens\\
+Planner was hard to reach & meal plan put on the bottom bar & one tap away\\
+Cooking was text only & step-by-step mode with timers and questions & guided cooking\\
+\bottomrule
+\end{tabular}
+\end{table}
+\section{Accessibility and responsiveness}
+The layout is designed for phones, buttons have large touch areas and text labels or ARIA labels, loading and saving states are shown on the buttons while the assistant works, and errors are written in Vietnamese with a next step. English is not offered. Contrast and screen-reader behaviour have not been formally audited.

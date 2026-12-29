@@ -183,7 +183,7 @@ def recipe(food_id: int, user: AuthenticatedUser = Depends(get_current_user), se
 
 
 @router.post("/recipe/{food_id}/ask", summary="Hỏi AI về bước đang nấu",
-             dependencies=[Depends(rate_limit_dependency("recipe_ask", max_requests=20, window_seconds=60))])
+             dependencies=[Depends(verify_csrf_protection), Depends(rate_limit_dependency("recipe_ask", max_requests=20, window_seconds=60))])
 def ask_recipe_step(food_id: int, req: CookAskRequest, user: AuthenticatedUser = Depends(get_current_user),
                     session: Session = Depends(get_session)):
     try:

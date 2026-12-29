@@ -1,0 +1,10 @@
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+Students and office workers in Vietnam who try to eat within a calorie goal and a daily budget must decide what to eat, record Vietnamese dishes and interpret the numbers, usually with tools built around other cuisines. We built NutriSnap, an Android nutrition assistant that computes personal targets, plans budget-aware meals, keeps a photo meal diary and offers a Vietnamese AI coach that proposes meal records but never saves them without confirmation. It is built as a React application packaged with Capacitor, a FastAPI back end, a relational database and Google Gemini function calling, with a rule-based fallback; all nutrition numbers are computed by the server from a food table. We evaluated it with automated tests, measurements on a local build and feedback from five people: 597 back-end tests pass with 84\% line coverage and all 828 front-end tests pass; the p95 latency of the measured endpoints is at most 226~ms without a language model, while a chat turn with the live Gemini model has a p95 of 13.2~s, above our 3~s target; the correct tool was chosen for 47 of 50 questions; 22 of 22 adversarial cases behave as required after we fixed four failures found in the first run; and the five testers completed all 25 tasks without help, gave a mean System Usability Scale score of 91.5 and a mean rating of 4.4 out of 5. The next steps are an introduction for new users, simpler numbers and faster chat replies.
+
+\textbf{Keywords:} AI virtual assistant, nutrition tracking, meal planning, function calling, Vietnamese food, mobile application
+
+\chapter*{Acknowledgements}
+\addcontentsline{toc}{chapter}{Acknowledgements}
+We thank our lecturers of CSC10014 -- Computational Thinking for their guidance. We also acknowledge the publishers of the food composition data used by the project, the Vietnamese National Institute of Nutrition and USDA FoodData Central.
+

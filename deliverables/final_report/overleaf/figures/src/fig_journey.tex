@@ -1,0 +1,11 @@
+\documentclass[border=4pt]{standalone}
+\input{figpre}
+\begin{document}
+\begin{tikzpicture}[font=\sffamily\scriptsize]
+\foreach \i/\t/\p in {0/{Decide what\\to eat}/{No idea what fits\\budget and goal},1/{Buy and eat\\the meal}/{Price and portion\\are guesses},2/{Search each dish\\in a calorie app}/{Vietnamese dishes\\missing or vague},3/{Type portions\\by hand}/{Slow; often\\skipped},4/{Check progress}/{No link between\\weight and habits}}{
+ \node[boxb,text width=2.3cm,minimum height=1cm] (s\i) at (\i*2.9,0) {\t};
+ \node[boxo,text width=2.3cm,minimum height=1cm] (p\i) at (\i*2.9,-1.6) {\p};
+ \draw[darr] (s\i) -- (p\i);}
+\foreach \a/\b in {0/1,1/2,2/3,3/4}{\draw[arr] (s\a) -- (s\b);}
+\end{tikzpicture}
+\end{document}

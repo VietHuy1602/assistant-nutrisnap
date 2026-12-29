@@ -1,0 +1,42 @@
+% Compile with pdfLaTeX (Overleaf default).
+\documentclass[12pt, oneside]{report}
+
+\input{info}
+\input{settings}
+
+\showguidefalse
+
+\begin{document}
+
+% ---------------- Front matter ----------------
+\input{chapters/00_cover}
+\pagenumbering{roman}
+\input{chapters/00_abstract}
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+\pagenumbering{arabic}
+
+% ---------------- Main chapters ----------------
+\input{chapters/01_introduction}
+\input{chapters/02_requirements}
+\input{chapters/03_design}
+\input{chapters/04_data}
+\input{chapters/05_security}
+\input{chapters/06_uiux}
+\input{chapters/07_implementation}
+\input{chapters/08_testing}
+\input{chapters/09_evaluation}
+\input{chapters/10_conclusion}
+
+% ---------------- References ----------------
+% Standards and methods used by the course template; remove any you do not use.
+\bibliographystyle{ieeetr}
+\bibliography{references}
+
+% ---------------- Appendices ----------------
+\appendix
+\input{chapters/11_appendices}
+
+\end{document}

@@ -1,0 +1,103 @@
+\chapter{System Design}
+\section{Architecture overview}
+Figure~\ref{fig:arch} shows the components. A request leaves the Android application as HTTPS/JSON with the session cookie, passes the middleware and a router, is processed by a service, and reads or writes the database. Chat requests additionally go through the AI layer, which may call Gemini. Only the AI layer and Google sign-in talk to external services.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/fig_system_architecture.pdf}
+\caption{Architecture of NutriSnap}\label{fig:arch}
+\end{figure}
+Table~\ref{tab:components} gives the responsibility of each component.
+\begin{table}[H]\centering\small
+\caption{Components and their responsibilities}\label{tab:components}
+\begin{tabular}{L{2.8cm}L{4cm}L{3.8cm}L{3.2cm}}
+\toprule \textbf{Component} & \textbf{One job} & \textbf{Interface (input $\to$ output)} & \textbf{Technology}\\\midrule
+Android app & User interface & touch input $\to$ REST calls & React, Capacitor\\
+API routers & Validate and route requests & HTTP JSON $\to$ JSON & FastAPI\\
+Services & Business rules and calculations & objects $\to$ results & Python\\
+AI layer & Understand requests, call tools & text $\to$ reply, action card & Gemini API\\
+Database & Persist data & SQL & PostgreSQL / SQLite\\
+Notifications & Remind the user & schedule $\to$ notification & Android local notifications\\
+\bottomrule
+\end{tabular}
+\end{table}
+The code is layered: \code{src/frontend} (presentation), \code{src/backend/routers} (API), \code{src/backend/services} (business rules), \code{src/backend/models} (persistence, 30 SQLModel tables) and \code{src/ai} (assistant).
+
+\section{User workflow pipeline}
+Figure~\ref{fig:swim} shows the pipeline of UC-02 with its decision points and alternative paths.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/fig_swimlane.pdf}
+\caption{Workflow pipeline for UC-02}\label{fig:swim}
+\end{figure}
+The data side of the same idea is shown in Figure~\ref{fig:pipeline}: input is validated, the dish is looked up, numbers are computed, the user confirms and only then are data persisted and derived views produced.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/fig_data_pipeline.pdf}
+\caption{Data pipeline from input to presentation}\label{fig:pipeline}
+\end{figure}
+
+\section{Class diagram}
+Figure~\ref{fig:class} shows the core domain. Each user-owned class carries a \code{user_id}; a meal is composed of items that refer to a food; a pending action holds a proposal that is not yet a meal. The habit summary is computed, not stored.
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{figures/fig_class.pdf}
+\caption{Class diagram of the core domain}\label{fig:class}
+\end{figure}
+Table~\ref{tab:classes} describes the main classes.
+\begin{table}[H]\centering\small
+\caption{Main classes}\label{tab:classes}
+\begin{tabular}{L{3.4cm}L{6.6cm}L{3.8cm}}
+\toprule \textbf{Class} & \textbf{Responsibility} & \textbf{Key operations}\\\midrule
+\code{AIOrchestrator} & Guardrails, prompt, model call, tool dispatch & \code{process_message}\\
+\code{BaseLLMClient} & Interface that hides the AI vendor & implemented by \code{GeminiLLMClient}, \code{MockLLMClient}\\
+\code{ToolContext} & Carries the authenticated user into tools & read-only\\
+\code{Goal} & Profile and computed targets & saved by \code{goal_service}\\
+\code{Meal}, \code{MealItem} & Confirmed intake & \code{log_user_meal}\\
+\code{PendingAction} & Proposal awaiting confirmation & confirm, cancel, expire\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Sequence diagram of the main use case}
+Figure~\ref{fig:seq} shows UC-02. If the Gemini call fails, the orchestrator tries the next model in its list and finally uses the rule-based fallback; the rest of the sequence is unchanged, so nothing is saved without confirmation.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/fig_sequence.pdf}
+\caption{Sequence diagram for UC-02}\label{fig:seq}
+\end{figure}
+
+\section{AI component design}
+AI is used where rules are weak: understanding free Vietnamese sentences, choosing which data to fetch, analysing the onboarding survey and writing recipes. Calculations, authorisation and storage are ordinary code. Figure~\ref{fig:ai} shows the layer and Table~\ref{tab:aicontract} its contract.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/fig_ai_architecture.pdf}
+\caption{AI component architecture}\label{fig:ai}
+\end{figure}
+\begin{table}[H]\centering\small
+\caption{AI component contract}\label{tab:aicontract}
+\begin{tabular}{L{3cm}L{10.8cm}}
+\toprule
+Task & Map a Vietnamese message to a tool call and phrase the answer\\
+Why AI & Free text and dish names vary too much for fixed rules alone\\
+Model / service & Google Gemini API~\cite{gemini}; \code{gemini-flash-lite-latest} first, with fail-over to other Flash models\\
+Input & Message, system prompt with the user's profile, tool declarations\\
+Output & Tool call (name, JSON arguments) and reply text; action card for writes\\
+Method & Function calling with 15 tools; no tool accepts a user id; prompt in Appendix~\ref{app:prompt}\\
+Fallback & Time-out or error: next model, then rule-based intent classifier; missing detail: ask\\
+Cost & Designed for the free tier; no per-request cost was measured\\
+\bottomrule
+\end{tabular}
+\end{table}
+The registered tools are \code{get_daily_nutrition}, \code{list_meals}, \code{log_meal}, \code{recommend_meals}, \code{get_progress_summary}, \code{get_food_info}, \code{compare_foods}, \code{get_goal_summary}, \code{suggest_swap}, \code{suggest_food_swap}, \code{search_foods}, \code{get_user_profile}, \code{get_habit_summary}, \code{get_monthly_report} and \code{get_eating_patterns}.
+
+\textbf{Design patterns.} \code{AIOrchestrator} is a facade; the tool list is a registry with an allow-list; routers delegate to a service layer; SQLModel entities act as the repository boundary; \code{BaseLLMClient} allows the real and mock models to be swapped.
+
+\section{Technology stack}
+Table~\ref{tab:stack} summarises the technology stack.
+\begin{table}[H]\centering\small
+\caption{Technology stack}\label{tab:stack}
+\begin{tabular}{L{2.8cm}L{5.4cm}L{5.6cm}}
+\toprule \textbf{Layer} & \textbf{Choice} & \textbf{Why}\\\midrule
+Mobile front end & React 18, TypeScript, Vite, Tailwind, Recharts, Capacitor 8~\cite{react,capacitor} & One code base with native camera, notifications and Health Connect\\
+Back end & Python, FastAPI, Pydantic, SQLModel~\cite{fastapi,sqlmodel} & Typed validation and automatic API schema\\
+AI & Google Gemini function calling & Vietnamese support and structured tool calls\\
+Storage & PostgreSQL on Neon; SQLite locally~\cite{neon} & Managed production database, zero-setup tests\\
+Hosting & Render web service (free plan) & Deploys from the main branch\\
+Testing & pytest, Vitest, Testing Library & Fast unit and integration tests\\
+\bottomrule
+\end{tabular}
+\end{table}

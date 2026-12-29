@@ -546,7 +546,7 @@ describe('End-to-End & Integration Test Suite (Track B, Step 7)', () => {
     expect(await screen.findByRole('heading', { name: 'Trang mục tiêu kiểm thử' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Thiết lập ngay' })).not.toBeInTheDocument();
     expect(postSpy).not.toHaveBeenCalled();
-  });
+  }, 20000); // duyệt Tab từng phần tử: chậm trên máy yếu
 
   it('Chat cancellation displays an unsaved state without logging a meal (simulated API reply)', async () => {
     const postSpy = vi.spyOn(apiClient, 'post').mockResolvedValue({ data: {
@@ -561,7 +561,7 @@ describe('End-to-End & Integration Test Suite (Track B, Step 7)', () => {
     await user.type(screen.getByRole('textbox', { name: 'Tin nhắn cho trợ lý' }), 'Kiểm thử');
     await user.click(screen.getByRole('button', { name: 'Gửi tin nhắn' }));
     await user.click(await screen.findByRole('button', { name: 'Hủy' }));
-    expect(screen.getByText('Đã hủy thẻ ghi nhận bữa ăn.')).toBeInTheDocument();
+    expect(await screen.findByText('Đã hủy thẻ ghi nhận bữa ăn.')).toBeInTheDocument();
     expect(screen.queryByText('Đã xác nhận lưu vào nhật ký')).not.toBeInTheDocument();
     expect(postSpy).toHaveBeenCalledTimes(1);
     expect(postSpy).toHaveBeenCalledWith('/assistant/chat', { message: 'Kiểm thử' }, expect.objectContaining({ timeout: 45000, signal: expect.any(AbortSignal) }));

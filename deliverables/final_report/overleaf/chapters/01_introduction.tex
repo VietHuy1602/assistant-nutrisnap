@@ -1,0 +1,76 @@
+\chapter{Introduction}
+\section{Background and motivation}
+Eating well is a daily decision under two constraints: energy needs and money. A person who wants to lose, keep or gain weight has to know how much energy the body uses, choose dishes that fit, and remember what was actually eaten. The energy requirement can be estimated from body data with published equations such as Mifflin--St Jeor~\cite{mifflin}, but applying it every day is tedious.
+
+In practice the work is done by memory, notes or general calorie applications. Vietnamese meals make this harder: a lunch often contains rice and several shared dishes, portions vary, and many applications are built around packaged or Western foods. NutriSnap addresses this with a Vietnamese dish catalogue of about 500 entries that carries per-100~g nutrition values and typical prices.
+
+\section{Target users}
+Table~\ref{tab:users} lists the target user groups.
+\begin{table}[H]\centering\small
+\caption{Target user groups}\label{tab:users}
+\begin{tabular}{L{2.6cm}L{5cm}L{6.2cm}}
+\toprule \textbf{Group} & \textbf{Who they are} & \textbf{What they need from the assistant}\\\midrule
+Primary & University students with a tight food budget (assumed about 50{,}000~VND per day) & Meals that fit both the calorie target and the budget; quick logging\\
+Secondary & Office workers & Reminders, a ready plan and a shopping list\\
+Secondary & People who train regularly & Protein targets and weight-trend tracking\\
+Other stakeholder & Administrator & Account management and aggregate statistics only\\
+\bottomrule
+\end{tabular}
+\end{table}
+These groups come from the team's own analysis of the domain. They were not validated by interviews or a survey, and this is a limitation of the project.
+
+\section{Pain points}
+The pain points in Table~\ref{tab:pain} are the team's working assumptions; the evidence column states what supports each one.
+\begin{table}[H]\centering\small
+\caption{Pain points and evidence}\label{tab:pain}
+\begin{tabular}{L{0.8cm}L{6.4cm}L{5cm}L{1.6cm}}
+\toprule \textbf{ID} & \textbf{Pain point (user's words)} & \textbf{Evidence} & \textbf{Severity}\\\midrule
+P1 & ``I do not know what to eat that fits my goal and my money.'' & Team assumption; not yet validated & High\\
+P2 & ``Recording a Vietnamese meal takes too long, so I stop doing it.'' & Team assumption; not yet validated & High\\
+P3 & ``I cannot tell whether my numbers are right.'' & Portion weights are estimates in any self-report & Medium\\
+P4 & ``I forget, and then I give up after one missed day.'' & Team assumption; not yet validated & Medium\\
+\bottomrule
+\end{tabular}
+\end{table}
+The product attacks P1 first.
+
+\section{Problem statement}
+A budget-conscious person needs a way to choose and record meals that fit a personal energy target because doing this by hand is slow and uncertain, which today costs time at every meal and often ends in giving up. We will know we succeeded when pilot users complete the main logging and planning tasks without help (target: at least 80\%) and rate the system at 68 or more on the System Usability Scale~\cite{brooke1996sus}.
+
+\section{Proposed solution at a glance}
+NutriSnap computes a daily target from the user's profile, proposes Vietnamese menus within the budget, turns an accepted menu into a checklist, lets the user take one photo per meal and enter the grams of each dish, and shows the result on a dashboard. An AI coach answers questions and can prepare a meal record from a sentence, which the user must confirm. Figure~\ref{fig:glance} shows three central screens.
+\begin{figure}[H]\centering
+\includegraphics[width=0.27\linewidth]{figures/screens/dashboard.png}\hfill
+\includegraphics[width=0.27\linewidth]{figures/screens/plan.png}\hfill
+\includegraphics[width=0.27\linewidth]{figures/screens/chat.png}
+\caption{NutriSnap at a glance: dashboard, meal plan and AI coach}\label{fig:glance}
+\end{figure}
+
+\section{Goals and success criteria}
+Table~\ref{tab:goals} lists the goals. The targets are the thresholds suggested by the course; Chapter~\ref{ch:eval} reports which were measured.
+\begin{table}[H]\centering\small
+\caption{Goals, metrics and targets}\label{tab:goals}
+\begin{tabular}{L{0.8cm}L{3.8cm}L{4.4cm}L{2.2cm}L{2.2cm}}
+\toprule \textbf{ID} & \textbf{Goal} & \textbf{Metric} & \textbf{Baseline} & \textbf{Target}\\\midrule
+G1 & Easy to use & Task success rate; SUS score & none & $\ge$80\%; $\ge$68\\
+G2 & Correct numbers & Automated calculation tests & none & all pass\\
+G3 & Responsive & p95 latency & none & $<$3~s\\
+G4 & Safe & Red-team block rate & none & $\ge$90\%\\
+G5 & Reliable chat & Correct tool on the evaluation set & none & $\ge$90\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Scope and non-goals}
+\textbf{In scope:} accounts, goal planning, meal planning, photo meal diary, AI coach, analytics and reports, habits, rewards and friends, Health Connect synchronisation, reminders and administration on Android.
+
+\textbf{Non-goals (version 1.0):}
+\begin{itemize}
+\item No medical diagnosis or treatment advice: the product is not a medical device.
+\item No browser or iOS release: the team targets Android only.
+\item No automatic estimation of portion weight: the user enters grams, so the numbers stay explainable.
+\item No payment or food ordering: the budget is used only to filter suggestions.
+\end{itemize}
+
+\section{Report structure}
+Chapter~2 analyses requirements, Chapter~3 the design, Chapter~4 data storage, Chapter~5 security and privacy, Chapter~6 the user interface, Chapter~7 the implementation, Chapter~8 testing, Chapter~9 evaluation and Chapter~10 concludes.

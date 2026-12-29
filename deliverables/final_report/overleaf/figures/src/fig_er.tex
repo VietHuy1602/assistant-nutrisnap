@@ -1,0 +1,53 @@
+\documentclass[border=4pt]{standalone}
+\input{figpre}
+\tikzset{
+  tb/.style={box,fill=cb,text width=4.2cm,align=left,inner sep=3pt},
+  tg/.style={box,fill=cg,text width=4.2cm,align=left,inner sep=3pt},
+  fk/.style={line width=0.4pt,black!80},
+  card/.style={font=\tiny,inner sep=1pt,text=black!80,fill=white},
+}
+\newcommand{\key}[1]{\textit{#1}}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+% ---- core entities ----
+\node[tb] (users) at (7.0,0) {\textbf{users}\\ \underline{id}, username, email, password\_hash,\\ full\_name, is\_active, is\_admin, created\_at};
+\node[tb] (goals) at (0.0,0) {\textbf{goals}\\ \underline{id}, \key{user\_id}, gender, age, height\_cm,\\ current\_weight\_kg, target\_weight, activity\_level,\\ goal\_type, bmr/tdee/target\_calories, macros, budget};
+\node[tb] (wl) at (0.0,-2.5) {\textbf{weight\_logs}\\ \underline{id}, \key{user\_id}, weight\_kg, logged\_date};
+\node[tb] (pref) at (0.0,-4.6) {\textbf{user\_preferences}\\ \underline{id}, \key{user\_id} (unique), survey answers,\\ allergies, summary, analysis\_json};
+\node[tb] (dis) at (0.0,-6.9) {\textbf{food\_dislikes}\\ \underline{id}, \key{user\_id}, \key{food\_id}, reason, avoid\_group};
+\node[tb] (meals) at (14.0,0) {\textbf{meals}\\ \underline{id}, \key{user\_id}, meal\_type, image\_path,\\ logged\_at};
+\node[tb] (mi) at (14.0,-2.3) {\textbf{meal\_items}\\ \underline{id}, \key{meal\_id}, \key{food\_id},\\ estimated\_gram, estimated\_calories};
+\node[tb] (fr) at (14.0,-4.7) {\textbf{food\_references}\\ \underline{id}, food\_name (unique), calories,\\ protein, carbs, fat per 100 g, avg\_price\_vnd,\\ default\_serving\_g, serving\_label};
+\node[tb] (rec) at (14.0,-7.2) {\textbf{food\_recipes}\\ \underline{id}, \key{food\_id} (unique), recipe\_json};
+\node[tb] (mp) at (7.0,-2.5) {\textbf{meal\_plans}\\ \underline{id}, \key{user\_id}, start\_date, days,\\ plan\_json, status};
+\node[tb] (ck) at (7.0,-4.9) {\textbf{meal\_checklist\_entries}\\ \underline{id}, \key{user\_id}, \key{meal\_id} (SET NULL),\\ entry\_date, meal\_type, food\_id, grams,\\ note, photo (bytes)};
+\node[tb] (cs) at (0.0,-9.2) {\textbf{chat\_sessions}\\ \underline{id}, \key{user\_id}, started\_at};
+\node[tb] (cm) at (0.0,-11.0) {\textbf{chat\_messages}\\ \underline{id}, \key{session\_id}, sender\_role,\\ content (encrypted), tool\_name};
+\node[tb] (pa) at (7.0,-7.6) {\textbf{pending\_actions}\\ \underline{id (UUID)}, \key{user\_id}, tool\_name,\\ payload (encrypted), status, expires\_at};
+\node[tg] (usda) at (14.0,-9.4) {\textbf{usda\_foods}\\ \underline{fdc\_id}, description, source, category,\\ nutrients per 100 g (imported, not queried)};
+% ---- grouped entities ----
+\node[tb,text width=6.6cm] (g1) at (3.6,-13.5) {\textbf{Identity and health}\\ auth\_identities, login\_events (\key{user\_id})\\ daily\_steps, weekly\_goals (\key{user\_id})};
+\node[tb,text width=6.6cm] (g2) at (10.6,-13.5) {\textbf{Social}\\ buddy\_codes, buddy\_links, buddy\_messages (encrypted),\\ buddy\_cheers, group\_challenges, group\_challenge\_members};
+\node[tb,text width=6.6cm] (g3) at (7.0,-15.6) {\textbf{Rewards}\\ leaf\_transactions, owned\_items, streak\_freeze\_days,\\ reward\_profiles, prize\_redemptions (\key{user\_id})};
+% ---- relationships (1 : N) ----
+\draw[fk] (users.west) -- node[card,pos=0.1,above]{1} (goals.east);
+\node[card] at ([xshift=0.4cm]goals.east) {0..1};
+% left user_id bus
+\draw[fk] (3.4,0) -- (3.4,-9.2);
+\foreach \n in {wl,pref,dis,cs}{\draw[fk] (3.4,0|-\n.east) -- (\n.east);}
+\node[card] at (3.0,-2.35) {N}; \node[card] at (3.0,-4.45) {N}; \node[card] at (3.0,-6.75) {N}; \node[card] at (3.0,-9.05) {N};
+% center user_id bus
+\draw[fk] (users.south) -- node[card,pos=0.15,right]{1} (mp.north);
+\draw[fk] (9.55,0.0) -- (9.55,-7.6);
+\draw[fk] (users.east |- 9.55,0) -- (9.55,0);
+\foreach \n in {mp,ck,pa}{\draw[fk] (9.55,0|-\n.east) -- (\n.east);}
+\node[card] at (9.9,-2.35) {N}; \node[card] at (9.9,-4.75) {N}; \node[card] at (9.9,-7.45) {N};
+% core 1:N chains
+\draw[fk] (users.east) -- node[card,pos=0.9,above]{N} (meals.west);
+\draw[fk] (meals.south) -- node[card,pos=0.2,right]{1} node[card,pos=0.8,right]{N} (mi.north);
+\draw[fk] (mi.south) -- node[card,pos=0.2,right]{N} node[card,pos=0.8,right]{1} (fr.north);
+\draw[fk] (fr.south) -- node[card,pos=0.2,right]{1} node[card,pos=0.8,right]{1} (rec.north);
+\draw[fk] (cs.south) -- node[card,pos=0.2,right]{1} node[card,pos=0.8,right]{N} (cm.north);
+\node[font=\tiny,align=left,anchor=north west,text width=8.5cm] at (-2.2,-16.9) {Underlined = primary key; italic = foreign key. Every table except \texttt{food\_references}, \texttt{food\_recipes} and \texttt{usda\_foods} has a \texttt{user\_id} (or equivalent) foreign key to \texttt{users.id} with \texttt{ON DELETE CASCADE}; this is drawn explicitly only for the main relationships.};
+\end{tikzpicture}
+\end{document}

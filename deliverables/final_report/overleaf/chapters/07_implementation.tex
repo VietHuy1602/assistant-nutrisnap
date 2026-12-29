@@ -1,0 +1,89 @@
+\chapter{Implementation and Final Version}
+\section{Features delivered}
+Table~\ref{tab:features} lists the features of version 1.0.
+\begin{table}[H]\centering\small
+\caption{Features in version 1.0}\label{tab:features}
+\begin{tabular}{L{1cm}L{9cm}L{1.6cm}L{1.6cm}}
+\toprule \textbf{ID} & \textbf{Feature} & \textbf{Priority} & \textbf{Status}\\\midrule
+F1 & Accounts: password and Google sign-in & Must & Done\\
+F2 & Goal planner: BMR, TDEE, macros, safe limits & Must & Done\\
+F3 & Budget-aware meal plan, replace dishes, dislikes & Must & Done\\
+F4 & Photo meal diary with grams per dish & Must & Done\\
+F5 & AI coach with confirmation cards & Must & Done\\
+F6 & Dashboard, weight trend, habits & Must & Done\\
+F7 & Recipes, cooking timers, shopping list & Should & Done\\
+F8 & Monthly report export & Should & Done\\
+F9 & Local reminders & Should & Done\\
+F10 & Friends, challenges, rewards & Could & Done\\
+F11 & Health Connect and home-screen widget & Could & Done\\
+F12 & Administration & Should & Done\\
+\bottomrule
+\end{tabular}
+\end{table}
+The front end was verified on a local build; behaviour on a physical Android device (notifications, Health Connect, widget) was not re-checked for this report.
+
+\section{Development process}
+Work was organised by feature branches and pull requests on GitHub. Table~\ref{tab:sprints} groups the history into four periods.
+\begin{table}[H]\centering\small
+\caption{Sprint summary}\label{tab:sprints}
+\begin{tabular}{L{1.2cm}L{2.6cm}L{6.2cm}L{3.8cm}}
+\toprule \textbf{Sprint} & \textbf{Dates (2026)} & \textbf{Goal and delivered} & \textbf{Lesson or change}\\\midrule
+1 & 12--18 Oct & Blueprint, data set of 500 dishes, first tables, data governance policy & agree on the API contract early\\
+2 & 19--25 Oct & Goals, sign-in, AI tools, analytics, habits, reports, rate limiting & tests are needed to integrate parallel work\\
+3 & 26 Oct--8 Nov & Interface refinement, Android fixes, USDA data import & device problems differ from web problems\\
+4 & 30 Nov--27 Dec & Roadmap, simpler photo diary, meal plan and cooking, encryption, final fixes & fewer steps beat more features\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Repository and how to run}
+Repository: \url{\RepoURL}. The product is run locally as follows.
+{\footnotesize
+\begin{verbatim}
+git clone https://github.com/VietHuy1602/assistant-nutrisnap.git
+cd assistant-nutrisnap
+cp .env.example .env              # add your own keys
+pip install -r requirements.txt
+python run_backend.py             # API on http://localhost:8000
+cd src/frontend
+npm install
+npm run android:open              # build, open Android Studio
+\end{verbatim}}
+{\footnotesize
+\begin{verbatim}
+src/frontend/   React app and Android (Capacitor) project
+src/backend/    routers, services, models
+src/ai/         orchestrator, guardrails, tools, prompts
+tests/          pytest suite
+data/           food data and benchmarks
+docs/           design notes, guides and reports
+scripts/        seeding, import and evaluation scripts
+\end{verbatim}}
+
+\section{Known limitations}
+\begin{itemize}
+\item Portion weight is entered by the user, so accuracy depends on the user's estimate.
+\item The catalogue has about 500 Vietnamese dishes; imported USDA items are not yet used by the lookup.
+\item The safety filters match known patterns, so a new wording of a harmful request may pass (Section~\ref{sec:redteam}).
+\item Chat replies from the live model can take more than 10~s (Section~\ref{sec:latency}).
+\item There is no introduction for first-time users yet, which testers asked for (Section~\ref{sec:ux}).
+\item There is no self-service account deletion.
+\item The free hosting plan can respond slowly after inactivity; this was not measured.
+\end{itemize}
+
+\section{Team contributions}
+Table~\ref{tab:contrib} summarises the individual contributions.
+\begin{table}[H]\centering\small
+\caption{Individual contributions}\label{tab:contrib}
+\begin{tabular}{L{4.2cm}L{8cm}L{1.4cm}}
+\toprule \textbf{Member} & \textbf{Main work} & \textbf{\%}\\\midrule
+Nguyễn Hoàng Việt Huy (leader) & data model, goal and nutrition services, tool calling, security and data & 16.7\\
+Kiều Khôi Nguyên & interface design, dashboard, chat drawer, habit calendar and report views & 16.7\\
+Lê Thành Đạt & front-end flows, API contracts, charts, integration and tests & 16.7\\
+Nguyễn Trần Minh Đức & presentation, security and data: authentication, tool security, rate limiting & 16.7\\
+Lê Hoàng Phú Hiếu & AI orchestrator, LLM client, tool schemas & 16.7\\
+Hoàng Quốc Tuấn & test plans, latency and chat benchmarks, isolation tests & 16.7\\
+\bottomrule
+\end{tabular}
+\end{table}
+The team divides the contribution equally: each of the six members holds one sixth of 100\% (16.7\%, rounded). The main work follows the team's AI-use log and repository.

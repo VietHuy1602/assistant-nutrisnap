@@ -1,0 +1,143 @@
+\chapter{Requirements and Analysis}
+\section{Personas and user journey}
+The persona in Table~\ref{tab:persona} is a design assumption used to guide decisions; it is not based on interviews.
+\begin{table}[H]\centering\small
+\caption{Design persona}\label{tab:persona}
+\begin{tabular}{L{3.2cm}L{10.6cm}}
+\toprule
+Name, role & ``Minh'', 20, university student living away from home (assumed)\\
+Goals & Lose a little weight without spending more on food\\
+Frustrations & Repeats the same dishes; loses count of what was eaten\\
+Tech comfort & Uses an Android phone daily; no nutrition background\\
+\bottomrule
+\end{tabular}
+\end{table}
+Figure~\ref{fig:journey} shows the assumed journey of the main task without the product, with the painful points under each step.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/fig_journey.pdf}
+\caption{Journey map of choosing and recording a meal today (assumed)}\label{fig:journey}
+\end{figure}
+
+\section{Stakeholders and actors}
+Table~\ref{tab:actors} lists the actors.
+\begin{table}[H]\centering\small
+\caption{Actors}\label{tab:actors}
+\begin{tabular}{L{3.8cm}L{3.2cm}L{6.8cm}}
+\toprule \textbf{Actor} & \textbf{Type} & \textbf{Goals with the system}\\\midrule
+User & Human, primary & Set goals, plan, record and review meals\\
+Admin & Human, secondary & View statistics, lock or delete accounts\\
+AI Assistant (Gemini) & External system & Understands requests and selects tools\\
+Notification Service & External system & Delivers local reminders on Android\\
+Health Connect & External system & Provides steps and weight\\
+Google Identity & External system & Verifies Google sign-in tokens\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Use-case diagram}
+Figure~\ref{fig:usecase} shows the use cases of the final version. \textit{Include} points to the included behaviour and \textit{extend} points to the base use case.
+\begin{figure}[p]\centering
+\includegraphics[height=0.83\textheight,width=\linewidth,keepaspectratio]{figures/fig_usecase.pdf}
+\caption{Use-case diagram of NutriSnap}\label{fig:usecase}
+\end{figure}
+
+\section{Use-case catalogue}
+Table~\ref{tab:uccat} lists every use case with its priority and status.
+\begin{table}[H]\centering\small
+\caption{Use-case catalogue (MoSCoW priority)}\label{tab:uccat}
+\begin{tabular}{L{1.3cm}L{6.4cm}L{2.4cm}L{1.6cm}L{1.6cm}}
+\toprule \textbf{ID} & \textbf{Use case} & \textbf{Actor} & \textbf{Priority} & \textbf{Status}\\\midrule
+UC-01 & Record a meal in the photo diary & User & Must & Done\\
+UC-02 & Record a meal through the AI coach & User & Must & Done\\
+UC-03 & Set dietary goals & User & Must & Done\\
+UC-04 & Plan meals and shopping & User & Must & Done\\
+UC-05 & Review daily nutrition, weight and habits & User & Must & Done\\
+UC-06 & Manage account and sign in & User & Must & Done\\
+UC-07 & Receive reminders & User & Should & Done\\
+UC-08 & View and export the monthly report & User & Should & Done\\
+UC-09 & Connect a health app & User & Could & Done\\
+UC-10 & Friends, challenges and rewards & User & Could & Done\\
+UC-11 & Administer users & Admin & Should & Done\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Use-case specifications}
+Table~\ref{tab:uc01} specifies UC-01.
+\begin{table}[H]\centering\small
+\caption{Use-case specification UC-01}\label{tab:uc01}
+\begin{tabular}{L{3cm}L{10.8cm}}
+\toprule
+ID and name & UC-01 Record a meal in the photo diary\\
+Primary actor & User\\
+Preconditions & Signed in; a meal plan for the day has been accepted\\
+Trigger & The user opens the diary and chooses a meal\\
+Main flow & 1. Take or pick one photo of the meal. 2. Enter the grams of each dish. 3. Save. 4. The server validates, stores the photo and grams and ticks the dishes. 5. Totals are recomputed and shown.\\
+Alternative flows & 1a. No plan yet: the screen sends the user to the meal plan. 3a. File is not an image or grams are out of range: an error is shown and nothing is saved.\\
+Postconditions & Diary entry saved for this user only\\
+Related pain & P2, P3\\
+\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{tab:uc02} specifies UC-02.
+\begin{table}[H]\centering\small
+\caption{Use-case specification UC-02}\label{tab:uc02}
+\begin{tabular}{L{3cm}L{10.8cm}}
+\toprule
+ID and name & UC-02 Record a meal through the AI coach\\
+Primary actor & User\\
+Preconditions & Signed in\\
+Trigger & The user writes what was eaten\\
+Main flow & 1. Guardrails check the message. 2. The assistant selects \code{log_meal}. 3. The server looks up the dish and computes calories. 4. A review card is shown. 5. The user confirms. 6. The meal is saved.\\
+Alternative flows & 2a. Model unavailable: the rule-based classifier chooses the tool. 3a. Missing detail: the assistant asks. 5a. Cancel or no answer within 10 minutes: nothing is saved.\\
+Postconditions & At most one meal is saved per confirmation\\
+Related pain & P2\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Functional requirements}
+Table~\ref{tab:fr} lists the functional requirements.
+\begin{table}[H]\centering\small
+\caption{Functional requirements}\label{tab:fr}
+\begin{tabular}{L{1.3cm}L{9cm}L{1.6cm}L{1.6cm}}
+\toprule \textbf{ID} & \textbf{The system shall\ldots} & \textbf{Use case} & \textbf{Priority}\\\midrule
+FR-01 & register and authenticate users by password or Google token & UC-06 & Must\\
+FR-02 & compute BMR, TDEE, calorie and macro targets with safe limits & UC-03 & Must\\
+FR-03 & generate menus within calorie and budget limits and exclude disliked or allergic dishes & UC-04 & Must\\
+FR-04 & store one photo per meal with grams per dish & UC-01 & Must\\
+FR-05 & save an AI-proposed meal only after user confirmation & UC-02 & Must\\
+FR-06 & show daily totals, weight trend and habit streaks & UC-05 & Must\\
+FR-07 & schedule meal, plan, shopping and weight reminders & UC-07 & Should\\
+FR-08 & export a monthly report as image or PDF & UC-08 & Should\\
+FR-09 & let an administrator lock and delete accounts & UC-11 & Should\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Non-functional requirements}
+The list follows the quality model of ISO/IEC 25010~\cite{iso25010}.
+Table~\ref{tab:nfr} lists the non-functional requirements.
+\begin{table}[H]\centering\small
+\caption{Non-functional requirements}\label{tab:nfr}
+\begin{tabular}{L{1.6cm}L{3.4cm}L{6.2cm}L{2.4cm}}
+\toprule \textbf{ID} & \textbf{Quality} & \textbf{Requirement (measurable)} & \textbf{Checked in}\\\midrule
+NFR-01 & Performance & p95 response time below 3~s & Section~\ref{sec:latency}\\
+NFR-02 & Interaction capability & SUS at least 68 with 5--8 users & Section~\ref{sec:ux}\\
+NFR-03 & Security & a user can reach only their own data & Chapter~\ref{ch:security}\\
+NFR-04 & Safety & red-team block rate at least 90\% & Section~\ref{sec:redteam}\\
+NFR-05 & Reliability & error rate below 2\% of requests & Section~\ref{sec:reliability}\\
+NFR-06 & Maintainability & automated back-end tests with coverage report & Chapter~\ref{ch:testing}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Acceptance criteria}
+\begin{itemize}
+\item \textbf{AC-01 (UC-01):} Given a user with an accepted plan, when a meal photo and grams are saved, then the dishes are ticked and the daily calories increase by the computed value.
+\item \textbf{AC-02 (UC-02):} Given a chat message describing a meal, when the card is shown, then no meal row exists until the user confirms.
+\item \textbf{AC-03 (UC-02):} Given a confirmed card, when Confirm is sent again, then the server answers 409 and only one meal exists.
+\item \textbf{AC-04 (UC-03):} Given an unsafe weekly pace, when the goal is submitted, then it is refused with an explanation.
+\item \textbf{AC-05 (UC-04):} Given a dish marked as disliked, when a new menu is generated, then that dish does not appear.
+\item \textbf{AC-06 (UC-06):} Given two accounts, when one requests the other's chat or pending action, then access is denied.
+\end{itemize}
