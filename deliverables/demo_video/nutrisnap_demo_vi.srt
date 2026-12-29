@@ -1,0 +1,244 @@
+1
+00:00:00,500 --> 00:00:03,178
+NutriSnap, trợ lý dinh dưỡng AI giúp ghi bữa ăn nhanh,
+
+2
+00:00:03,228 --> 00:00:05,350
+chính xác và bền vững, dành cho người Việt.
+
+3
+00:00:05,400 --> 00:00:07,270
+Đây là bản demo trên ứng dụng Android.
+
+4
+00:00:08,720 --> 00:00:11,540
+Bắt đầu bằng việc tạo tài khoản demo mới.
+
+5
+00:00:11,590 --> 00:00:15,390
+Mật khẩu phải đủ mạnh, và phiên đăng nhập được giữ bằng
+
+6
+00:00:15,440 --> 00:00:18,820
+cookie HttpOnly, nên mã thông báo không lộ ra cho
+
+7
+00:00:18,870 --> 00:00:19,590
+JavaScript.
+
+8
+00:00:29,930 --> 00:00:33,553
+Một khảo sát ngắn gồm mười một câu hỏi về độ tuổi,
+
+9
+00:00:33,603 --> 00:00:36,712
+mức vận động, khẩu vị, dị ứng và ngân sách.
+
+10
+00:00:36,762 --> 00:00:40,900
+AI tổng hợp lại thành hồ sơ ăn uống để cá nhân hoá gợi ý.
+
+11
+00:00:56,780 --> 00:01:00,784
+Trình thiết lập mục tiêu nhận chiều cao, cân nặng,
+
+12
+00:01:00,834 --> 00:01:04,351
+rồi cho chọn Giảm cân, Duy trì hoặc Tăng cơ.
+
+13
+00:01:04,401 --> 00:01:08,567
+Backend tính BMR, TDEE, hạn mức calo và phân bổ đạm,
+
+14
+00:01:08,617 --> 00:01:10,108
+tinh bột, chất béo.
+
+15
+00:01:10,158 --> 00:01:13,270
+Mọi chỉ số đều được ghi rõ là ước tính.
+
+16
+00:01:14,720 --> 00:01:18,773
+Từ mục tiêu và hồ sơ, NutriSnap tạo thực đơn món Việt cho
+
+17
+00:01:18,823 --> 00:01:21,365
+hôm nay, có cách nấu và nút đổi món.
+
+18
+00:01:21,415 --> 00:01:25,612
+Bấm Đồng ý tất cả để lưu, và danh sách đi chợ được tạo theo
+
+19
+00:01:25,662 --> 00:01:26,260
+thực đơn.
+
+20
+00:01:37,480 --> 00:01:40,007
+Bấm Chụp ở một món trong thực đơn,
+
+21
+00:01:40,057 --> 00:01:42,205
+app mở camera của điện thoại.
+
+22
+00:01:42,255 --> 00:01:46,146
+Chụp xong, mình thêm ghi chú rồi lưu để tick món đó.
+
+23
+00:01:46,196 --> 00:01:48,724
+Bản hiện tại dùng ảnh làm nhật ký,
+
+24
+00:01:48,774 --> 00:01:50,770
+chưa nhận diện món bằng AI.
+
+25
+00:02:03,730 --> 00:02:07,633
+Với món ngoài thực đơn, mình tìm trong cơ sở dữ liệu món
+
+26
+00:02:07,683 --> 00:02:10,950
+Việt, ví dụ cơm tấm, chọn bữa tối rồi chọn món.
+
+27
+00:02:12,400 --> 00:02:15,069
+Ở bước kiểm tra, mình sửa khối lượng,
+
+28
+00:02:15,119 --> 00:02:17,641
+thêm thành phần ẩn là nước mắm pha.
+
+29
+00:02:17,691 --> 00:02:20,654
+Calo và macro được backend tính lại ngay,
+
+30
+00:02:20,704 --> 00:02:23,373
+kèm dòng nhắc chỉ mang tính ước tính.
+
+31
+00:02:23,423 --> 00:02:26,460
+Chỉ khi bấm Xác nhận, bữa ăn mới được lưu.
+
+32
+00:02:38,680 --> 00:02:40,982
+Màn Tổng quan cho thấy calo đã nạp,
+
+33
+00:02:41,032 --> 00:02:43,939
+calo còn lại so với mục tiêu, ba vòng macro,
+
+34
+00:02:43,989 --> 00:02:47,030
+cùng danh sách bữa ăn và gợi ý của Coach tuần.
+
+35
+00:02:48,480 --> 00:02:50,120
+Trọng tâm là Trợ lý AI.
+
+36
+00:02:50,170 --> 00:02:52,398
+Hỏi hôm nay còn bao nhiêu calo,
+
+37
+00:02:52,448 --> 00:02:55,631
+trợ lý đọc dữ liệu thật của mình để trả lời.
+
+38
+00:02:55,681 --> 00:02:59,012
+Hỏi bữa tối dưới bốn mươi nghìn cho sinh viên,
+
+39
+00:02:59,062 --> 00:03:01,510
+trợ lý gợi ý món kèm giá ước tính.
+
+40
+00:03:02,960 --> 00:03:05,185
+Khi nói ghi giúp một tô bún bò,
+
+41
+00:03:05,235 --> 00:03:07,827
+trợ lý chỉ tạo bản nháp để kiểm tra.
+
+42
+00:03:07,877 --> 00:03:11,790
+Mình phải bấm Xác nhận lưu thì bữa ăn mới vào nhật ký.
+
+43
+00:03:13,240 --> 00:03:16,691
+Trợ lý còn gợi ý món thay thế lành mạnh hơn cho cơm tấm
+
+44
+00:03:16,741 --> 00:03:19,620
+sườn, và tổng kết tiến độ trong tuần của mình.
+
+45
+00:03:21,070 --> 00:03:24,668
+Màn tiến độ vẽ xu hướng cân nặng cùng calo nạp vào theo
+
+46
+00:03:24,718 --> 00:03:27,321
+ngày, có thể xem bảy đến chín mươi ngày.
+
+47
+00:03:27,371 --> 00:03:30,240
+Nhìn lại tuần tóm tắt số ngày theo thực đơn,
+
+48
+00:03:30,290 --> 00:03:32,230
+calo trung bình và ảnh món ăn.
+
+49
+00:03:33,680 --> 00:03:36,998
+Thói quen theo dõi chuỗi ngày ghi nhật ký liên tiếp,
+
+50
+00:03:37,048 --> 00:03:39,200
+kỷ lục và các thử thách, huy hiệu.
+
+51
+00:03:40,650 --> 00:03:43,438
+Báo cáo tháng tổng kết số ngày có nhật ký,
+
+52
+00:03:43,488 --> 00:03:46,748
+biến động cân nặng, calo trung bình và điểm mạnh,
+
+53
+00:03:46,798 --> 00:03:48,640
+có thể xuất ảnh hoặc in PDF.
+
+54
+00:03:50,090 --> 00:03:52,492
+Ngoài ra còn Hành trình với các cột mốc,
+
+55
+00:03:52,542 --> 00:03:55,373
+Phần thưởng với vườn cây và nhiệm vụ hằng ngày,
+
+56
+00:03:55,423 --> 00:03:57,580
+và Bạn bè đồng hành bằng mã kết nối.
+
+57
+00:03:59,030 --> 00:03:59,841
+NutriSnap:
+
+58
+00:03:59,891 --> 00:04:04,665
+ghi bữa ăn ít tốn công, người dùng luôn kiểm soát và xác
+
+59
+00:04:04,715 --> 00:04:09,403
+nhận dữ liệu, và luôn minh bạch rằng số liệu chỉ là ước
+
+60
+00:04:09,453 --> 00:04:09,834
+tính.
+
+61
+00:04:09,884 --> 00:04:12,160
+Đồ án CSC10014, FIT, HCMUS.
+

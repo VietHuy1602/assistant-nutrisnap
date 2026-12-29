@@ -1,0 +1,184 @@
+1
+00:00:00,500 --> 00:00:05,861
+NutriSnap, trợ lý dinh dưỡng AI giúp ghi bữa ăn nhanh, chính xác và bền vững,
+
+2
+00:00:05,911 --> 00:00:07,266
+dành cho người Việt.
+
+3
+00:00:08,716 --> 00:00:11,518
+Bắt đầu bằng việc tạo tài khoản demo mới.
+
+4
+00:00:11,568 --> 00:00:16,526
+Mật khẩu phải đủ mạnh, và phiên đăng nhập được giữ bằng cookie HttpOnly,
+
+5
+00:00:16,576 --> 00:00:19,586
+nên mã thông báo không lộ ra cho JavaScript.
+
+6
+00:00:27,902 --> 00:00:33,213
+Một khảo sát ngắn gồm mười một câu hỏi về độ tuổi, mức vận động, khẩu vị,
+
+7
+00:00:33,263 --> 00:00:34,682
+dị ứng và ngân sách.
+
+8
+00:00:34,732 --> 00:00:38,868
+AI tổng hợp lại thành hồ sơ ăn uống để cá nhân hoá gợi ý.
+
+9
+00:00:50,732 --> 00:00:56,570
+Trình thiết lập mục tiêu nhận chiều cao, cân nặng, rồi cho chọn Giảm cân,
+
+10
+00:00:56,620 --> 00:00:58,264
+Duy trì hoặc Tăng cơ.
+
+11
+00:00:58,314 --> 00:01:04,072
+Backend tính BMR, TDEE, hạn mức calo và phân bổ đạm, tinh bột, chất béo.
+
+12
+00:01:04,122 --> 00:01:07,218
+Mọi chỉ số đều được ghi rõ là ước tính.
+
+13
+00:01:08,668 --> 00:01:13,341
+Từ mục tiêu và hồ sơ, NutriSnap tạo thực đơn món Việt cho hôm nay,
+
+14
+00:01:13,391 --> 00:01:15,273
+có cách nấu và nút đổi món.
+
+15
+00:01:15,323 --> 00:01:20,210
+Bấm Đồng ý tất cả để lưu, và danh sách đi chợ được tạo theo thực đơn.
+
+16
+00:01:29,732 --> 00:01:34,515
+Ở màn Chụp món ăn, mình chụp hoặc tải ảnh cho từng món trong thực đơn,
+
+17
+00:01:34,565 --> 00:01:37,898
+thêm ghi chú như hơi mặn, rồi lưu để tick món đó.
+
+18
+00:01:37,948 --> 00:01:38,313
+Lưu ý:
+
+19
+00:01:38,363 --> 00:01:42,594
+bản hiện tại dùng ảnh làm nhật ký, chưa nhận diện món bằng AI.
+
+20
+00:01:49,046 --> 00:01:54,432
+Với món ngoài thực đơn, mình tìm trong cơ sở dữ liệu món Việt, ví dụ cơm tấm,
+
+21
+00:01:54,482 --> 00:01:56,268
+chọn bữa tối rồi chọn món.
+
+22
+00:01:57,718 --> 00:02:02,978
+Ở bước kiểm tra, mình sửa khối lượng, thêm thành phần ẩn là nước mắm pha.
+
+23
+00:02:03,028 --> 00:02:08,724
+Calo và macro được backend tính lại ngay, kèm dòng nhắc chỉ mang tính ước tính.
+
+24
+00:02:08,774 --> 00:02:11,780
+Chỉ khi bấm Xác nhận, bữa ăn mới được lưu.
+
+25
+00:02:21,094 --> 00:02:26,276
+Dashboard cho thấy calo đã nạp, calo còn lại so với mục tiêu, ba vòng macro,
+
+26
+00:02:26,326 --> 00:02:29,444
+cùng danh sách bữa ăn và gợi ý của Coach tuần.
+
+27
+00:02:30,894 --> 00:02:32,515
+Trọng tâm là Trợ lý AI.
+
+28
+00:02:32,565 --> 00:02:38,038
+Hỏi hôm nay còn bao nhiêu calo, trợ lý đọc dữ liệu thật của mình để trả lời.
+
+29
+00:02:38,088 --> 00:02:43,924
+Hỏi bữa tối dưới bốn mươi nghìn cho sinh viên, trợ lý gợi ý món kèm giá ước tính.
+
+30
+00:02:45,374 --> 00:02:50,273
+Khi nói ghi giúp một tô bún bò, trợ lý chỉ tạo bản nháp để kiểm tra.
+
+31
+00:02:50,323 --> 00:02:54,204
+Mình phải bấm Xác nhận lưu thì bữa ăn mới vào nhật ký.
+
+32
+00:02:55,654 --> 00:02:59,488
+Trợ lý còn gợi ý món thay thế lành mạnh hơn cho cơm tấm sườn,
+
+33
+00:02:59,538 --> 00:03:02,036
+và tổng kết tiến độ trong tuần của mình.
+
+34
+00:03:03,486 --> 00:03:07,457
+Màn tiến độ vẽ xu hướng cân nặng cùng calo nạp vào theo ngày,
+
+35
+00:03:07,507 --> 00:03:09,699
+có thể xem bảy đến chín mươi ngày.
+
+36
+00:03:09,749 --> 00:03:14,644
+Nhìn lại tuần tóm tắt số ngày theo thực đơn, calo trung bình và ảnh món ăn.
+
+37
+00:03:16,094 --> 00:03:21,029
+Thói quen theo dõi chuỗi ngày ghi nhật ký liên tiếp, kỷ lục và các thử thách,
+
+38
+00:03:21,079 --> 00:03:21,611
+huy hiệu.
+
+39
+00:03:23,062 --> 00:03:27,165
+Báo cáo tháng tổng kết số ngày có nhật ký, biến động cân nặng,
+
+40
+00:03:27,216 --> 00:03:31,051
+calo trung bình và điểm mạnh, có thể xuất ảnh hoặc in PDF.
+
+41
+00:03:32,502 --> 00:03:34,882
+Ngoài ra còn Hành trình với các cột mốc,
+
+42
+00:03:34,932 --> 00:03:39,987
+Phần thưởng với vườn cây và nhiệm vụ hằng ngày, và Bạn bè đồng hành bằng mã kết nối.
+
+43
+00:03:41,438 --> 00:03:42,243
+NutriSnap:
+
+44
+00:03:42,293 --> 00:03:48,232
+ghi bữa ăn ít tốn công, người dùng luôn kiểm soát và xác nhận dữ liệu,
+
+45
+00:03:48,282 --> 00:03:52,253
+và luôn minh bạch rằng số liệu chỉ là ước tính.
+
+46
+00:03:52,303 --> 00:03:54,563
+Đồ án CSC10014, FIT, HCMUS.
+

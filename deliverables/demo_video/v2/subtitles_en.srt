@@ -1,0 +1,244 @@
+1
+00:00:00,250 --> 00:00:04,250
+Welcome to NutriSnap, your personal AI nutrition assistant.
+
+2
+00:00:05,750 --> 00:00:09,750
+First, let's create a new account.
+
+3
+00:00:10,250 --> 00:00:14,250
+The password must be strong, with letters and numbers.
+
+4
+00:00:14,750 --> 00:00:19,000
+Eleven quick survey questions build your eating profile.
+
+5
+00:00:20,750 --> 00:00:24,750
+Next, we set a personal goal in a few simple steps.
+
+6
+00:00:25,250 --> 00:00:29,250
+Pick a goal: lose weight, maintain, or build muscle.
+
+7
+00:00:29,750 --> 00:00:33,750
+The app checks a safe pace and your food budget.
+
+8
+00:00:34,250 --> 00:00:38,250
+You get daily calorie and macro targets, marked as estimates.
+
+9
+00:00:42,750 --> 00:00:46,750
+After signing out, private pages send you back to login.
+
+10
+00:00:47,250 --> 00:00:51,250
+Continue with Google opens the Google account picker.
+
+11
+00:00:51,750 --> 00:00:55,750
+We sign in to a demo account that already has data.
+
+12
+00:00:57,250 --> 00:01:01,250
+The dashboard compares calories eaten with your daily goal.
+
+13
+00:01:01,750 --> 00:01:05,750
+Here are today's macros and the meals you logged.
+
+14
+00:01:06,250 --> 00:01:10,250
+Nutrition numbers are estimates, not medical advice.
+
+15
+00:01:11,750 --> 00:01:15,750
+The Meal Plan page suggests Vietnamese meals for your goal.
+
+16
+00:01:16,250 --> 00:01:20,250
+Pick three days and tap Create to build a menu.
+
+17
+00:01:20,750 --> 00:01:24,750
+Each day shows calories, protein and an estimated cost.
+
+18
+00:01:25,250 --> 00:01:29,250
+Tap Recipe to see ingredients and cooking steps.
+
+19
+00:01:29,750 --> 00:01:33,750
+Don't like a dish? Tap Swap and tell the app why.
+
+20
+00:01:34,250 --> 00:01:38,250
+It suggests a new dish and remembers your choice.
+
+21
+00:01:38,750 --> 00:01:42,750
+Tap Accept all to save the plan as a daily checklist.
+
+22
+00:01:43,250 --> 00:01:47,250
+The shopping list gathers every ingredient you need.
+
+23
+00:01:48,750 --> 00:01:52,750
+In the recipe, tap Start cooking step by step.
+
+24
+00:01:53,250 --> 00:01:57,250
+Each step is clear, with a timer when you need it.
+
+25
+00:01:57,750 --> 00:02:01,750
+Stuck on a step? Ask the AI right there.
+
+26
+00:02:02,250 --> 00:02:06,250
+It answers for the exact step you are on.
+
+27
+00:02:06,750 --> 00:02:10,750
+Finish each step until the dish is done.
+
+28
+00:02:12,250 --> 00:02:16,250
+We ask the AI how many calories are left today.
+
+29
+00:02:16,750 --> 00:02:20,750
+It can list every meal we logged today.
+
+30
+00:02:21,250 --> 00:02:25,250
+We log lunch by chat: one bowl of rare beef pho.
+
+31
+00:02:25,750 --> 00:02:29,750
+It only makes a draft. We tap Confirm to save.
+
+32
+00:02:30,250 --> 00:02:34,250
+Ask for a high-protein dinner under forty thousand dong.
+
+33
+00:02:34,750 --> 00:02:38,750
+Look up the nutrition of one dish, like bun bo Hue.
+
+34
+00:02:39,250 --> 00:02:43,250
+Or compare two dishes side by side.
+
+35
+00:02:43,750 --> 00:02:47,750
+Ask for a lower-calorie swap for bubble milk tea.
+
+36
+00:02:48,250 --> 00:02:52,250
+Want more protein and a lower price? Just ask.
+
+37
+00:02:52,750 --> 00:02:56,750
+Search the food list, for example dishes with chicken.
+
+38
+00:02:57,250 --> 00:03:01,250
+Ask the AI how to cook a healthy dish for weight loss.
+
+39
+00:03:01,750 --> 00:03:05,750
+Then we ask how many calories that dish has.
+
+40
+00:03:06,250 --> 00:03:10,250
+It also explains our goal and personal profile.
+
+41
+00:03:10,750 --> 00:03:14,750
+Ask how the last seven days went.
+
+42
+00:03:15,250 --> 00:03:19,250
+It finds eating habits, like breakfast and late snacks.
+
+43
+00:03:19,750 --> 00:03:23,750
+It can even sum up the monthly report.
+
+44
+00:03:24,250 --> 00:03:28,250
+Unsafe medical requests are politely refused.
+
+45
+00:03:29,750 --> 00:03:33,750
+The progress chart shows your weight and daily calories.
+
+46
+00:03:34,250 --> 00:03:38,250
+Switch between seven days, thirty days, or more.
+
+47
+00:03:39,750 --> 00:03:43,750
+Habits shows your streak, weekly goal and calendar.
+
+48
+00:03:45,250 --> 00:03:49,250
+The monthly report sums up your whole month.
+
+49
+00:03:49,750 --> 00:03:53,750
+You can export the report as an image.
+
+50
+00:03:55,250 --> 00:03:59,250
+At 9:30, the app reminds you to log breakfast.
+
+51
+00:03:59,750 --> 00:04:03,750
+Lunch is reminded at 1:30, dinner at 7:30.
+
+52
+00:04:07,250 --> 00:04:11,250
+At 9 p.m., it warns that your streak may break.
+
+53
+00:04:11,750 --> 00:04:15,750
+Tap a reminder to open the meal logging screen.
+
+54
+00:04:16,250 --> 00:04:20,250
+This account already logged lunch, so no reminder.
+
+55
+00:04:20,750 --> 00:04:24,750
+Only the missing dinner gets a reminder.
+
+56
+00:04:26,250 --> 00:04:30,250
+Open the account menu to find your friends.
+
+57
+00:04:30,750 --> 00:04:34,750
+Chat with a friend and keep each other motivated.
+
+58
+00:04:35,250 --> 00:04:39,250
+My Journey keeps your milestones and food memories.
+
+59
+00:04:39,750 --> 00:04:43,750
+Connect Health Connect to share your steps and weight.
+
+60
+00:04:44,250 --> 00:04:48,250
+Your activity then appears in one simple chart.
+
+61
+00:04:48,750 --> 00:04:52,750
+NutriSnap – Snap. Track. Stay healthy.
+

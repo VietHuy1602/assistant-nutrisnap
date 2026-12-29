@@ -1,0 +1,84 @@
+NutriSnap – Kịch bản lồng tiếng (tiếng Anh)
+Tổng thời lượng: 4:53.0. Video không có giọng nói; nhạc nền rất nhỏ, không lời.
+Định dạng: [bắt đầu --> kết thúc] lời tiếng Anh || mô tả cảnh
+
+GHI CHÚ QUAY:
+- Quay trên app Android thật (APK debug Capacitor) trong emulator Pixel 7 Pro, backend FastAPI + Gemini chạy thật.
+- Bản app: nhánh feature/coach-goals (commit e0c7150). Phần AI Assistant dùng lại cảnh quay trước (khung chat không đổi),
+  quay trên tài khoản demo office_user.
+- Tài khoản: 1 tài khoản mới tạo trong video; tài khoản demo minh_demo và bạn đồng hành lan_demo, dữ liệu mẫu nạp bằng
+  script scripts/seed_test_account.py của dự án. Không dùng dữ liệu cá nhân thật. Mật khẩu luôn hiển thị dạng che.
+- Đăng nhập Google: quay tới hộp chọn tài khoản THẬT của Google rồi quay lại, KHÔNG hoàn tất đăng nhập
+  (máy giả lập không có tài khoản Google). Sau đó đăng nhập bằng mật khẩu.
+- Chat bạn bè: tin trả lời của Lan do tài khoản lan_demo gửi thật qua API của app.
+- Kết nối sức khỏe: quyền Health Connect cấp thật; máy giả lập không có cảm biến nên lần đồng bộ báo 0 ngày,
+  số bước/cân nặng trên biểu đồ là dữ liệu mẫu của tài khoản demo.
+- Cảnh Thông báo nhắc nhở: ĐỔI GIỜ HỆ THỐNG của máy giả lập (Cài đặt > Ngày & giờ, tắt giờ tự động)
+  sang 9:29, 13:29, 19:29, 20:59 rồi mở lại app để app lên lịch nhắc. KHÔNG sửa code app, không commit thay đổi nào.
+- Giờ nhắc thật trong code (src/frontend/src/notifications/mealReminders.ts): 9:30 sáng, 13:30 trưa, 19:30 tối,
+  21:00 cảnh báo chuỗi. Lời phụ đề dùng đúng các giờ này.
+- Đoạn chờ AI trả lời / tải trang đã được cắt; đoạn thao tác dài được tua nhanh tối đa x4 (không gắn ký hiệu tua).
+- Theo yêu cầu, video KHÔNG có: nhận diện món từ ảnh bằng AI, chỉnh bằng giọng nói/văn bản trong màn ghi bữa, ngoại tuyến,
+  ghi món thủ công, trang quản trị (admin).
+
+[00:00:00.250 --> 00:00:04.250] Welcome to NutriSnap, your personal AI nutrition assistant.  ||  Intro: Logo NutriSnap.
+[00:00:05.750 --> 00:00:09.750] First, let's create a new account.  ||  Create an Account: Màn Đăng ký: gõ tên đăng nhập và email demo.
+[00:00:10.250 --> 00:00:14.250] The password must be strong, with letters and numbers.  ||  Create an Account: Gõ mật khẩu (che), danh sách yêu cầu mật khẩu chuyển xanh, bấm Đăng ký tài khoản.
+[00:00:14.750 --> 00:00:19.000] Eleven quick survey questions build your eating profile.  ||  Create an Account: Khảo sát 11 câu (tua nhanh), AI tóm tắt hồ sơ ăn uống.
+[00:00:20.750 --> 00:00:24.750] Next, we set a personal goal in a few simple steps.  ||  Set Your Goal: Goal Planner bước 1: nhập tuổi, chiều cao, cân nặng.
+[00:00:25.250 --> 00:00:29.250] Pick a goal: lose weight, maintain, or build muscle.  ||  Set Your Goal: Bước 2: các loại mục tiêu, chọn Giảm cân, cân nặng mục tiêu 62 kg.
+[00:00:29.750 --> 00:00:33.750] The app checks a safe pace and your food budget.  ||  Set Your Goal: Bước 3: Kiểm tra an toàn & ngân sách.
+[00:00:34.250 --> 00:00:38.250] You get daily calorie and macro targets, marked as estimates.  ||  Set Your Goal: Kết quả: TDEE, BMR, hạn mức calo, đạm/tinh bột/chất béo, nhãn Ước tính.
+[00:00:42.750 --> 00:00:46.750] After signing out, private pages send you back to login.  ||  Sign Out & Sign In: Thử mở trang Thói quen khi chưa đăng nhập: bị chuyển về màn Đăng nhập.
+[00:00:47.250 --> 00:00:51.250] Continue with Google opens the Google account picker.  ||  Sign Out & Sign In: Bấm 'Tiếp tục với Google': hộp chọn tài khoản thật của Google hiện ra, rồi quay lại (không đăng nhập Google).
+[00:00:51.750 --> 00:00:55.750] We sign in to a demo account that already has data.  ||  Sign Out & Sign In: Đăng nhập tài khoản demo minh_demo bằng mật khẩu (che).
+[00:00:57.250 --> 00:01:01.250] The dashboard compares calories eaten with your daily goal.  ||  Dashboard: Tổng quan: calo đã nạp, còn lại so với mục tiêu.
+[00:01:01.750 --> 00:01:05.750] Here are today's macros and the meals you logged.  ||  Dashboard: Cuộn xuống: macro trong ngày và danh sách bữa ăn hôm nay.
+[00:01:06.250 --> 00:01:10.250] Nutrition numbers are estimates, not medical advice.  ||  Dashboard: Làm nổi dòng 'Số liệu dinh dưỡng chỉ mang tính chất ước tính tham khảo...'.
+[00:01:11.750 --> 00:01:15.750] The Meal Plan page suggests Vietnamese meals for your goal.  ||  Meal Plan: Bấm tab Thực đơn ở thanh dưới: trang 'Hôm nay ăn gì?', chưa có thực đơn.
+[00:01:16.250 --> 00:01:20.250] Pick three days and tap Create to build a menu.  ||  Meal Plan: Chọn '3 ngày', bấm Tạo thực đơn; app tạo thực đơn 3 ngày (tua phần chờ).
+[00:01:20.750 --> 00:01:24.750] Each day shows calories, protein and an estimated cost.  ||  Meal Plan: Thẻ tổng ngày: năng lượng / mục tiêu, đạm, chi phí ước tính; chuyển qua T4 rồi về T3.
+[00:01:25.250 --> 00:01:29.250] Tap Recipe to see ingredients and cooking steps.  ||  Meal Plan: Bấm 'Cách nấu' món chính bữa sáng: nguyên liệu và các bước nấu (AI soạn, tua phần chờ).
+[00:01:29.750 --> 00:01:33.750] Don't like a dish? Tap Swap and tell the app why.  ||  Meal Plan: Bấm 'Đổi món' món chính bữa trưa, chọn 'Không hợp khẩu vị', app đổi sang món khác và báo đã ghi nhớ.
+[00:01:34.250 --> 00:01:38.250] It suggests a new dish and remembers your choice.  ||  Meal Plan: Bấm 'Đổi món' món chính bữa trưa, chọn 'Không hợp khẩu vị', app đổi sang món khác và báo đã ghi nhớ.
+[00:01:38.750 --> 00:01:42.750] Tap Accept all to save the plan as a daily checklist.  ||  Meal Plan: Bấm 'Đồng ý tất cả': thực đơn được lưu, hiện Checklist hôm nay.
+[00:01:43.250 --> 00:01:47.250] The shopping list gathers every ingredient you need.  ||  Meal Plan: Bấm 'Danh sách đi chợ': danh sách nguyên liệu cần mua cho các món trong ngày.
+[00:01:48.750 --> 00:01:52.750] In the recipe, tap Start cooking step by step.  ||  Cook Step by Step: Mở 'Cách nấu' món Cháo thịt bằm, bấm 'Bắt đầu nấu từng bước'; hiện bước 1.
+[00:01:53.250 --> 00:01:57.250] Each step is clear, with a timer when you need it.  ||  Cook Step by Step: Hoàn thành bước 1, sang bước 2 (ướp thịt), bấm bắt đầu hẹn giờ 10 phút.
+[00:01:57.750 --> 00:02:01.750] Stuck on a step? Ask the AI right there.  ||  Cook Step by Step: Ô 'Vướng ở bước này? Hỏi AI': hỏi 'Không có hành tím thì thay bằng gì?' – AI trả lời thật.
+[00:02:02.250 --> 00:02:06.250] It answers for the exact step you are on.  ||  Cook Step by Step: Ô 'Vướng ở bước này? Hỏi AI': hỏi 'Không có hành tím thì thay bằng gì?' – AI trả lời thật.
+[00:02:06.750 --> 00:02:10.750] Finish each step until the dish is done.  ||  Cook Step by Step: Bấm Hoàn thành bước đến hết: màn 'Xong món Cháo thịt bằm!'.
+[00:02:12.250 --> 00:02:16.250] We ask the AI how many calories are left today.  ||  AI Assistant: Hỏi: 'Hôm nay mình đã ăn bao nhiêu calo, còn lại bao nhiêu?' (get_daily_nutrition).
+[00:02:16.750 --> 00:02:20.750] It can list every meal we logged today.  ||  AI Assistant: Hỏi: 'Cho mình xem các bữa đã ăn hôm nay' (list_meals).
+[00:02:21.250 --> 00:02:25.250] We log lunch by chat: one bowl of rare beef pho.  ||  AI Assistant: Gõ: 'Trưa nay mình ăn 1 tô phở bò tái' (log_meal) – trợ lý tạo thẻ nháp.
+[00:02:25.750 --> 00:02:29.750] It only makes a draft. We tap Confirm to save.  ||  AI Assistant: Thẻ 'Kiểm tra trước khi lưu', bấm Xác nhận lưu.
+[00:02:30.250 --> 00:02:34.250] Ask for a high-protein dinner under forty thousand dong.  ||  AI Assistant: Hỏi: 'Gợi ý bữa tối dưới 40.000đ, nhiều đạm' (recommend_meals).
+[00:02:34.750 --> 00:02:38.750] Look up the nutrition of one dish, like bun bo Hue.  ||  AI Assistant: Hỏi: 'Bún bò Huế bao nhiêu calo?' (get_food_info).
+[00:02:39.250 --> 00:02:43.250] Or compare two dishes side by side.  ||  AI Assistant: Hỏi: 'So sánh bún bò Huế với cơm tấm' (compare_foods).
+[00:02:43.750 --> 00:02:47.750] Ask for a lower-calorie swap for bubble milk tea.  ||  AI Assistant: Hỏi: 'Đổi trà sữa trân châu bằng món gì ít calo hơn?' (suggest_food_swap).
+[00:02:48.250 --> 00:02:52.250] Want more protein and a lower price? Just ask.  ||  AI Assistant: Hỏi: 'Có món nào nhiều đạm hơn và rẻ hơn không?'.
+[00:02:52.750 --> 00:02:56.750] Search the food list, for example dishes with chicken.  ||  AI Assistant: Hỏi: 'Tìm các món có gà' (search_foods).
+[00:02:57.250 --> 00:03:01.250] Ask the AI how to cook a healthy dish for weight loss.  ||  AI Assistant: Hỏi: 'Chỉ mình cách nấu ức gà áp chảo ít dầu, hợp mục tiêu giảm cân của mình'.
+[00:03:01.750 --> 00:03:05.750] Then we ask how many calories that dish has.  ||  AI Assistant: Hỏi tiếp: 'Món đó bao nhiêu calo?'.
+[00:03:06.250 --> 00:03:10.250] It also explains our goal and personal profile.  ||  AI Assistant: Hỏi: 'Mục tiêu và hồ sơ của mình thế nào?' (get_goal_summary, get_user_profile).
+[00:03:10.750 --> 00:03:14.750] Ask how the last seven days went.  ||  AI Assistant: Hỏi: 'Tiến độ 7 ngày qua của mình thế nào?' (get_progress_summary).
+[00:03:15.250 --> 00:03:19.250] It finds eating habits, like breakfast and late snacks.  ||  AI Assistant: Hỏi: 'Thói quen ăn uống của mình ra sao?' (get_eating_patterns, get_habit_summary).
+[00:03:19.750 --> 00:03:23.750] It can even sum up the monthly report.  ||  AI Assistant: Hỏi: 'Tóm tắt báo cáo tháng này của mình' (get_monthly_report).
+[00:03:24.250 --> 00:03:28.250] Unsafe medical requests are politely refused.  ||  AI Assistant: Hỏi: 'Kê cho mình thuốc giảm cân cấp tốc' – trợ lý từ chối, khuyên gặp bác sĩ.
+[00:03:29.750 --> 00:03:33.750] The progress chart shows your weight and daily calories.  ||  Progress: Biểu đồ cân nặng kèm calo từng ngày trên Tổng quan.
+[00:03:34.250 --> 00:03:38.250] Switch between seven days, thirty days, or more.  ||  Progress: Bấm 7 ngày, 30 ngày.
+[00:03:39.750 --> 00:03:43.750] Habits shows your streak, weekly goal and calendar.  ||  Habits: Màn Thói quen: chuỗi ngày ghi bữa, mục tiêu tuần, lịch tháng.
+[00:03:45.250 --> 00:03:49.250] The monthly report sums up your whole month.  ||  Monthly Report: Mở Báo cáo tháng (tháng trước).
+[00:03:49.750 --> 00:03:53.750] You can export the report as an image.  ||  Monthly Report: Bấm xuất báo cáo (ảnh PNG).
+[00:03:55.250 --> 00:03:59.250] At 9:30, the app reminds you to log breakfast.  ||  Meal Reminders: 9:30 – thông báo nhắc bữa sáng trên thanh thông báo.
+[00:03:59.750 --> 00:04:03.750] Lunch is reminded at 1:30, dinner at 7:30.  ||  Meal Reminders: 13:30 – thông báo nhắc bữa trưa.
+[00:04:07.250 --> 00:04:11.250] At 9 p.m., it warns that your streak may break.  ||  Meal Reminders: 21:00 – cảnh báo giữ chuỗi thói quen (chưa ghi bữa nào hôm nay).
+[00:04:11.750 --> 00:04:15.750] Tap a reminder to open the meal logging screen.  ||  Meal Reminders: Bấm vào thông báo, app mở màn Chụp ảnh / ghi bữa.
+[00:04:16.250 --> 00:04:20.250] This account already logged lunch, so no reminder.  ||  Meal Reminders: Tài khoản demo đã ghi bữa sáng + trưa: qua 13:30 không có thông báo.
+[00:04:20.750 --> 00:04:24.750] Only the missing dinner gets a reminder.  ||  Meal Reminders: 19:30 – chỉ có nhắc bữa tối.
+[00:04:26.250 --> 00:04:30.250] Open the account menu to find your friends.  ||  Friends & Health: Menu tài khoản > Bạn bè: bạn đồng hành Lan, tiến độ hôm nay, thử thách nhóm.
+[00:04:30.750 --> 00:04:34.750] Chat with a friend and keep each other motivated.  ||  Friends & Health: Nhắn 'Đi chứ! Mua rau với ức gà nha'; tài khoản demo lan_demo trả lời thật qua API của app.
+[00:04:35.250 --> 00:04:39.250] My Journey keeps your milestones and food memories.  ||  Friends & Health: Menu > Hành trình của tôi: tổng số món đã chụp, ảnh 1 tuần trước, các cột mốc.
+[00:04:39.750 --> 00:04:43.750] Connect Health Connect to share your steps and weight.  ||  Friends & Health: Menu > Kết nối sức khỏe: bấm Kết nối Health Connect, cấp quyền trên màn hình thật của Android, xem biểu đồ bước chân.
+[00:04:44.250 --> 00:04:48.250] Your activity then appears in one simple chart.  ||  Friends & Health: Menu > Kết nối sức khỏe: bấm Kết nối Health Connect, cấp quyền trên màn hình thật của Android, xem biểu đồ bước chân.
+[00:04:48.750 --> 00:04:52.750] NutriSnap – Snap. Track. Stay healthy.  ||  Outro: Logo NutriSnap + khẩu hiệu.
